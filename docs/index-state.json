@@ -807,6 +807,38 @@
       "part": "project-vending",
       "version": "0.2.0b2",
       "yanked": false
+    },
+    {
+      "file": "cloudtools_project_vending-0.2.0b3-cp312-cp312-manylinux_2_35_x86_64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/project-vending-v0.2.0b3/cloudtools_project_vending-0.2.0b3-cp312-cp312-manylinux_2_35_x86_64.whl",
+      "sha256": "9e3975f3944bdf2036f4e9a9ad3e779aad05f46d84b4f702415c235441015d45",
+      "part": "project-vending",
+      "version": "0.2.0b3",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools_project_vending-0.2.0b3-cp312-cp312-macosx_11_0_arm64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/project-vending-v0.2.0b3/cloudtools_project_vending-0.2.0b3-cp312-cp312-macosx_11_0_arm64.whl",
+      "sha256": "3fe563d2df40561d743878743372f09d3d3482e908ffee9750cd8e98899918f3",
+      "part": "project-vending",
+      "version": "0.2.0b3",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools_project_vending-0.2.0b3-cp312-cp312-win_arm64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/project-vending-v0.2.0b3/cloudtools_project_vending-0.2.0b3-cp312-cp312-win_arm64.whl",
+      "sha256": "d0dee5a74b77e826ee611b6430c23ff119a27b30486ae861671d160a76e50559",
+      "part": "project-vending",
+      "version": "0.2.0b3",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools_project_vending-0.2.0b3-cp312-cp312-win_amd64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/project-vending-v0.2.0b3/cloudtools_project_vending-0.2.0b3-cp312-cp312-win_amd64.whl",
+      "sha256": "9c313734b947688ad6fafb41b285d1aefeab277ca2ef6dd514b8d806c115b289",
+      "part": "project-vending",
+      "version": "0.2.0b3",
+      "yanked": false
     }
   ]
 }
