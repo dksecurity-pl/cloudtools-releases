@@ -1,0 +1,12 @@
+{
+  "id": "cloudtools",
+  "title": {
+    "pl": "CloudTools — menedżer",
+    "en": "CloudTools — manager"
+  },
+  "description": {
+    "pl": "Menedżer CloudTools: instaluje i aktualizuje moduły, sprawdza licencję i gotowość, lokalne GUI.",
+    "en": "CloudTools manager: installs and updates modules, checks the license and readiness, local GUI."
+  },
+  "version": "1.6.0"
+}

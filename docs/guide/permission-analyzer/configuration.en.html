@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration: modules/permission-analyzer.json — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../index.en.html">All parts</a><a href="../../#en">Installation</a><a href="configuration.html">Polski</a></nav></header>
+<aside><h2>Permission analyzer</h2><ul><li><a href="index.en.html">permission-analyzer — step-by-step guide</a></li><li><a href="onboarding.en.html">Installation and first run — step by step</a></li><li><a href="requirements.en.html">Required APIs and permissions</a></li><li><a href="configuration-examples.en.html">permission-analyzer — configuration by example</a></li><li><a class="on" href="configuration.en.html">Configuration: modules/permission-analyzer.json</a></li><li><a href="configuration-reference.en.html">All modules/permission-analyzer.json options</a></li><li><a href="quickstart.en.html">Quick start: Editor with blocks in a GCP project (lab, your account)</a></li><li><a href="team-guide.en.html">permission-analyzer — team guide</a></li><li><a href="analysis.en.html">Analysis: log collection, quotas and scale</a></li><li><a href="daily-analysis.en.html">Daily analysis of selected projects (analyze daily)</a></li><li><a href="ai.en.html">AI description (on demand)</a></li><li><a href="cli.en.html">Commands</a></li></ul></aside>
+<article>
+<h1 id="configuration-modulespermission-analyzerjson">Configuration: <code>modules/permission-analyzer.json</code></h1>
+<p>🇵🇱 Polski: <a href="configuration.html">Polski</a></p>
+<blockquote>
+<p><strong>All options</strong> with description, default and example: <a href="configuration-reference.en.html">English</a>. Full list of keys (commented YAML): <code>src/permission_analyzer/data/permission-analyzer.reference.en.yaml</code> (generated from code). What applies: <code>cloudtools permission-analyzer config show</code>.</p>
+<p><strong>File template for the configuration repository:</strong> <a href="config-template/permission-analyzer.json"><code>config-template/permission-analyzer.json</code></a> (every option with defaults — copy it as <code>modules/permission-analyzer.json</code>) and <a href="config-template/permission-analyzer.en.jsonc"><code>config-template/permission-analyzer.en.jsonc</code></a> (the same file with a description of every option). Shared <code>cloudtools.json</code> and the repository layout: <code>cloudtools/docs/config-template/README.en.md</code>.</p>
+</blockquote>
+<p>As a CloudTools module (0.1.0) permission-analyzer has no own <code>permission-analyzer.yaml</code> and no own configuration layers. Settings live in the CloudTools configuration repository and CloudTools (core) merges the layers.</p>
+<h2 id="files-in-the-configuration-repository">Files in the configuration repository</h2>
+<pre><code>cloudtools-config/
+  cloudtools.json                  environments (Entra ID tenant, GCP organization), language, code platform, accounts
+  modules/permission-analyzer.json module settings: the sections of the former permission-analyzer.yaml (same keys)
+</code></pre>
+<ul>
+<li><strong><code>modules/permission-analyzer.json</code></strong> — <code>execution</code>, <code>gcp</code>, <code>guardrails</code>, <code>profiles</code>, <code>terraform_modules</code>, <code>analyzer</code>, <code>iam_repositories</code>, <code>analysis_repository</code>, <code>ai</code> (table below) and <code>schema_version</code>. No <code>central</code> (replaced by CloudTools), <code>vpcsc</code> (future <code>vpcsc-analyzer</code> module) or <code>language</code> (from CloudTools). Example: <code>examples/cloudtools-config/</code>.</li>
+<li><strong><code>cloudtools.json</code></strong> — when the module file does not set them: <code>gcp.organization_id</code> ← <code>environments.&lt;env&gt;.gcp_org_id</code>, <code>execution.platform.tenant_id</code> ← <code>tenant_id</code>, <code>execution.platform.scm</code> ← <code>scm.platform</code>. The module file wins.</li>
+<li><strong>Account registry</strong> <code>cloudtools.json → identities</code>: <code>gcp-executor</code> (former pa-gcp), <code>azure-devops-executor</code> (pa-ado), <code>github-executor</code> (pa-github) — shared with other modules (readiness: step P6c).</li>
+<li>Empty <code>execution.platform.repository</code> = the CloudTools configuration repository (when CloudTools gets it from git).</li>
+</ul>
+<h2 id="layers-and-the-local-file">Layers and the local file</h2>
+<ol>
+<li>model defaults, 2. <code>modules/permission-analyzer.json</code>, 3. the CloudTools user's local file (<code>local.json</code> → <code>"modules": {"permission-analyzer": {…}}</code>).</li>
+</ol>
+<p>The module has <code>local_default="deny"</code>: <strong>without an allowlist the local file changes nothing</strong> (new options are locked from the start — as <code>central.local_allowed</code> did). Set the list:
+- in <code>modules/permission-analyzer.json</code>: <code>"local_allowed": ["analyzer.collect_days", "iam_repositories.local_root", …]</code> (module paths, a section or a dotted path),
+- or in <code>cloudtools.json</code>: <code>"local_allowed": ["language", "modules.permission-analyzer.ai.timeout_seconds"]</code>.</p>
+<p><code>cloudtools.json → enforce: true</code> disables the local file for all modules, <code>locked</code> locks chosen paths (<code>modules.permission-analyzer.gcp</code>). Every skipped value gives a warning (<code>not_allowed:…</code>, <code>locked:…</code>) in <code>cloudtools config validate</code>, the GUI and at the start of a module command. In pipeline mode <code>iam validate</code> also checks the folder with the repository configuration alone (without the local file) — as the pipeline will.</p>
+<p>The lock applies to the tool on a computer; the real boundary is validation in Terraform modules, PR review and the pipeline with a technical account.</p>
+<h2 id="changing-settings">Changing settings</h2>
+<p>The module <strong>does not write configuration</strong>. Commands that wrote a file section in 0.43 (<code>config ai</code>, <code>analyze schedule add|remove|set</code>, <code>platform mode</code>, <code>platform package</code>, <code>platform start --save</code>) print a JSON fragment — paste it into <code>modules/permission-analyzer.json</code> and open a pull request in the configuration repository. Files that are not configuration (the platform pipeline file, the <code>.whl</code> package) still go to the requests repository.</p>
+<h2 id="moving-from-permission-analyzer-043">Moving from permission-analyzer 0.43</h2>
+<pre><code class="language-bash">cloudtools config import --module permission-analyzer --from permission-analyzer.yaml --write &lt;cloudtools-config clone&gt;
+</code></pre>
+<p>The import reads the central file and — from the same folder — <code>defaults.yaml</code> and the local file (<code>permission-analyzer.local.yaml</code> / <code>local.permission-analyzer.yaml</code>); it deletes nothing. It moves:
+- the GCP organization and tenant → environment <code>default</code>, language and code platform → <code>cloudtools.json</code>, pa-* accounts → <code>identities</code>;
+- <code>central.local_allowed</code> → the module's <code>local_allowed</code> (without <code>language</code> and <code>vpcsc.*</code> paths); without it — a list equivalent to <code>central.locked</code> (everything except the locked paths); <code>allow_local_override: false</code> → <code>"local_allowed": []</code>; <code>central.enforce</code> is not imported (in 0.43 it meant “the central file cannot be skipped” — in CloudTools the manager sets the configuration source), only a warning;
+- <code>central.config</code> → a warning only (set the configuration repository in CloudTools: <code>cloudtools settings set config.url …</code>);
+- <code>vpcsc</code> → warning "skipped — future module"; the local file's content → a warning (move it to <code>local.json</code>).</p>
+<p>Configuration examples in CloudTools: <a href="configuration-examples.en.html">English</a>. Former 0.43 central and local file examples: legacy/configuration-examples-0.43.en.md (a test checks they behave the same after import).</p>
+<h2 id="options">Options</h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>execution.mode</code></td>
+<td><code>local</code></td>
+<td><code>local</code>: lab mode — PRs, log reads and Terraform with your account; <code>pipeline</code>: changing commands become requests run by the platform pipeline with pa-* accounts, Terraform runs in the <code>-iam</code> pipeline (pipeline-mode.en.md, ADR-0017)</td>
+</tr>
+<tr>
+<td><code>execution.allow_local</code></td>
+<td><code>true</code></td>
+<td><code>false</code> (centrally) disables lab mode for everyone</td>
+</tr>
+<tr>
+<td><code>execution.platform.*</code></td>
+<td>—</td>
+<td>requests repository, package, tenant, pa-* accounts (<a href="configuration-reference.en.html#execution">English</a>)</td>
+</tr>
+<tr>
+<td><code>gcp.organization_id</code></td>
+<td>—</td>
+<td>organization number</td>
+</tr>
+<tr>
+<td><code>gcp.workforce_pools</code></td>
+<td><code>[]</code></td>
+<td>list of <code>locations/global/workforcePools/&lt;pool&gt;</code>; empty = WIF identities from any pool (warning PA101). The old <code>workforce_pool</code> key (0.2.0) is still read</td>
+</tr>
+<tr>
+<td><code>gcp.allowed_domains</code></td>
+<td><code>[]</code></td>
+<td>Cloud Identity domains for <code>user:</code> and <code>group:</code>; empty = any domain</td>
+</tr>
+<tr>
+<td><code>guardrails.forbidden_roles</code></td>
+<td><code>[roles/owner]</code></td>
+<td>roles <code>project-iam</code> never grants</td>
+</tr>
+<tr>
+<td><code>guardrails.never_grantable_roles</code></td>
+<td>Owner, Editor, Viewer, Project IAM Admin, Security Admin, Role Admin, Deny Admin, Org Policy Admin, Token Creator, SA Key Admin</td>
+<td>roles that can never be delegated</td>
+</tr>
+<tr>
+<td><code>guardrails.custom_role_forbidden_permissions</code></td>
+<td><code>resourcemanager.projects.setIamPolicy</code>, <code>iam.roles.*</code>, <code>iam.serviceAccountKeys.create</code>, <code>iam.denypolicies.*</code>, <code>orgpolicy.policy.set</code></td>
+<td>permissions (v1, <code>*</code>) forbidden in custom roles</td>
+</tr>
+<tr>
+<td><code>guardrails.deny_default_denied_principals</code></td>
+<td><code>[principalSet://goog/public:all]</code></td>
+<td>who deny rules block by default</td>
+</tr>
+<tr>
+<td><code>guardrails.deny_exception_principals</code></td>
+<td><code>[]</code></td>
+<td>company exceptions to every block (platform, break-glass groups); IAM v2 format</td>
+</tr>
+<tr>
+<td><code>guardrails.iam_pipeline_service_account</code></td>
+<td>none</td>
+<td>the <code>-iam</code> pipeline account added to block exceptions, e.g. <code>sa-{project_id}-iam@&lt;project&gt;.iam.gserviceaccount.com</code>; set it only when you know the real pattern (ADR-0012). One-off: <code>iam init --deny-exception</code></td>
+</tr>
+<tr>
+<td><code>guardrails.role_env_restrictions</code></td>
+<td><code>{roles/editor: [lab, dev]}</code></td>
+<td>role → environments where it may be used (PA211)</td>
+</tr>
+<tr>
+<td><code>profiles.&lt;name&gt;</code></td>
+<td><code>editor-guarded</code></td>
+<td><code>base_role</code>, <code>deny_policy_id</code>, <code>deny_permissions</code> (v2), <code>grantable_roles</code>, <code>description</code></td>
+</tr>
+<tr>
+<td><code>terraform_modules.templates_dir</code></td>
+<td>built-in</td>
+<td>folder with templates (contains <code>gcp/</code>)</td>
+</tr>
+<tr>
+<td><code>terraform_modules.repository_base_url</code></td>
+<td><code>git::https://dev.azure.com/ORG/PROJECT/_git/</code></td>
+<td>start of the module repository URL</td>
+</tr>
+<tr>
+<td><code>terraform_modules.repository_prefix</code></td>
+<td><code>terraform-google-</code></td>
+<td>repository name prefix</td>
+</tr>
+<tr>
+<td><code>terraform_modules.version</code>, <code>tag_prefix</code></td>
+<td><code>1.0.0</code>, <code>v</code></td>
+<td>version and tag format</td>
+</tr>
+<tr>
+<td><code>terraform_modules.terraform_version</code>, <code>google_provider_version</code></td>
+<td><code>&gt;= 1.6.0</code>, <code>&gt;= 6.0.0, &lt; 8.0.0</code></td>
+<td>version constraints</td>
+</tr>
+<tr>
+<td><code>terraform_modules.ci</code></td>
+<td><code>azure-devops</code></td>
+<td>module repository CI: <code>azure-devops</code>, <code>github</code>, <code>none</code></td>
+</tr>
+<tr>
+<td><code>terraform_modules.modules.&lt;module&gt;</code></td>
+<td>—</td>
+<td><code>repository</code>, <code>version</code>, <code>source</code> (full address) for a single module</td>
+</tr>
+<tr>
+<td><code>iam_repositories.url_pattern</code></td>
+<td>—</td>
+<td><code>-iam</code> repository URL, e.g. <code>https://dev.azure.com/ORG/Cloud IAM/_git/{repo}</code>; variables <code>{repo}</code>, <code>{prefix}</code>, <code>{env}</code>, <code>{name}</code>, <code>{project_id}</code> (<code>iam publish</code>)</td>
+</tr>
+<tr>
+<td><code>iam_repositories.overrides</code></td>
+<td><code>{}</code></td>
+<td>exceptions for selected projects: project ID or repository name pattern → <code>-iam</code> repository address (e.g. another Azure DevOps project or GitHub); other projects use <code>url_pattern</code></td>
+</tr>
+<tr>
+<td><code>iam_repositories.repo_name</code></td>
+<td><code>{prefix}-all-{name}-iam</code></td>
+<td><code>-iam</code> repository name (as in <code>cloud-tools</code>)</td>
+</tr>
+<tr>
+<td><code>iam_repositories.project_pattern</code></td>
+<td>see configuration.md</td>
+<td>splits a project ID: <code>pr-test-xyz-02</code> → <code>pr</code>, <code>test</code>, <code>xyz-02</code></td>
+</tr>
+<tr>
+<td><code>iam_repositories.env_folder</code></td>
+<td><code>auto</code></td>
+<td>environment folder in the repository; <code>auto</code> — the first existing one from <code>env_folder_candidates</code> (<code>{env}</code>, <code>environments/{env}</code>)</td>
+</tr>
+<tr>
+<td><code>iam_repositories.code_format</code></td>
+<td><code>auto</code></td>
+<td><code>permission-analyzer</code> (JSON) or <code>terraform</code> (own code with <code>projects_iam</code>, terraform-repositories.en.md)</td>
+</tr>
+<tr>
+<td><code>iam_repositories.per_repository</code></td>
+<td><code>{}</code></td>
+<td>per-repository exceptions: <code>env_folder</code>, <code>code_format</code></td>
+</tr>
+<tr>
+<td><code>iam_repositories.state_backend</code></td>
+<td><code>none</code></td>
+<td><code>gcs</code> or <code>azurerm</code>: <code>iam init</code> / <code>render-tf</code> writes <code>backend.tf</code> with <code>backend "&lt;type&gt;" {}</code> (bucket and prefix come from the pipeline via <code>-backend-config</code>). <strong>Required with the <code>TerraformTaskV4</code> task</strong>: without a backend block Terraform ignores <code>-backend-config</code> and keeps state on the agent (every run starts empty, e.g. error 409 <code>POLICY_ALREADY_EXISTS</code>). The cloud-tools <code>steps-terraform.yml</code> template adds its own backend: then <code>none</code> or the same type</td>
+</tr>
+<tr>
+<td><code>iam_repositories.base_branch</code>, <code>branch_prefix</code></td>
+<td><code>main</code>, <code>permission-analyzer/</code></td>
+<td>PR target branch and branch prefix</td>
+</tr>
+<tr>
+<td><code>iam_repositories.local_root</code>, <code>local_folder</code></td>
+<td><code>.</code>, <code>{project_id}/{env}</code></td>
+<td>working folder of <code>iam init</code> / <code>iam publish --project-id</code>, e.g. <code>./pr-test-xyz-02/test</code>; published as <code>&lt;repo&gt;/&lt;env&gt;/</code></td>
+</tr>
+<tr>
+<td><code>analyzer.audit_logs</code></td>
+<td><code>external</code></td>
+<td><code>external</code>: another process enables Data Access logs, <code>discovery enable</code> writes <code>permission-analyzer/audit-logs-request.md</code> (what and how to enable); <code>terraform</code>: the <code>terraform-google-audit-logs</code> module in <code>main.tf</code> and <code>audit-logs/*.json</code> files (ADR-0011)</td>
+</tr>
+<tr>
+<td><code>analysis_repository.url</code>, <code>folder</code>, <code>base_branch</code></td>
+<td>—, <code>{project_id}/{env}</code>, <code>main</code></td>
+<td>analysis results repository <code>permission-analyzer-logs</code> (ADR-0013)</td>
+</tr>
+<tr>
+<td><code>analysis_repository.branch_prefix</code>, <code>local_root</code></td>
+<td><code>analysis/</code>, <code>permission-analyzer-logs</code></td>
+<td>results PR branch prefix and local working folder for results</td>
+</tr>
+<tr>
+<td><code>analyzer.reader_members</code></td>
+<td><code>[]</code></td>
+<td>analysis accounts given read access during <code>discovery</code></td>
+</tr>
+<tr>
+<td><code>analyzer.exclude_principals</code></td>
+<td>Google service agents (<code>*@system.gserviceaccount.com</code>, <code>service-*@*.iam.gserviceaccount.com</code>, …)</td>
+<td>accounts skipped in analysis and proposals (patterns with <code>*</code>), e.g. add <code>sa-*-iam@*</code>, network team accounts and other platform accounts; one-off <code>--exclude</code></td>
+</tr>
+<tr>
+<td><code>analyzer.reader_roles</code></td>
+<td>Private Logs Viewer, Cloud Asset Viewer, Security Reviewer</td>
+<td>roles of those accounts</td>
+</tr>
+</tbody>
+</table>
+<p>JSON Schema: <code>cloudtools config schema</code> (CloudTools) or <code>cloudtools permission-analyzer schema export</code>.</p>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

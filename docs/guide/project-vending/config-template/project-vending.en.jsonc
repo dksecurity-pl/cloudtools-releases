@@ -1,0 +1,379 @@
+// modules/project-vending.json — FULL TEMPLATE: every module option with its default value and description.
+// Generated from code: python tools/gen_config_template.py (in the cloudtools-project-vending repository).
+// JSON does not allow comments: copy project-vending.json (without comments) to the configuration repository
+// or remove the lines starting with //. Only what you change is needed — everything else has defaults.
+// The tenant and the Azure DevOps organization come from the environment in cloudtools.json (environments).
+{
+  "$schema": "../schemas/project-vending.schema.json",
+
+  // File schema version. Do not change.
+  "schema_version": 1,
+
+  // Paths (relative to this file) that the workstation local file (local.json → modules.project-vending) may change, e.g. ["auth", "pipelines.dry_run"]. null = everything except the keys locked in cloudtools.json; [] = nothing.
+  "local_allowed": null,
+
+  // Azure DevOps organization and tenant — empty = from the CloudTools environment (cloudtools.json).
+  "organization": {
+    // Azure DevOps organization (projects, repositories, pipelines) (values: URL)
+    "ado_org_url": "",
+    // Entra ID tenant: sign-in, groups, app registrations (values: GUID)
+    "tenant_id": ""
+  },
+
+  // Workload repository types (e.g. iam, infra, net): Azure DevOps project, state, enabled by default.
+  // item fields:
+  //   ado_project: Azure DevOps project for the repository type <key> (iam, infra, net); override: --ado-project
+  //   enabled_by_default: whether the type is selected by default in the GUI and without --repos
+  //   approval: apply approval for the repository type; overrides pipelines.approval, the request (approval, --approval) overrides it
+  "repo_types": {},
+
+  // Subscription used in the service connection (Azure Resource Manager, federation).
+  "service_connection": {
+    // subscription set in the Azure DevOps service connection (T23); required for Azure DevOps (values: GUID)
+    "subscription_id": null,
+    // name of that subscription (shown in the service connection) (values: text)
+    "subscription_name": null,
+    // where the service connection subscription comes from for sub-… targets: shared — one common service_connection.subscription_id (as before), target — the target subscription from --azure-subscription-id (name: the target name). With target the workload identity already has a role on the target subscription, so az account set in AzureCLI@2 succeeds without an extra Reader. GCP projects always use shared. Single request: --sc-subscription-source shared|target (request file: overrides.service_connection.subscription_source, GUI: "Service connection subscription" field); an explicit --sc-subscription-id wins (values: shared / target)
+    "subscription_source": "target",
+    // task T29 grants the workload identity (service principal of the app registration) the Reader role on the subscription the pipeline signs in to: Azure DevOps — the service connection subscription (AzureCLI@2 runs az account set to it), GitHub — the subscription of the sub-… target (azure/login). Only so that sign-in succeeds (without any role: "The subscription of '…' doesn't exist" / "No subscriptions found"); cloud-tools does not grant deployment permissions (e.g. Contributor) — the Terraform permissions module does, and the plan / apply summary lists them under "To grant outside cloud-tools". Off by default. The operator needs permission to assign roles on that subscription (permissions.md) (values: true / false)
+    "grant_reader": false
+  },
+
+  // GCP project settings (region, identity federation).
+  "gcp": {
+    // region passed to the GCP project pipeline (TF_VAR_region) (values: GCP region)
+    "region": "europe-central2",
+    // Workload Identity Federation provider in GCP for Azure DevOps; the pipeline exchanges the service connection token for a GCP account with it. Created once with scripts/gcp-ado-federation; T34 grants each service connection access to its GCP account (with pipelines.gcp_auth: oidc) (values: full provider name or per-project)
+    "workload_identity_provider": ""
+  },
+
+  // Azure workload settings (subscription, location).
+  "azure": {
+    // region for the Azure subscription pipeline (values: Azure region)
+    "location": null,
+    // default Azure subscription in which the pipeline of a sub-… target creates resources (written as azureSubscriptionId / azure-subscription-id in the pipeline / workflow file). Usually given in the request (--azure-subscription-id, azure.subscription_id in the request file, the "Azure subscription (target)" field in the GUI); the request wins. With no value, plan / apply for sub-… fails validation. The app registration needs a role (e.g. Contributor) on this subscription — cloud-tools does not grant it (values: GUID)
+    "subscription_id": null
+  },
+
+  // Repository pipelines: templates, branches, agents, cloud sign-in.
+  "pipelines": {
+    // item fields:
+    //   repository: Azure DevOps repository of the template source <key>. The variant's source field in the catalog points to the source: v4 (production: deploy-v4, state-management), cloud-tools (bootstrap test templates: deploy-cloud-tools) or your own name. Both built-in sources work side by side, chosen in the "deploy" drop-down in the GUI
+    //   ref: version of the source repository; the branch or tag must exist
+    //   gcp_template: logic file for GCP projects (pr-…). The cloud-tools template must have the parameters stateBackend, gcsBucket, gcsPrefix, gcsStateName (state in GCS) and WIF for GCP; v4 supports only state in Azure Storage and GCP sign-in with a key (gcpSecureFile)
+    //   azure_template: logic file for Azure subscriptions (sub-…)
+    "sources": {},
+    // dryRun parameter in the pipeline file: plan without apply (values: true, false)
+    "dry_run": false,
+    // agent pool for the created pipeline definitions (T30) (values: pool name)
+    "agent_queue": "Azure Pipelines",
+    // the poolName parameter in the pipeline file of the deploy-v4 variant (the pool the pipeline runs on; a self-hosted pool must exist in the project and be authorized). None = the default pool of the v4 template. Unlike agent_queue, which is only the default pool stored in the definition's properties (not in the YAML; the YAML wins) (values: agent pool name)
+    "pool_name": null,
+    // pipeline sign-in to GCP: oidc (production, service connection token, no keys) or key (sandbox only: GCP_SA_KEY secret in the variable group, added manually) (values: oidc, key)
+    "gcp_auth": "oidc",
+    // Azure DevOps Environment (Pipelines → Environments) and deploymentEnvironment in the pipeline file: false = shared per environment (prod), true = dedicated to the project without the prefix (pr-prod-project-01 → prod-project-01); created by T28, the pipeline is authorized by T33; override: --env-per-project / --no-env-per-project, checkbox in the GUI (values: true, false)
+    "environment_per_project": false,
+    // workload apply approval: manual — a person approves the apply in the Environment (Azure DevOps: "Approval" check, T28; GitHub: required reviewers, G26); auto — apply right after the merge (cloud-tools removes only the approval it added itself). Order: request > repo_types.<type>.approval > this option. Per workload only with a separate Environment (environment_per_project) (values: manual, auto)
+    "approval": "manual",
+    // apply approvers with approval: manual (Azure DevOps) (values: list of UPNs / Azure DevOps groups ([Project]\\Group))
+    "approvers": [],
+    // Phase 7: pipeline variants (Azure DevOps, templates/pipelines/catalog.yaml: deploy-v4, deploy-cloud-tools, state-management) and workflow variants (GitHub, templates/workflows/catalog.yaml: deploy) created by default in each repository. Variants of the same group (deploy) are mutually exclusive: a drop-down in the GUI; the others (e.g. state-management) are checkboxes, any number. A variant that does not match the target (e.g. deploy-v4 with state in GCS) is replaced by the default matching variant of its group. The old ID deploy = the default variant of the deploy group. Each variant is a separate file in the repository and (Azure DevOps) a separate pipeline definition with authorizations. For a request: --pipelines deploy-v4,state-management or --pipelines iam=deploy-cloud-tools, in the request file pipelines. A new variant: a catalog entry + a template (your own templates_dir), no code changes (repo-template.en.md) (values: list of IDs from the catalog)
+    "variants": []
+  },
+
+  // Workload repositories: names, branches, policies, starter files.
+  "repositories": {
+    // default branch of new repositories (skeleton, environment PRs, triggers) (values: branch name)
+    "default_branch": "main"
+  },
+
+  // App registrations (pipeline identities) created for a workload.
+  "app_registrations": {
+    // WARN when an existing app registration has a client secret or certificate (sign-in only through federation) (values: true, false)
+    "secretless": true,
+    // whether the caller becomes the owner of the app registration (below) (values: true, false)
+    "add_caller_as_owner": false
+  },
+
+  // Entra ID groups created for a workload.
+  "entra_groups": {
+    // whether the caller becomes the owner of the sg-wif-int-… groups (values: true, false)
+    "add_caller_as_owner": true,
+    // prefix of the workload's Entra ID group names (values: text)
+    "prefix": "sg-wif-int",
+    // WIF groups for employees created for every target (<prefix>-<target>-<suffix>, e.g. sg-wif-int-pr-prod-new-project-01-readers); additional ones: --extra-group, a GUI field. Up to 0.23 the default was [admins, viewer]: existing viewer groups stay, a new run adds readers (create-only) (values: list)
+    "default_suffixes": ["readers", "admins"],
+    // the application (Enterprise application) to which T35 assigns the sg-wif-int-… groups (Users and groups); without the assignment a user cannot sign in to GCP when the application requires assignment. null = no assignment. Requires the Cloud Application Administrator role or ownership of the application (values: Entra ID application name or null)
+    "app": "app-gcp-wif-example-internal",
+    // the role given in the assignment; none = the application's only role, or Default Access when the application has no roles; required when there are several roles (values: application role value)
+    "app_role": null,
+    // the pool in principalSet://iam.googleapis.com/locations/global/workforcePools/<pool>/group/<object id> in the report and output (to paste into GCP IAM / Terraform) (values: GCP workforce pool ID or null)
+    "workforce_pool": "example-internal",
+    "external": {
+      // prefix of WIF groups for external companies (contractors) (values: text)
+      "prefix": "sg-wif-ext",
+      // groups for external companies created by default; usually empty, because they are created on request: --ext-group readers, the "Grupy WIF dla firm zewnętrznych" GUI field, entra_groups.external in the request file (values: list)
+      "default_suffixes": [],
+      // the application to which T35 assigns the sg-wif-ext-… groups (values: application name or null)
+      "app": "app-gcp-wif-example-external",
+      // like entra_groups.app_role, for the external application (values: role value)
+      "app_role": null,
+      // the pool in principalSet for the sg-wif-ext-… groups (values: pool ID or null)
+      "workforce_pool": "example-external"
+    }
+  },
+
+  // Azure DevOps groups and their permissions.
+  "ado_groups": {
+    // where the members of the sg-ado-<repo>-<role> groups are. Permissions are always on the Azure DevOps group (T12, T13). entra: T14 creates an Entra ID group with the same name and adds it as a member of the Azure DevOps group, so access is managed in Entra ID (leavers, access reviews, PIM); users need a Basic license in Azure DevOps (e.g. a group rule). azure-devops: only the Azure DevOps group, members are added in Azure DevOps (values: entra, azure-devops)
+    "source": "entra",
+    // repository types that get Azure DevOps groups sg-ado-<repo>-<role> (T12, T13) (values: list of types)
+    "repo_types": ["infra"],
+    // item fields:
+    //   project: permissions of the role <key> group on the project
+    //   repository: permissions on the workload repository
+    //   pipelines: permissions on the pipeline folder
+    "roles": {}
+  },
+
+  // Tasks (actions) run when creating a workload — enabling and parameters.
+  "tasks": {},
+
+  // Pipeline variable group of a workload.
+  "variable_group": {
+    // secret variables generated in the variable group (T26) (values: list)
+    "secret_variables": ["planEncryptionKey"]
+  },
+
+  // Where to write manifests of created resources.
+  "output": {
+    // folder for the run manifests; --output-dir (values: path)
+    "manifest_dir": "./cloud-tools-output"
+  },
+
+  // Sign-in to Azure / Azure DevOps / GCP (mode).
+  "auth": {
+    // Azure sign-in: auto = az login session, then the browser; cli = Azure CLI only; browser; device = device code; default = DefaultAzureCredential (values: auto, cli, browser, device, default)
+    "mode": "auto"
+  },
+
+  // GitHub — when workload repositories are on GitHub.
+  "github": {
+    // GitHub organization of new repositories; required for scm: github (values: organization name)
+    "org": null,
+    // GitHub API (GitHub Enterprise Server: your own address) (values: URL)
+    "api_url": "https://api.github.com",
+    // sign-in: gh-cli = gh auth login; token-env = environment variable; app = GitHub App; auto = variable → App → gh (values: auto, gh-cli, token-env, app)
+    "auth": "auto",
+    // variable with the token for token-env / auto (values: variable name)
+    "token_env": "GITHUB_TOKEN",
+    "app": {
+      // GitHub App ID (auth: app) (values: number)
+      "app_id": null,
+      // GitHub App installation ID in the organization (values: number)
+      "installation_id": null,
+      // GitHub App private key (.pem) (values: path)
+      "private_key_path": null,
+      // pipeline mode: a reference to the GitHub App key (the administrator uploads the value, cloud-tools never takes it); private_key_path only in lab mode (values: https://<vault>.vault.azure.net/secrets/<name>, projects/<p>/secrets/<name>)
+      "private_key_secret": null
+    },
+    // visibility of new repositories (internal: Enterprise only) (values: private, internal)
+    "repo_visibility": "private",
+    "teams": {
+      // where team members come from (github.md) (values: entra-sync, github, entra-team-sync, entra-emu)
+      "source": "entra-sync",
+      // repository types with teams <repo>-readonly / readwrite / approvers (values: list of types)
+      "repo_types": ["infra"],
+      // file e-mail / UPN → GitHub login (entra-sync) (values: path)
+      "user_mapping_file": "github-users.yaml",
+      // team permission on the repository (values: role → pull, triage, push, maintain, admin)
+      "permissions": {"readonly": "pull", "readwrite": "push", "approvers": "pull"},
+      // team required to approve deployments in the <env> Environment (values: role from permissions)
+      "reviewers_role": "approvers"
+    },
+    "features": {
+      // required approvers in the Environment (private repositories: Team / Enterprise plan) (values: true, false)
+      "environment_reviewers": true,
+      // ruleset of the default branch: PR only, no force push (private repositories: Team / Enterprise) (values: true, false)
+      "main_ruleset": true,
+      // required PR approvals in the ruleset (values: number)
+      "required_approvals": 1
+    },
+    "workflow": {
+      // reusable workflow repository (layer 2) (values: <org>/<repo>)
+      "repository": "dksecurity-pl/terraform-workflows",
+      // reusable workflow version (values: tag / branch)
+      "ref": "v1",
+      // workflow for GCP projects (values: path)
+      "gcp_path": ".github/workflows/deploy-landing-zone-gcp.yml",
+      // workflow for Azure subscriptions (values: path)
+      "azure_path": ".github/workflows/deploy-landing-zone-azure.yml"
+    },
+    // WIF provider in GCP for GitHub Actions; per-project: a separate one in each project, given with --gcp-wip. Its attribute condition must accept the workload repositories (checked by preflight); G25 grants the repository roles/iam.workloadIdentityUser on the pipeline account (values: full provider name or per-project)
+    "gcp_workload_identity_provider": "",
+    // secret that encrypts the plan between jobs (not used for sign-in) (values: name or null)
+    "plan_secret_name": "PLAN_ENCRYPTION_KEY",
+    // pipeline mode: false — the administrator prepares repositories, teams, rulesets, Environments and secrets in GitHub (cloud-tools checks and prints commands); true — cloud-tools manages them through a GitHub App with the key in Key Vault / Secret Manager (the only static secret, needs a risk acceptance). No effect in lab mode (your gh sign-in) (values: true, false)
+    "manage_repositories": false,
+    // who accepted the GitHub App key risk (GUI: Execution mode and technical accounts) (values: UPN)
+    "risk_accepted_by": "",
+    // when (values: ISO date)
+    "risk_accepted_at": ""
+  },
+
+  // Change log (what was created and when).
+  "audit": {
+    // change log (who, when, what) (values: true, false)
+    "enabled": true,
+    // change log file (values: path (relative to the configuration file))
+    "log_file": "cloud-tools-audit.log",
+    // object registry: a Markdown table of every object created by cloud-tools (time, target, platform, type, task, object, name, ID, notes e.g. the full name of a shortened GCP account, who); viewing: cloudtools project-vending inventory --grep <text> (values: path or "" (disabled))
+    "inventory_file": "cloud-tools-inventory.md",
+    // landing zone event log: <folder>/<environment-workload>/<YYYY-MM-DD>/ — every action (stage 0, repository and pipeline, stage Pull Request) as <HHMMSS>-<action>.md with objects and permissions on the cloud side (Azure / GCP, Entra ID) and the repository side (Azure DevOps / GitHub), plus events.jsonl; resources from terraform apply are in the pipeline run (the log records the PR and link); empty = off (values: path (relative: from the configuration folder / current) or empty)
+    "landing_zone_log_folder": "cloud-tools-logs/landing-zone",
+    // every change log entry (all tabs: workload, Azure DevOps, GitHub, Tool, Terraform) also goes to the central.records repository: a separate file audit/<year>/<month>/<time>-<gui/cli>-<who>-<object>.log; a repository error doesn't stop the work (values: true, false)
+    "push_to_records": true
+  },
+
+  // Request records and settings of the former central configuration (in CloudTools the configuration repository is the central configuration).
+  "central": {
+    // repository with the central cloud-tools.yaml for the whole organization (description). When set, the tool reads the configuration from there by default (the "central" layer); a local file only with --config / --config-source local. The CLOUD_TOOLS_CENTRAL_CONFIG variable overrides the URL (testing) (values: Azure DevOps or GitHub repository URL)
+    "config": null,
+    // the configuration file in the central repository (values: path in the repository)
+    "config_path": "cloud-tools.yaml",
+    // version of the central file (values: branch or refs/tags/…)
+    "config_ref": "main",
+    // set in the central file: false = the organization enforces the central configuration, a local file (--config, --config-source local) is rejected. It is an organizational standard, not a security boundary: the boundary is the permissions on the repositories and the cloud (values: true, false)
+    "allow_local_override": true,
+    // records repository: on every plan / apply a direct commit (no PR) with the report, manifest and log: runs/<target>/<time>-<mode>-<who>/report.md, manifest.json and logs/<year>/<month>/<time>-<target>-<mode>-<who>.log. A separate repository with access only for tool users (write) and the platform / audit team (read). A write failure does not stop the work (the result stays local, a warning) (values: Azure DevOps or GitHub repository URL)
+    "records": null,
+    // the records repository branch (must exist) (values: branch)
+    "records_branch": "main",
+    // folder prefix in the records repository (e.g. per tool environment) (values: folder)
+    "records_folder": "",
+    // also save to the local disk (output.manifest_dir); false = only the records repository (locally a temporary file for the session) (values: true, false)
+    "keep_local": true,
+    // Microsoft Sentinel rule catalog (landing zone, stage 4): one YAML file per rule, CI, version = tag; created by cloudtools platform-foundation lz sentinel publish-catalog (values: repository URL)
+    "sentinel_rules": null,
+    // rule catalog version used by the landing zone (values: tag)
+    "sentinel_rules_ref": ""
+  },
+
+  // Terraform state backend of projects: storage accounts (azurerm) and buckets (gcs), presets.
+  "state": {
+    // where the state is: a container in a storage account or a folder in a GCS bucket; --state-backend, switch in the GUI (values: azurerm, gcs)
+    "backend": "azurerm",
+    "azurerm": {
+      // item fields:
+      //   name: storage account for the state of the repository type <key> (containers <target>-<type>), next to state.gcs.buckets.<key>; --storage-account
+      //   subscription_id: subscription where the storage account is (faster, no permission to search needed)
+      //   resource_group: resource group of the storage account
+      "storage_accounts": {}
+    },
+    "gcs": {
+      // item fields:
+      //   name: default bucket for the repository type <key>; created manually (UBLA, versioning); --state-bucket
+      //   project: bucket project (state accounts of Azure subscriptions are created there)
+      "buckets": {},
+      // role of the pipeline account on the <target>-<type>/ folder (values: GCP role)
+      "folder_role": "roles/storage.objectUser"
+    },
+    // item fields:
+    //   default: several default state resources for the repository type <key> (e.g. two departments in infra). When options has at least two entries for the chosen backend, the GUI shows buttons under the repositories to switch between them (like "State Terraform"); your own storage account / bucket in the Advanced section still wins. CLI and request: --state-preset infra=dept-b, state.preset. Without presets everything works as before (example)
+    "presets": {}
+  },
+
+  // Who makes changes: your account (lab, mode: local) or the platform pipeline with ct-* accounts.
+  "execution": {
+    // who makes changes: local — lab mode, your account; pipeline — changing actions create a request (Pull Request), the platform pipeline runs it with technical accounts through federation (values: local, pipeline)
+    "mode": "local",
+    // false in the central configuration: lab mode cannot be enabled with a local file (always pipeline) (values: true, false)
+    "allow_local": true,
+    "platform": {
+      // where the platform pipeline runs (values: azure-devops, github)
+      "scm": "azure-devops",
+      // repository of requests and the platform pipeline (values: repository URL)
+      "repository": "",
+      // branch on which requests are executed (values: branch)
+      "branch": "main",
+      // folder of requests in the repository (<folder>/<year>/<id>.yaml) (values: folder)
+      "requests_folder": "requests/project-vending",
+      // Azure DevOps: the platform project (technical account service connections, pipeline) (values: project)
+      "project": "CloudTools",
+      // name of the platform pipeline / workflow (values: name)
+      "pipeline": "cloudtools-platform",
+      // check environment ("-plan" accounts, no approval) (values: name)
+      "plan_environment": "platform-plan",
+      // execution environment (approval by the group) (values: name)
+      "apply_environment": "platform-apply",
+      // group approving request execution (values: Entra ID group)
+      "approvers_group": "sg-ct-platform-approvers",
+      // platform administrators group (owner of the technical accounts) (values: Entra ID group)
+      "admins_group": "sg-ct-platform-admins",
+      // tenant of the technical accounts (values: GUID)
+      "tenant_id": "",
+      // where the platform pipeline installs cloud-tools from (it is not on PyPI); read from cloud-tools.yaml on every run (values: pip spec)
+      "package": "",
+      // only with service_connection.grant_reader: true: the management group of the business subscriptions on which ct-azure may grant only the *Reader* role (T29); empty = without that role (values: management group name)
+      "management_group": "",
+      "executors": {
+        "ado": {
+          // executor account: Azure DevOps (ct-ado) (values: Application ID)
+          "client_id": "",
+          // Azure DevOps: service connection (federation) of this account (values: name)
+          "service_connection": "",
+          // "-plan" account (read only): Azure DevOps (ct-ado) (values: Application ID)
+          "plan_client_id": "",
+          // service connection of the "-plan" account (values: name)
+          "plan_service_connection": ""
+        },
+        "entra": {
+          // executor account: Microsoft Graph (ct-entra) (values: Application ID)
+          "client_id": "",
+          // Azure DevOps: service connection (federation) of this account (values: name)
+          "service_connection": "",
+          // "-plan" account (read only): Microsoft Graph (ct-entra) (values: Application ID)
+          "plan_client_id": "",
+          // service connection of the "-plan" account (values: name)
+          "plan_service_connection": ""
+        },
+        "azure": {
+          // executor account: Azure Resource Manager (ct-azure) (values: Application ID)
+          "client_id": "",
+          // Azure DevOps: service connection (federation) of this account (values: name)
+          "service_connection": "",
+          // "-plan" account (read only): Azure Resource Manager (ct-azure) (values: Application ID)
+          "plan_client_id": "",
+          // service connection of the "-plan" account (values: name)
+          "plan_service_connection": ""
+        },
+        "gcp": {
+          // GCP account ct-gcp (execution) (values: text)
+          "service_account": "",
+          // GCP account for the check (read) (values: text)
+          "plan_service_account": "",
+          // WIF provider in GCP for platform pipeline tokens (values: text)
+          "workload_identity_provider": "",
+          // Azure DevOps: service connection whose token GCP exchanges (values: text)
+          "service_connection": ""
+        },
+        "github": {
+          // executor account: reading the GitHub App key from Key Vault (ct-github) (values: Application ID)
+          "client_id": "",
+          // Azure DevOps: service connection (federation) of this account (values: name)
+          "service_connection": "",
+          // "-plan" account (read only): reading the GitHub App key from Key Vault (ct-github) (values: Application ID)
+          "plan_client_id": "",
+          // service connection of the "-plan" account (values: name)
+          "plan_service_connection": ""
+        }
+      }
+    }
+  },
+
+  // Custom file templates folder (null = built-in).
+  "templates_dir": null,
+
+  // Named settings sets chosen when creating a workload.
+  "profiles": {}
+}

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Management groups: where to place the state subscription — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../../index.en.html">All parts</a><a href="../../../#en">Installation</a><a href="../landing-zone/management-groups.html">Polski</a></nav></header>
+<aside><h2>Platform foundation</h2><ul><li><a href="../index.en.html">platform-foundation — step-by-step guide</a></li><li><a href="../landing-zone/README.en.html">Landing zone: infrastructure for Terraform state and agents</a></li><li><a href="../landing-zone/deployment.en.html">Landing zone: deploying the Terraform state infrastructure</a></li><li><a href="../landing-zone/permissions.en.html">Landing zone: minimal permissions</a></li><li><a class="on" href="../landing-zone/management-groups.en.html">Management groups: where to place the state subscription</a></li><li><a href="../landing-zone/network-endpoints.en.html">Landing zone: endpoints the firewall must allow</a></li><li><a href="../pipeline-mode.en.html">Pipeline mode: platform-foundation requests</a></li><li><a href="../terraform-modules.en.html">Terraform modules generated for the organization</a></li></ul></aside>
+<article>
+<h1 id="management-groups-where-to-place-the-state-subscription">Management groups: where to place the state subscription</h1>
+<p>🇵🇱 Polski: <a href="management-groups.html">Polski</a></p>
+<p>The subscription with the Terraform state infrastructure and agents (e.g. <code>sub-prod-terraform-001</code>) has access to the states of all workloads. Its permissions and policies must not depend on the rest of the organization. That's why we place it in a separate management group, next to the branch with the rest of the organization, not inside it.</p>
+<h2 id="proposed-structure">Proposed structure</h2>
+<p><img alt="Management group structure" src="images/management-groups.svg" /></p>
+<pre><code>Tenant Root Group
+└── &lt;Company&gt;                     intermediate root: company-wide policies
+    ├── Terraform-MG              platform team only
+    │   └── sub-prod-terraform-001
+    └── Organization              rest of the hierarchy: departments or environments
+        ├── …
+        └── …
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Purpose</th>
+<th>Who has roles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tenant Root Group</td>
+<td>the tenant's default root; Microsoft recommends not assigning policies or roles here, but creating an intermediate root</td>
+<td>global administrators (only when needed)</td>
+</tr>
+<tr>
+<td><code>&lt;Company&gt;</code></td>
+<td>intermediate root: mandatory company-wide policies (e.g. allowed regions)</td>
+<td>cloud administrators</td>
+</tr>
+<tr>
+<td><code>Terraform-MG</code></td>
+<td>isolation of the state infrastructure: roles and policies from <code>Organization</code> don't apply to it</td>
+<td>platform team; the landing zone pipeline identity</td>
+</tr>
+<tr>
+<td><code>sub-prod-terraform-001</code></td>
+<td>state infrastructure and agents (the platform-foundation landing zone)</td>
+<td>as above, roles limited to resource groups (<a href="permissions.en.html">English</a>)</td>
+</tr>
+<tr>
+<td><code>Organization</code></td>
+<td>rest of the hierarchy (departments, environments, workloads, network hub)</td>
+<td>per the organization</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Comparison with the Cloud Adoption Framework (CAF).</strong> CAF proposes an intermediate root with <code>Platform</code> (connectivity, management, identity among others) and <code>Landing Zones</code> branches. The state subscription could go under <code>Platform</code>, but then it inherits the platform's roles and policies (e.g. of the network team). A separate <code>Terraform-MG</code> gives stronger isolation: only the intermediate root's policies and its own apply there. If the organization already has a CAF structure, <code>Terraform-MG</code> can sit as a sibling of <code>Platform</code> and <code>Landing Zones</code>.</p>
+<h2 id="recommended-policies-on-terraform-mg">Recommended policies on <code>Terraform-MG</code></h2>
+<table>
+<thead>
+<tr>
+<th>Policy (built-in definition name)</th>
+<th>Effect</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Storage accounts should disable public network access</em></td>
+<td>Deny</td>
+<td>during stages 0–1 of the first run the bootstrap storage has temporary access from the operator IP (ADR-0019): for that time effect Audit or an exemption for the bootstrap resource group, removed after stage 2</td>
+</tr>
+<tr>
+<td><em>Storage accounts should prevent shared key access</em></td>
+<td>Deny</td>
+<td>the Terraform backend uses Entra ID only</td>
+</tr>
+<tr>
+<td><em>Allowed locations</em></td>
+<td>Deny</td>
+<td>landing zone regions</td>
+</tr>
+<tr>
+<td><em>Configure diagnostic settings for Storage Accounts to Log Analytics workspace</em> (or equivalent)</td>
+<td>DeployIfNotExists</td>
+<td>to the security team's workspace</td>
+</tr>
+<tr>
+<td><em>Microsoft Defender for Storage should be enabled</em></td>
+<td>Audit / DeployIfNotExists</td>
+<td>optional</td>
+</tr>
+</tbody>
+</table>
+<p>Find a definition ID by name: <code>az policy definition list --query "[?displayName=='Allowed locations'].name" -o tsv</code>.</p>
+<h2 id="creating-the-structure-and-moving-the-subscription">Creating the structure and moving the subscription</h2>
+<p>An administrator does this once, not cloud-tools. Required permissions (per the Microsoft documentation): to move a subscription, the <em>Owner</em> role on the subscription and <em>Owner</em>, <em>Contributor</em> or <em>Management Group Contributor</em> on the target and current management group.</p>
+<p><strong>Azure CLI</strong></p>
+<pre><code class="language-bash"># intermediate root (if missing) and two branches
+az account management-group create --name &quot;&lt;company&gt;&quot; --display-name &quot;&lt;Company&gt;&quot;
+az account management-group create --name &quot;mg-terraform&quot;    --display-name &quot;Terraform-MG&quot; --parent &quot;&lt;company&gt;&quot;
+az account management-group create --name &quot;mg-organization&quot; --display-name &quot;Organization&quot; --parent &quot;&lt;company&gt;&quot;
+
+# move the state subscription
+az account management-group subscription add --name &quot;mg-terraform&quot; --subscription &quot;&lt;subscription ID&gt;&quot;
+
+# check
+az account management-group show --name &quot;mg-terraform&quot; --expand --query &quot;children[].displayName&quot; -o tsv
+</code></pre>
+<p><strong>Terraform</strong></p>
+<pre><code class="language-hcl">data &quot;azurerm_management_group&quot; &quot;company&quot; {
+  name = &quot;&lt;company&gt;&quot;
+}
+
+resource &quot;azurerm_management_group&quot; &quot;terraform&quot; {
+  name                       = &quot;mg-terraform&quot;
+  display_name               = &quot;Terraform-MG&quot;
+  parent_management_group_id = data.azurerm_management_group.company.id
+}
+
+resource &quot;azurerm_management_group_subscription_association&quot; &quot;tfstate&quot; {
+  management_group_id = azurerm_management_group.terraform.id
+  subscription_id     = &quot;/subscriptions/&lt;subscription ID&gt;&quot;
+}
+</code></pre>
+<h2 id="check-in-platform-foundation">Check in platform-foundation</h2>
+<p>A planned <code>cloudtools doctor</code> check (stage 3): the landing zone subscription is in the management group from the configuration (<code>landing_zone.azure.management_group</code>, default <code>mg-terraform</code>); otherwise a warning with the move command.</p>
+<h2 id="microsoft-documentation">Microsoft documentation</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/governance/management-groups/overview">What are management groups</a> (hierarchy, tenant root, limits)</li>
+<li><a href="https://learn.microsoft.com/azure/governance/management-groups/manage">Managing management groups and moving subscriptions</a></li>
+<li><a href="https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups">CAF: management group design</a></li>
+<li><a href="https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/organize-subscriptions">CAF: organizing subscriptions</a></li>
+</ul>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

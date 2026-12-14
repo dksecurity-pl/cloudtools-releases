@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline mode: platform-foundation requests — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../index.en.html">All parts</a><a href="../../#en">Installation</a><a href="pipeline-mode.html">Polski</a></nav></header>
+<aside><h2>Platform foundation</h2><ul><li><a href="index.en.html">platform-foundation — step-by-step guide</a></li><li><a href="landing-zone/README.en.html">Landing zone: infrastructure for Terraform state and agents</a></li><li><a href="landing-zone/deployment.en.html">Landing zone: deploying the Terraform state infrastructure</a></li><li><a href="landing-zone/permissions.en.html">Landing zone: minimal permissions</a></li><li><a href="landing-zone/management-groups.en.html">Management groups: where to place the state subscription</a></li><li><a href="landing-zone/network-endpoints.en.html">Landing zone: endpoints the firewall must allow</a></li><li><a class="on" href="pipeline-mode.en.html">Pipeline mode: platform-foundation requests</a></li><li><a href="terraform-modules.en.html">Terraform modules generated for the organization</a></li></ul></aside>
+<article>
+<h1 id="pipeline-mode-platform-foundation-requests">Pipeline mode: platform-foundation requests</h1>
+<p>🇵🇱 Polski: <a href="pipeline-mode.html">Polski</a> · pattern: project-vending ADR-0021</p>
+<p>In pipeline mode (<code>execution.mode: pipeline</code> in <code>modules/platform-foundation.json</code>) commands that change the cloud
+and repositories (<code>lz bootstrap</code>, <code>lz apply</code>, <code>lz repo-setup</code>, <code>lz pr</code>, <code>terraform-modules publish</code> …) do not run from
+a workstation — they exit with code 4 and a hint. A change is filed as a request: a file in the CloudTools
+configuration repository (<code>cloudtools-config</code>), run by the platform pipeline with technical accounts (<code>ct-*</code>).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Local mode (<code>local</code>)</th>
+<th>Pipeline mode (<code>pipeline</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who runs it</td>
+<td>your account</td>
+<td><code>ct-ado</code>, <code>ct-entra</code>, <code>ct-azure</code>, <code>ct-gcp</code> accounts (federation, no secrets)</td>
+</tr>
+<tr>
+<td>Approval</td>
+<td>none</td>
+<td>request PR + approval of the <code>platform-apply</code> environment</td>
+</tr>
+<tr>
+<td>Previews (<code>lz check</code>, <code>lz render</code>, <code>--dry-run</code>)</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="request">Request</h2>
+<pre><code>cloudtools platform-foundation request create --reason &quot;Landing zone stage 0&quot; -- lz bootstrap --settings lz.yaml
+        │  requests/platform-foundation/&lt;year&gt;/&lt;id&gt;-lz-bootstrap.yaml (command, settings from the file, reason)
+        ▼
+PR in cloudtools-config ──► platform pipeline, plan stage (-plan accounts):
+        │                     cloudtools platform-foundation request run --changed --role plan
+        │                     → lz bootstrap … --dry-run, result as a PR comment
+        ▼ merge + approval of the platform-apply environment
+platform pipeline, apply stage: cloudtools platform-foundation request run --changed --role apply
+</code></pre>
+<ul>
+<li>A request accepts <code>lz …</code> and <code>terraform-modules …</code> commands. project-vending commands have their own request:
+  <code>cloudtools project-vending request create</code>.</li>
+<li><code>--settings &lt;file&gt;</code>: the file content goes into the request (not the path on your disk); secrets are rejected — the
+  request only knows secret names in Key Vault / Secret Manager.</li>
+<li><code>--dry-run</code>: shows the request file without a Pull Request. <code>request show &lt;file&gt;</code>: what the pipeline does on the PR
+  and after approval.</li>
+<li>Requests are immutable: changing or deleting a merged request fails the check; a new change = a new request.</li>
+<li>Requests from the old GUI (<code>gui: /api/lz/…</code>) are not run — create them again with a command.</li>
+</ul>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Key (<code>modules/platform-foundation.json</code>)</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>execution.mode</code></td>
+<td><code>local</code></td>
+<td><code>pipeline</code> turns requests on</td>
+</tr>
+<tr>
+<td><code>execution.platform.repository</code></td>
+<td>the CloudTools configuration repository URL (<code>config.url</code>)</td>
+<td>request repository</td>
+</tr>
+<tr>
+<td><code>execution.platform.requests_folder</code></td>
+<td><code>requests/platform-foundation</code></td>
+<td>the module's request folder (each module has its own)</td>
+</tr>
+<tr>
+<td><code>execution.platform.executors</code></td>
+<td>—</td>
+<td>executor accounts and service connections (<code>ct-*</code>, <code>ct-*-plan</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="platform-pipeline">Platform pipeline</h2>
+<p>The pipeline lives in the <code>cloudtools-config</code> repository and uses the steps template from <code>cloudtools ci setup
+--platform azure-devops</code>. <code>request run</code> works only in the pipeline (<code>CLOUD_TOOLS_EXECUTOR=plan|apply</code>, <code>TF_BUILD</code> or
+<code>GITHUB_ACTIONS</code>); files and <code>--changed</code> are resolved from the configuration repository checkout
+(<code>CLOUDTOOLS_CONFIG_CHECKOUT</code>). Executor accounts: <code>CT_SC_ID_&lt;SYSTEM&gt;</code> / <code>CT_CLIENT_ID_&lt;SYSTEM&gt;</code> variables set by
+service connection steps, plus <code>SYSTEM_ACCESSTOKEN</code> (the job's OIDC token). A failing request goes into the summary
+(log table and PR comment) and the pipeline exits with code 1.</p>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

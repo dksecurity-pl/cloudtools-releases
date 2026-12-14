@@ -1,0 +1,65 @@
+// cloudtools.json — FULL TEMPLATE of the shared CloudTools configuration (all modules), with a description of every option.
+// JSON does not allow comments: copy cloudtools.json (without comments) to the configuration repository or remove the // lines.
+// CHANGE the example values (tenant, organizations, addresses). Module settings: modules/<module>.json (README.en.md).
+{
+  // JSON schema — the editor (VS Code) suggests keys and checks types. Schema files: cloudtools config schema --out schemas.
+  "$schema": "./schemas/cloudtools.schema.json",
+
+  // File schema version. Do not change.
+  "schema_version": 1,
+
+  // Interface and message language for everyone (pl | en). A user can pick their own in the GUI.
+  "language": "pl",
+
+  // The organization's environments (name → settings). You pick one in the GUI top bar. Fields: label — name in the GUI; tenant_id — Entra ID tenant (the license covers tenants); gcp_org_id — GCP organization number (the license covers organizations; permission-analyzer); ado_org_url — Azure DevOps organization (platform-foundation, project-vending). Modules may add their own fields. CHANGE the example values.
+  "environments": {
+    "prod": {
+      "label": "Produkcja",
+      "tenant_id": "00000000-0000-0000-0000-000000000000",
+      "gcp_org_id": "123456789012",
+      "ado_org_url": "https://dev.azure.com/ORGANIZACJA/"
+    }
+  },
+
+  // Environment selected by default (a key of environments).
+  "default_environment": "prod",
+
+  // The organization's code platform: platform — azure-devops | github (platform pipeline, file from cloudtools ci setup); url — organization address.
+  "scm": {
+    "platform": "azure-devops",
+    "url": "https://dev.azure.com/ORGANIZACJA/"
+  },
+
+  // Release channel: stable (recommended) | beta (test versions). A user can change it locally unless locked.
+  "channel": "stable",
+
+  // Pinned versions (part → range): workstations and pipelines install only matching versions. Empty = latest in the channel. E.g. "1.6.*", "0.2.0b8", ">=0.2,<0.3".
+  "versions": {
+    "cloudtools": "1.6.*",
+    "permission-analyzer": "0.2.*"
+  },
+
+  // Release catalog mirror (companies without internet access). null = the dksecurity.pl catalog.
+  "catalog_url": null,
+
+  // Package index mirror (uv). null = the dksecurity.pl index.
+  "index_url": null,
+
+  // Keys the workstation's local file cannot change, e.g. ["channel", "modules.permission-analyzer.execution"].
+  "locked": [],
+
+  // Allowlist of local file paths (e.g. ["language", "modules.permission-analyzer.ai"]). null = no list (everything except locked).
+  "local_allowed": null,
+
+  // true = the local file and changing the configuration source on a workstation are blocked; module work mode changes only through a Pull Request.
+  "enforce": false,
+
+  // false = the workstation's local file is ignored (milder than enforce).
+  "allow_local_override": true,
+
+  // Technical account registry (role → account: area, kind, name, id, created_by). CloudTools fills it on "Create" in Readiness / Environment setup — do not edit by hand unless needed. No secrets.
+  "identities": {},
+
+  // GUI text and link overrides allowed by the parts (overridable in their ui.yaml), e.g. {"app.links.docs": "https://wiki.company.com/cloudtools"}.
+  "ui_overrides": {}
+}

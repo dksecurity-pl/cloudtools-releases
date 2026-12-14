@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wymagane uprawnienia — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Dokumentacja · dksecurity.pl</span><nav><a href="../index.html">Wszystkie części</a><a href="../../#pl">Instalacja</a><a href="permissions.en.html">English</a></nav></header>
+<aside><h2>Project vending</h2><ul><li><a href="index.html">project-vending — przewodnik krok po kroku</a></li><li><a href="requirements.html">Wymagania: co trzeba wiedzieć i przygotować przed użyciem cloud-tools</a></li><li><a class="on" href="permissions.html">Wymagane uprawnienia</a></li><li><a href="identities.html">Konta i uprawnienia: kto co wykonuje</a></li><li><a href="pipeline-mode.html">Tryb pipeline: konfiguracja i konta techniczne krok po kroku</a></li><li><a href="github.html">GitHub jako platforma repozytoriów (Faza 4)</a></li></ul></aside>
+<article>
+<h1 id="wymagane-uprawnienia">Wymagane uprawnienia</h1>
+<p>🇬🇧 English: <a href="permissions.en.html">English</a></p>
+<p>Narzędzie działa z uprawnieniami osoby, która je uruchamia (ADR-0008) — to tryb <code>local</code> (labowy). Tryb <code>pipeline</code>, w którym zmiany wykonują konta techniczne przez federację, a ludzie tylko zatwierdzają PR: <a href="identities.html">Polski</a>, ADR-0021. <code>cloudtools project-vending preflight</code> sprawdza je przed pierwszym utworzeniem zasobu. Poniżej minimalny zestaw; organizacja może go zrealizować innymi rolami o równoważnym zakresie.</p>
+<p>Ról do wdrożenia dla tożsamości pipeline'ów (np. Contributor na subskrypcji celu, role w projekcie GCP) cloud-tools <strong>nie</strong> nadaje: robi to moduł uprawnień Terraform. Podsumowanie <code>plan</code> / <code>apply</code> wypisuje je w sekcji „Do nadania poza cloud-tools”.</p>
+<h2 id="uprawnienia-według-akcji-moduły-narzędzia">Uprawnienia według akcji (moduły narzędzia)</h2>
+<p>Każda akcja z sekcji <code>tasks</code> (configuration.md) potrzebuje osobnych uprawnień. Gdy akcję przejmie moduł Terraform i wyłączysz ją (<code>tasks.&lt;akcja&gt;: false</code>, globalnie w <code>defaults.yaml</code>), uprawnienie z jej wiersza można odebrać osobom uruchamiającym cloud-tools (jeśli nie potrzebuje go inna włączona akcja); wyłączona akcja tylko sprawdza, więc wystarcza jej odczyt. Oprócz tego zawsze: logowanie (<code>az login</code>, przy GitHub <code>gh auth login</code>, przy GCS <code>gcloud auth login</code>), poziom dostępu <strong>Basic</strong> w Azure DevOps, odczyt projektów i storage accountów (T02) oraz, przy repozytoriach centralnych, odczyt repozytorium konfiguracji i <em>Contribute</em> na repozytorium wyników. Tabela jest generowana z <code>src/cloud_tools/data/tasks.yaml</code> (<code>python -m cloud_tools.core.task_catalog</code>).</p>
+<!-- tasks-permissions:start -->
+<table>
+<thead>
+<tr>
+<th>Akcja (<code>tasks</code>)</th>
+<th>ID</th>
+<th>Platforma</th>
+<th>Co robi</th>
+<th>Wymagane uprawnienie uruchamiającego</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ado_repo</code></td>
+<td>T10</td>
+<td>Azure DevOps</td>
+<td>repozytorium Azure DevOps ze szkieletem</td>
+<td>Azure DevOps (projekt typu): <em>Create repository</em>, <em>Contribute</em> (push szkieletu)</td>
+</tr>
+<tr>
+<td><code>pipeline_folder</code></td>
+<td>T11</td>
+<td>Azure DevOps</td>
+<td>folder na definicje pipeline'ów</td>
+<td>Azure DevOps: <em>Edit build pipeline</em> na poziomie projektu</td>
+</tr>
+<tr>
+<td><code>ado_groups</code></td>
+<td>T12</td>
+<td>Azure DevOps</td>
+<td>grupy Azure DevOps sg-ado-… (readonly, readwrite, approvers)</td>
+<td>Azure DevOps: <strong>Project Administrators</strong> (tworzenie grup projektu)</td>
+</tr>
+<tr>
+<td><code>ado_permissions</code></td>
+<td>T13</td>
+<td>Azure DevOps</td>
+<td>uprawnienia grup sg-ado-… (projekt, repozytorium, folder pipeline'ów)</td>
+<td>Azure DevOps: <strong>Project Administrators</strong> (<em>Manage permissions</em> na projekcie, repozytorium, folderze pipeline'ów)</td>
+</tr>
+<tr>
+<td><code>ado_group_members</code></td>
+<td>T14</td>
+<td>Azure DevOps</td>
+<td>grupy Entra ID jako członkowie grup sg-ado-… (ado_groups.source: entra)</td>
+<td>Entra ID: tworzenie grup security (<strong>Groups Administrator</strong> albo ustawienie tenantu); Azure DevOps: <strong>Project Administrators</strong> + dodawanie grup Entra ID do organizacji (<strong>Project Collection Administrators</strong>)</td>
+</tr>
+<tr>
+<td><code>entra_groups</code></td>
+<td>T20</td>
+<td>Azure DevOps i GitHub</td>
+<td>grupy WIF w Entra ID (sg-wif-int-…, sg-wif-ext-…)</td>
+<td>Entra ID: tworzenie grup security (<strong>Groups Administrator</strong> albo ustawienie tenantu)</td>
+</tr>
+<tr>
+<td><code>wif_app_assignment</code></td>
+<td>T35</td>
+<td>Azure DevOps i GitHub</td>
+<td>przypisanie grup WIF do aplikacji Entra ID</td>
+<td>Entra ID: <strong>Cloud Application Administrator</strong> / Application Administrator albo właściciel aplikacji WIF</td>
+</tr>
+<tr>
+<td><code>app_registration</code></td>
+<td>T21</td>
+<td>Azure DevOps i GitHub</td>
+<td>app registration repozytorium × środowiska</td>
+<td>Entra ID: <strong>Application Developer</strong> (lub wyższa)</td>
+</tr>
+<tr>
+<td><code>service_principal</code></td>
+<td>T22</td>
+<td>Azure DevOps i GitHub</td>
+<td>service principal app registration</td>
+<td>Entra ID: <strong>Application Developer</strong> (lub wyższa)</td>
+</tr>
+<tr>
+<td><code>service_connection</code></td>
+<td>T23</td>
+<td>Azure DevOps</td>
+<td>service connection z workload identity federation</td>
+<td>Azure DevOps: rola <strong>Creator</strong> w Service connections</td>
+</tr>
+<tr>
+<td><code>federated_credential</code></td>
+<td>T24</td>
+<td>Azure DevOps</td>
+<td>federated credential dla service connection</td>
+<td>Entra ID: <strong>Application Administrator</strong> / Cloud Application Administrator albo właściciel aplikacji</td>
+</tr>
+<tr>
+<td><code>sc_reader</code></td>
+<td>T29</td>
+<td>Azure DevOps i GitHub</td>
+<td>rola Reader na subskrypcji service connection (gdy grant_reader)</td>
+<td>Azure: <strong>Role Based Access Control Administrator</strong> (warunek: tylko <em>Reader</em>) na subskrypcji logowania</td>
+</tr>
+<tr>
+<td><code>state_container</code></td>
+<td>T36</td>
+<td>Azure DevOps i GitHub</td>
+<td>kontener state'u przez Pull Request do repozytorium landing zone</td>
+<td>Azure DevOps / GitHub: <em>Contribute</em>, <em>Create branch</em>, <em>Contribute to pull requests</em> w repozytorium landing zone; <strong>Reader</strong> na storage accountcie</td>
+</tr>
+<tr>
+<td><code>storage_role</code></td>
+<td>T25</td>
+<td>Azure DevOps i GitHub</td>
+<td>Storage Blob Data Contributor na kontenerze state'u</td>
+<td>Azure: <strong>Role Based Access Control Administrator</strong> (warunek: tylko <em>Storage Blob Data Contributor</em>) na storage accountcie; <strong>Reader</strong> do sprawdzenia kontenera</td>
+</tr>
+<tr>
+<td><code>gcs_state_account</code></td>
+<td>S24</td>
+<td>Azure DevOps i GitHub</td>
+<td>konto GCP state'u subskrypcji Azure (state w GCS)</td>
+<td>GCP: <strong>Service Account Admin</strong> w projekcie bucketu</td>
+</tr>
+<tr>
+<td><code>gcs_state_folder</code></td>
+<td>S25</td>
+<td>Azure DevOps i GitHub</td>
+<td>folder w buckecie GCS i rola na nim</td>
+<td>GCP: <strong>Storage Folder Admin</strong> na buckecie</td>
+</tr>
+<tr>
+<td><code>gcs_state_wif</code></td>
+<td>S26</td>
+<td>Azure DevOps i GitHub</td>
+<td>federacja GitHub → konto state'u GCS</td>
+<td>GCP: <code>iam.serviceAccounts.setIamPolicy</code> na koncie state'u</td>
+</tr>
+<tr>
+<td><code>ado_gcp_federation</code></td>
+<td>T34</td>
+<td>Azure DevOps</td>
+<td>federacja service connection → konto GCP</td>
+<td>GCP: <code>iam.serviceAccounts.setIamPolicy</code> na koncie, <code>iam.workloadIdentityPoolProviders.get</code></td>
+</tr>
+<tr>
+<td><code>variable_group</code></td>
+<td>T26</td>
+<td>Azure DevOps</td>
+<td>variable group z kluczem szyfrowania planu</td>
+<td>Azure DevOps: rola <strong>Creator</strong> w Library</td>
+</tr>
+<tr>
+<td><code>ado_environment</code></td>
+<td>T28</td>
+<td>Azure DevOps</td>
+<td>Environment Azure DevOps</td>
+<td>Azure DevOps: rola <strong>Creator</strong> w Environments</td>
+</tr>
+<tr>
+<td><code>env_pull_request</code></td>
+<td>T27</td>
+<td>Azure DevOps</td>
+<td>PR z folderem środowiska i plikami pipeline'ów</td>
+<td>Azure DevOps: <em>Contribute</em>, <em>Create branch</em>, <em>Contribute to pull requests</em></td>
+</tr>
+<tr>
+<td><code>pipeline_definition</code></td>
+<td>T30</td>
+<td>Azure DevOps</td>
+<td>definicje pipeline'ów (po merge'u PR)</td>
+<td>Azure DevOps: <em>Edit build pipeline</em></td>
+</tr>
+<tr>
+<td><code>pipeline_authorize_sc</code></td>
+<td>T31</td>
+<td>Azure DevOps</td>
+<td>autoryzacja service connection dla pipeline'u</td>
+<td>Azure DevOps: Administrator service connection (twórca z T23)</td>
+</tr>
+<tr>
+<td><code>pipeline_authorize_vg</code></td>
+<td>T32</td>
+<td>Azure DevOps</td>
+<td>autoryzacja variable group dla pipeline'u</td>
+<td>Azure DevOps: Administrator variable group (twórca z T26)</td>
+</tr>
+<tr>
+<td><code>pipeline_authorize_env</code></td>
+<td>T33</td>
+<td>Azure DevOps</td>
+<td>autoryzacja Environment dla pipeline'u</td>
+<td>Azure DevOps: Administrator Environment (twórca z T28)</td>
+</tr>
+<tr>
+<td><code>github_repo</code></td>
+<td>G10</td>
+<td>GitHub</td>
+<td>repozytorium GitHub ze szkieletem</td>
+<td>GitHub: właściciel organizacji albo GitHub App z <em>Administration</em>: write</td>
+</tr>
+<tr>
+<td><code>github_teams</code></td>
+<td>G11</td>
+<td>GitHub</td>
+<td>zespoły GitHub (sg-gh-…)</td>
+<td>GitHub: właściciel organizacji albo App z <em>Members</em>: write; Entra ID: tworzenie grup <code>sg-gh-…</code></td>
+</tr>
+<tr>
+<td><code>github_team_permissions</code></td>
+<td>G12</td>
+<td>GitHub</td>
+<td>uprawnienia zespołów do repozytorium</td>
+<td>GitHub: właściciel organizacji albo App z <em>Members</em> / <em>Administration</em>: write</td>
+</tr>
+<tr>
+<td><code>github_team_members</code></td>
+<td>G14</td>
+<td>GitHub</td>
+<td>członkowie zespołów z grup Entra ID</td>
+<td>GitHub: właściciel organizacji, token <code>gh</code> z <code>admin:org</code>; Entra ID: odczyt członków grup</td>
+</tr>
+<tr>
+<td><code>github_ruleset</code></td>
+<td>G13</td>
+<td>GitHub</td>
+<td>ruleset gałęzi domyślnej (zmiany przez PR)</td>
+<td>GitHub: <em>Administration</em>: write</td>
+</tr>
+<tr>
+<td><code>github_federated_credential</code></td>
+<td>G24</td>
+<td>GitHub</td>
+<td>federated credential dla GitHub Actions</td>
+<td>Entra ID: <strong>Application Administrator</strong> / Cloud Application Administrator albo właściciel aplikacji</td>
+</tr>
+<tr>
+<td><code>github_gcp_federation</code></td>
+<td>G25</td>
+<td>GitHub</td>
+<td>federacja GitHub → konto GCP</td>
+<td>GCP: <code>iam.serviceAccounts.setIamPolicy</code> na koncie pipeline'u</td>
+</tr>
+<tr>
+<td><code>github_environment</code></td>
+<td>G26</td>
+<td>GitHub</td>
+<td>GitHub Environments środowiska</td>
+<td>GitHub: <em>Environments</em>: write (<em>Administration</em>)</td>
+</tr>
+<tr>
+<td><code>github_environment_secret</code></td>
+<td>G27</td>
+<td>GitHub</td>
+<td>klucz szyfrowania planu w Environments</td>
+<td>GitHub: <em>Secrets</em> / <em>Environments</em>: write</td>
+</tr>
+<tr>
+<td><code>github_env_pull_request</code></td>
+<td>G29</td>
+<td>GitHub</td>
+<td>PR z folderem środowiska i workflow</td>
+<td>GitHub: <em>Contents</em>: write, <em>Pull requests</em>: write</td>
+</tr>
+</tbody>
+</table>
+<!-- tasks-permissions:end -->
+
+<p>Szczegóły według systemu:</p>
+<h2 id="entra-id">Entra ID</h2>
+<table>
+<thead>
+<tr>
+<th>Działanie</th>
+<th>Zadania</th>
+<th>Przykładowa rola</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tworzenie app registrations i service principali</td>
+<td>T21, T22</td>
+<td><strong>Application Developer</strong> (lub wyższa)</td>
+</tr>
+<tr>
+<td>Dodawanie federated credentials</td>
+<td>T24</td>
+<td><strong>Application Administrator</strong> lub <strong>Cloud Application Administrator</strong>; przy <code>app_registrations.add_caller_as_owner: true</code> wystarcza bycie właścicielem aplikacji</td>
+</tr>
+<tr>
+<td>Tworzenie grup security</td>
+<td>T14, T20</td>
+<td><strong>Groups Administrator</strong> albo ustawienie tenantu pozwalające użytkownikom tworzyć grupy security</td>
+</tr>
+<tr>
+<td>Odczyt aplikacji i grup (wyszukiwanie po nazwie)</td>
+<td>T20–T24</td>
+<td>domyślne uprawnienia użytkownika</td>
+</tr>
+<tr>
+<td>Przypisanie grup WIF do aplikacji <code>app-gcp-wif-example-internal</code> / <code>-external</code> (Users and groups)</td>
+<td>T35</td>
+<td><strong>Cloud Application Administrator</strong> (albo Application Administrator) albo właściciel service principala aplikacji</td>
+</tr>
+<tr>
+<td>GitHub: grupy <code>sg-gh-…</code> i odczyt ich członków (także zagnieżdżonych)</td>
+<td>G11, G14, <code>github sync-teams</code></td>
+<td>tworzenie grup jak T20; odczyt członków: domyślne uprawnienia użytkownika (w pipeline: <em>GroupMember.Read.All</em> dla tożsamości)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="github">GitHub</h2>
+<table>
+<thead>
+<tr>
+<th>Działanie</th>
+<th>Zadania</th>
+<th>Wymagane</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repozytoria, rulesety, Environments, sekrety</td>
+<td>G10, G13, G26, G27</td>
+<td>właściciel organizacji albo GitHub App z <em>Administration</em>, <em>Environments</em>, <em>Secrets</em>: write</td>
+</tr>
+<tr>
+<td>Zatwierdzanie apply (<code>approval</code>): zespół akceptujących w environment <code>&lt;env&gt;</code> dodawany (manual) albo usuwany, jeśli to zespół z cloud-tools (auto)</td>
+<td>G26</td>
+<td>jak wyżej (<em>Environments</em>: write / <em>Administration</em>)</td>
+</tr>
+<tr>
+<td>Zespoły, uprawnienia zespołów</td>
+<td>G11, G12</td>
+<td>właściciel organizacji albo GitHub App z <em>Members</em>: write</td>
+</tr>
+<tr>
+<td>Członkowie zespołów, zaproszenia do organizacji</td>
+<td>G14, <code>github sync-teams</code></td>
+<td>właściciel organizacji albo GitHub App z <em>Members</em>: write; token <code>gh</code> z zakresem <code>admin:org</code> (<code>gh auth refresh -s admin:org</code>)</td>
+</tr>
+<tr>
+<td>Odczyt reusable workflow</td>
+<td>T02</td>
+<td>odczyt repozytorium <code>github.workflow.repository</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="azure-devops">Azure DevOps</h2>
+<p>Wymagany poziom dostępu <strong>Basic</strong> (Stakeholder nie ma dostępu do repozytoriów).</p>
+<p>W każdym z projektów (Cloud IAM, Managed Infrastructure, Network Infrastructure):</p>
+<table>
+<thead>
+<tr>
+<th>Działanie</th>
+<th>Zadania</th>
+<th>Uprawnienie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tworzenie repozytoriów</td>
+<td>T10</td>
+<td><em>Create repository</em></td>
+</tr>
+<tr>
+<td>Nadawanie uprawnień grupom na projekcie, repozytorium i folderze pipeline'ów</td>
+<td>T13</td>
+<td>członkostwo w <strong>Project Administrators</strong> (uprawnienia <em>Manage permissions</em> w trzech zakresach)</td>
+</tr>
+<tr>
+<td>Tworzenie grup na poziomie projektu</td>
+<td>T12</td>
+<td><strong>Project Administrators</strong></td>
+</tr>
+<tr>
+<td>Odczyt konfiguracji centralnej / zapis wyników (<code>central.config</code>, <code>central.records</code>, ADR-0017)</td>
+<td>każde uruchomienie</td>
+<td>odczyt repozytorium konfiguracji (<strong>Readers</strong>); zapis do repozytorium wyników: <strong>Contribute</strong> na tym repozytorium (w GitHub: write)</td>
+</tr>
+<tr>
+<td>Nadanie osobie dostępu do organizacji (<code>cloudtools project-vending ado users grant</code>, GUI: Użytkownicy)</td>
+<td>—</td>
+<td><strong>Project Collection Administrators</strong> albo rola <em>User administrator</em> w organizacji</td>
+</tr>
+<tr>
+<td>Dodanie / usunięcie osoby w grupie <code>sg-ado-…</code> (<code>cloudtools project-vending ado members</code>)</td>
+<td>—</td>
+<td><code>source: entra</code>: właściciel grupy Entra ID albo <strong>Groups Administrator</strong>; <code>source: azure-devops</code>: <strong>Project Administrators</strong></td>
+</tr>
+<tr>
+<td>Dodanie grupy Entra ID do organizacji i jako członka grupy projektu (<code>ado_groups.source: entra</code>)</td>
+<td>T14</td>
+<td><strong>Project Administrators</strong> (członkostwo w grupie projektu); dodanie grupy Entra ID do organizacji: <strong>Project Collection Administrators</strong> albo uprawnienie do dodawania użytkowników do organizacji</td>
+</tr>
+<tr>
+<td>Tworzenie folderów i definicji pipeline'ów</td>
+<td>T11, T30</td>
+<td><em>Edit build pipeline</em> na poziomie projektu</td>
+</tr>
+<tr>
+<td>Tworzenie Environments i ich autoryzacja</td>
+<td>T28, T33</td>
+<td>rola <strong>Creator</strong> w Environments (twórca zostaje Administratorem Environment)</td>
+</tr>
+<tr>
+<td>Zatwierdzanie apply w Environment (<code>approval: manual</code> — dodanie checku „Approval”, zmiana zatwierdzających w checku cloud-tools; <code>auto</code> — usunięcie checku dodanego przez cloud-tools)</td>
+<td>T28</td>
+<td><strong>Administrator</strong> Environment (twórca z T28 nim jest; przy wspólnym <code>&lt;env&gt;</code> utworzonym przez kogoś innego — nadanie roli Administrator w tym Environment)</td>
+</tr>
+<tr>
+<td>Tworzenie service connections i zarządzanie ich autoryzacją</td>
+<td>T23, T31</td>
+<td>rola <strong>Creator</strong> w Service connections (twórca zostaje Administratorem połączenia)</td>
+</tr>
+<tr>
+<td>Tworzenie variable groups i zarządzanie ich autoryzacją</td>
+<td>T26, T32</td>
+<td>rola <strong>Creator</strong> w Library (twórca zostaje Administratorem grupy)</td>
+</tr>
+<tr>
+<td>Push szkieletu do nowego repo</td>
+<td>T10</td>
+<td><em>Contribute</em> (polityki projektu nie blokują pierwszego pusha, bypass niepotrzebny)</td>
+</tr>
+<tr>
+<td>Branch i PR dla środowiska</td>
+<td>T27</td>
+<td><em>Contribute</em>, <em>Create branch</em>, <em>Contribute to pull requests</em></td>
+</tr>
+</tbody>
+</table>
+<h2 id="azure-arm">Azure (ARM)</h2>
+<p>Na każdym storage accountcie na state (<code>state.azurerm.storage_accounts</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Działanie</th>
+<th>Zadania</th>
+<th>Przykładowa rola</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sprawdzenie istnienia kontenera</td>
+<td>T02, T25</td>
+<td><strong>Reader</strong> na storage accountcie</td>
+</tr>
+<tr>
+<td>Wyszukanie storage accountu po nazwie (gdy w konfiguracji brak <code>subscription_id</code> / <code>resource_group</code>)</td>
+<td>T02</td>
+<td><strong>Reader</strong> w subskrypcji storage accountu</td>
+</tr>
+<tr>
+<td>Przypisanie <em>Storage Blob Data Contributor</em> na kontenerze</td>
+<td>T25</td>
+<td><strong>Role Based Access Control Administrator</strong> z warunkiem ograniczającym przypisywanie wyłącznie do roli <em>Storage Blob Data Contributor</em> (zalecane), albo <strong>User Access Administrator</strong></td>
+</tr>
+<tr>
+<td>Przypisanie <em>Reader</em> na subskrypcji logowania pipeline'u (tylko <code>service_connection.grant_reader: true</code>; Azure DevOps: subskrypcja service connection, GitHub: subskrypcja celu)</td>
+<td>T29</td>
+<td><strong>Role Based Access Control Administrator</strong> na tej subskrypcji z warunkiem ograniczającym do roli <em>Reader</em> (zalecane), albo <strong>User Access Administrator</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Utworzenie service connection w trybie manual nie wymaga uprawnień na subskrypcji wskazanej w połączeniu.</p>
+<h2 id="google-cloud-state-w-gcs-federacja-gcp">Google Cloud (state w GCS, federacja GCP)</h2>
+<p>Logowanie: <code>gcloud auth login</code> (albo <code>gcloud auth application-default login</code>), bez kluczy.</p>
+<table>
+<thead>
+<tr>
+<th>Działanie</th>
+<th>Zadania</th>
+<th>Przykładowa rola</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Odczyt bucketu (UBLA, wersjonowanie) i numeru projektu</td>
+<td>T02</td>
+<td><strong>Storage Legacy Bucket Reader</strong> / <code>storage.buckets.get</code> na buckecie, <code>resourcemanager.projects.get</code> w projekcie bucketu</td>
+</tr>
+<tr>
+<td>Managed folder <code>&lt;cel&gt;-&lt;typ&gt;/</code> i uprawnienie na nim</td>
+<td>S25</td>
+<td><strong>Storage Folder Admin</strong> (<code>roles/storage.folderAdmin</code>) na buckecie; do potwierdzenia w pierwszym teście, zapasowo <strong>Storage Admin</strong> tylko na tym buckecie</td>
+</tr>
+<tr>
+<td>Konto state'u dla subskrypcji Azure</td>
+<td>S24</td>
+<td><strong>Service Account Admin</strong> (<code>roles/iam.serviceAccountAdmin</code>) w projekcie bucketu</td>
+</tr>
+<tr>
+<td><code>roles/iam.workloadIdentityUser</code> na koncie state'u</td>
+<td>S26</td>
+<td>jak S24 (<code>iam.serviceAccounts.setIamPolicy</code>)</td>
+</tr>
+<tr>
+<td><code>roles/iam.workloadIdentityUser</code> dla repozytorium (GitHub + projekt GCP)</td>
+<td>G25</td>
+<td><code>iam.serviceAccounts.setIamPolicy</code> na koncie pipeline'u</td>
+</tr>
+<tr>
+<td><code>roles/iam.workloadIdentityUser</code> dla service connection Azure DevOps (<code>gcp_auth: oidc</code>)</td>
+<td>T34</td>
+<td><code>iam.serviceAccounts.setIamPolicy</code> na koncie (projekt GCP: konto pipeline'u; subskrypcja Azure: konto state'u) i <code>iam.workloadIdentityPoolProviders.get</code> (odczyt providera)</td>
+</tr>
+<tr>
+<td>Pula i provider dla Azure DevOps (raz)</td>
+<td>skrypt <code>scripts/gcp-ado-federation</code></td>
+<td><strong>Workload Identity Pool Admin</strong> w projekcie puli</td>
+</tr>
+</tbody>
+</table>
+<h2 id="co-sprawdza-cloudtools-project-vending-preflight">Co sprawdza <code>cloudtools project-vending preflight</code></h2>
+<p>Zaimplementowane (Faza 1):
+- czy działa logowanie i można uzyskać tokeny dla Graph, Azure DevOps i ARM,
+- kto uruchamia narzędzie (użytkownik czy service principal; ten drugi zostaje właścicielem tworzonych obiektów),
+- czy projekty Azure DevOps istnieją i są dostępne,
+- czy storage accounty istnieją i są dostępne do odczytu,
+- state w GCS: bucket (istnieje, uniform bucket-level access, wersjonowanie) i czy szablon pipeline'u / reusable workflow zna parametry GCS (<code>stateBackend</code>, <code>gcsBucket</code>, <code>gcsPrefix</code> / <code>state-backend</code>),
+- z wnioskiem: czy kontenery state'u dla bieżącego uruchomienia istnieją (brak → <code>WARN</code>, a T25 ma status <code>BLOCKED</code>),
+- z wnioskiem: czy w istniejącym repozytorium blok <code>backend</code> w kodzie Terraform zgadza się z backendem state'u.</p>
+<p>Planowane: jawne sprawdzenie uprawnień do tworzenia (app registrations, grupy, przypisania ról). Do tego czasu brak uprawnień ujawnia się jako <code>ERROR</code> konkretnego zadania z komunikatem API, a zadania od niego zależne mają status <code>BLOCKED</code>.</p>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

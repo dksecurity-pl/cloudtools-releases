@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline mode: configuration and technical accounts step by step — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../index.en.html">All parts</a><a href="../../#en">Installation</a><a href="pipeline-mode.html">Polski</a></nav></header>
+<aside><h2>Project vending</h2><ul><li><a href="index.en.html">project-vending — step-by-step guide</a></li><li><a href="requirements.en.html">Requirements: what to know and prepare before using cloud-tools</a></li><li><a href="permissions.en.html">Required permissions</a></li><li><a href="identities.en.html">Accounts and permissions: who does what</a></li><li><a class="on" href="pipeline-mode.en.html">Pipeline mode: configuration and technical accounts step by step</a></li><li><a href="github.en.html">GitHub as the repository platform (Phase 4)</a></li></ul></aside>
+<article>
+<h1 id="pipeline-mode-configuration-and-technical-accounts-step-by-step">Pipeline mode: configuration and technical accounts step by step</h1>
+<p>🇵🇱 Polski: <a href="pipeline-mode.html">Polski</a></p>
+<p>In pipeline mode (<code>execution.mode: pipeline</code> in <code>modules/project-vending.json</code>) your account does not make changes.
+A changing command (CLI or GUI) ends with a proposed <strong>request</strong> — a Pull Request with a YAML file in the CloudTools
+configuration repository (<code>cloudtools-config</code>). The platform pipeline checks the request in the PR with read-only
+accounts and, after the merge and approval, runs it with <strong>a separate technical account per system</strong> (Azure DevOps,
+Entra ID, Azure, GCP, optionally GitHub), through federation only — no secrets. Rationale:
+ADR-0021. Who does what: <a href="identities.en.html">English</a>.</p>
+<p>Lab mode (<code>execution.mode: local</code>, the default) works without this configuration — your account makes the changes.</p>
+<h2 id="requests-repository">Requests repository</h2>
+<p>By default it is the CloudTools configuration repository (<code>execution.platform.repository</code> empty = <code>config.url</code>):</p>
+<ul>
+<li>project-vending requests: <code>requests/project-vending/&lt;year&gt;/&lt;id&gt;.yaml</code> (<code>execution.platform.requests_folder</code>);
+  platform-foundation and permission-analyzer have their own folders in the same repository;</li>
+<li>platform pipeline: <code>.azure-pipelines/cloudtools-platform.yml</code> (GitHub: <code>.github/workflows/cloudtools-platform.yml</code>),
+  shared by all modules;</li>
+<li><code>main</code> branch policy: a PR with a request (<code>/requests/*</code>) is checked by the platform pipeline.</li>
+</ul>
+<p>Request files are immutable: the next change is a new file.</p>
+<h2 id="step-by-step">Step by step</h2>
+<p>Everything the pipeline needs is checked and created by <strong>CloudTools readiness</strong> — one mechanism for all modules (the
+former "Platform start" of project-vending 0.70 was removed in 0.2.0b8). An account or object needed by several
+modules is created once.</p>
+<ol>
+<li><strong>Pipeline mode</strong> — <code>execution.mode: pipeline</code> in <code>modules/project-vending.json</code> (Pull Request to <code>cloudtools-config</code>).</li>
+<li><strong>Check</strong> — <code>cloudtools ready</code> (GUI: "Readiness"). The list: <code>ct-*</code> and <code>ct-*-plan</code> accounts, permissions (Graph,
+   Azure DevOps, Azure roles), service connections with federation in the configuration repository project, the
+   accounts' federated credentials, environments <code>platform-plan</code> / <code>platform-apply</code> (approval by <code>approvers_group</code>),
+   the <code>cloudtools</code> variable group with the secret <code>CLOUDTOOLS_LICENSE</code>, the pipeline definition, the branch policy.
+   "Unknown" usually means no <code>az</code> / <code>gh</code> / <code>gcloud</code> session.</li>
+<li><strong>Creating</strong> — lab: <code>cloudtools ready --fix</code> (with your account). Production: each administrator runs the script of
+   their area (bash or PowerShell: <code>--shell ps</code>), in this order:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Command</th>
+<th>Who</th>
+<th>What it creates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entra ID</td>
+<td><code>cloudtools ready --script entra</code></td>
+<td>Application Administrator (+ Privileged Role Administrator for Graph permissions)</td>
+<td><code>ct-*</code> accounts without secrets, groups, Graph permissions</td>
+</tr>
+<tr>
+<td>Azure DevOps</td>
+<td><code>cloudtools ready --script azure-devops</code></td>
+<td>Project Administrator in the configuration repository project</td>
+<td>service connections, environments, variable group, pipeline definition and its resource access, branch policy, PR comments, <code>ct-ado</code> permissions</td>
+</tr>
+<tr>
+<td>Entra ID (again)</td>
+<td><code>cloudtools ready --script entra</code></td>
+<td>as above</td>
+<td>account federation with the service connections (the subject exists only once the connection does)</td>
+</tr>
+<tr>
+<td>GCP (when used)</td>
+<td><code>cloudtools ready --script gcp</code></td>
+<td>Owner or Workload Identity Pool Admin + Service Account Admin</td>
+<td><code>ct-gcp</code> account, WIF, roles</td>
+</tr>
+<tr>
+<td>Azure</td>
+<td><code>cloudtools ready --script azure</code></td>
+<td>Owner / User Access Administrator on the landing zone subscription</td>
+<td><code>ct-azure</code> roles, resource providers</td>
+</tr>
+</tbody>
+</table>
+<p>The scripts are create-only and idempotent: existing objects stay (<code>= EXISTED</code>), nothing is deleted, what cannot be
+   done goes to the "to do later" list. After each script <code>cloudtools ready</code> shows what is left.
+4. <strong>Pipeline file</strong> — add <code>.azure-pipelines/cloudtools-platform.yml</code> with the <code>cloudtools ci setup</code> template steps (pattern:
+   the test environment configuration repository, README) with a Pull Request and merge it. The pipeline definition,
+   its access to connections, environments and the group, and the branch policy are created by the Azure DevOps
+   script — run it again after the merge.
+5. <strong>License</strong> — the owner enters the value of the secret <code>CLOUDTOOLS_LICENSE</code> (content of <code>cloudtools.license</code>) in
+   Pipelines → Library → <code>cloudtools</code> (the script creates the variable empty; nobody reads it).
+6. <strong>Requests</strong> — <code>cloudtools project-vending request create --reason "…" -- &lt;command&gt;</code> or the button in the GUI.</p>
+<p>GitHub (<code>scm: github</code>): instead of service connections and a variable group — GitHub environments <code>platform-plan</code> /
+<code>platform-apply</code> (approved by the team named <code>approvers_group</code>, when it exists), the secret <code>CLOUDTOOLS_LICENSE</code>
+(repository or organization), the workflow <code>.github/workflows/cloudtools-platform.yml</code> and account federation with the
+environment tokens (<code>repo:&lt;org&gt;/&lt;repo&gt;:environment:&lt;environment&gt;</code>) — <code>cloudtools ready --script github</code> and <code>--script entra</code>.</p>
+<p><strong>"-plan" accounts.</strong> Each system has an executor account (<code>ct-ado</code>, <code>ct-entra</code>, <code>ct-azure</code>) and a read-only account
+(<code>ct-*-plan</code>) that checks the request in the Pull Request. The <code>-plan</code> accounts are federated with the <code>-plan</code> connections.</p>
+<h2 id="where-the-values-come-from">Where the values come from</h2>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Key</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>organization, project and repository</td>
+<td><code>execution.platform.repository</code></td>
+<td>the configuration repository URL (<code>config.url</code>)</td>
+</tr>
+<tr>
+<td>accounts tenant</td>
+<td><code>execution.platform.tenant_id</code></td>
+<td><code>organization.tenant_id</code></td>
+</tr>
+<tr>
+<td>pipeline name, environments, branch</td>
+<td><code>execution.platform.pipeline</code>, <code>plan_environment</code>, <code>apply_environment</code>, <code>branch</code></td>
+<td><code>cloudtools-platform</code> (up to 0.2.0b7: <code>cloud-tools-platform</code>), <code>platform-plan</code>, <code>platform-apply</code>, <code>main</code></td>
+</tr>
+<tr>
+<td>approvers group</td>
+<td><code>execution.platform.approvers_group</code></td>
+<td><code>sg-ct-platform-approvers</code></td>
+</tr>
+<tr>
+<td>service connections</td>
+<td><code>execution.platform.executors.&lt;system&gt;.service_connection</code> / <code>plan_service_connection</code></td>
+<td><code>sc-ct-&lt;system&gt;</code>, <code>sc-ct-&lt;system&gt;-plan</code></td>
+</tr>
+<tr>
+<td>account names</td>
+<td><code>identities</code> registry in <code>cloudtools.json</code></td>
+<td><code>ct-&lt;system&gt;</code>, <code>ct-&lt;system&gt;-plan</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li><strong>The run waits for approval by <code>[TEAM FOUNDATION]\sg-ct-platform-approvers</code>, and Azure DevOps has no such group</strong> —
+  it is an Entra ID group that Azure DevOps only displays; the Entra ID administrator adds its members.</li>
+<li><strong>Request: <code>AADSTS700016: Application with identifier '$(CT_CLIENT_ID_ENTRA)' was not found</code></strong> — the pipeline file
+  lacks the connection step of that account (executor steps template in the configuration repository).</li>
+<li><strong>"PR comment: HTTP 403"</strong> — the build identity has no "Contribute to pull requests" in the configuration repository:
+  <code>cloudtools ready --script azure-devops</code> (grants it to both identities: project and collection).</li>
+<li><strong><code>TF400813: The user '…' is not authorized to access this resource</code></strong> — the <code>az login</code> token does not match an
+  account in the Azure DevOps organization (often a Microsoft account in Cloud Shell): <code>az login --tenant &lt;tenant&gt;</code>
+  with the organization account.</li>
+<li><strong>Azure script: <code>AuthorizationFailed</code> despite the Global Administrator role</strong> — that is an Entra ID role, not an
+  Azure role; you need Owner (or User Access Administrator) on the landing zone subscription.</li>
+<li><strong>State storage skipped ("does not exist yet")</strong> — it is created in a landing zone stage; once it exists, the
+  request summary in the pipeline ("administrator action needed") and <code>cloudtools ready</code> remind you — run
+  <code>cloudtools ready --script azure</code> again.</li>
+<li><strong>Stage 0: "resource provider … is not registered"</strong> — <code>cloudtools ready --script azure</code> registers the providers.</li>
+</ul>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

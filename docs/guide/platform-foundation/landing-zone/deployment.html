@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing zone: wdrożenie infrastruktury pod state Terraform — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Dokumentacja · dksecurity.pl</span><nav><a href="../../index.html">Wszystkie części</a><a href="../../../#pl">Instalacja</a><a href="../landing-zone/deployment.en.html">English</a></nav></header>
+<aside><h2>Platform foundation</h2><ul><li><a href="../index.html">platform-foundation — przewodnik krok po kroku</a></li><li><a href="../landing-zone/README.html">Landing zone: infrastruktura na state Terraform i agentów</a></li><li><a class="on" href="../landing-zone/deployment.html">Landing zone: wdrożenie infrastruktury pod state Terraform</a></li><li><a href="../landing-zone/permissions.html">Landing zone: minimalne uprawnienia</a></li><li><a href="../landing-zone/management-groups.html">Management groups: gdzie umieścić subskrypcję state&#x27;u</a></li><li><a href="../landing-zone/network-endpoints.html">Landing zone: adresy, które musi przepuścić firewall</a></li><li><a href="../pipeline-mode.html">Tryb pipeline: wnioski platform-foundation</a></li><li><a href="../terraform-modules.html">Moduły Terraform generowane dla firmy</a></li></ul></aside>
+<article>
+<h1 id="landing-zone-wdrożenie-infrastruktury-pod-state-terraform">Landing zone: wdrożenie infrastruktury pod state Terraform</h1>
+<p>🇬🇧 English: <a href="deployment.en.html">English</a></p>
+<p>Landing zone na state to miejsce, w którym będą przechowywane pliki stanu (tfstate) Terraform wszystkich projektów, razem z siecią i agentami, którzy uruchamiają pipeline'y. Instrukcja dla etapów z ADR-0019.</p>
+<p>Najprościej w GUI: <strong>Terraform → Landing zone (state i agenci)</strong>. Ekran ma wybór chmury, wspólne ustawienia (subskrypcja, region, konto wdrażające, nazewnictwo) i pięć etapów (0–4) jeden pod drugim — każdy z listą braków, stanem (wykonany / częściowo / do wykonania) i paskiem postępu. Pod przyciskami GUI pokazuje to samo polecenie dla terminala (<code>cloudtools platform-foundation lz …</code>).</p>
+<p>Zasady: platform-foundation <strong>tylko tworzy</strong> (istniejące zasoby pomija, niczego nie nadpisuje ani nie usuwa; plan Terraform, który by coś usuwał, nie jest wykonywany), backend i providery logują się przez Entra ID, a pipeline wyłącznie przez federację — bez sekretów.</p>
+<h2 id="jak-to-działa-repozytorium-pull-request-pipeline">Jak to działa: repozytorium, Pull Request, pipeline</h2>
+<p>platform-foundation <strong>steruje</strong>, a nie zastępuje CI/CD. Etap 0 (przez API) tworzy miejsce na state i — w tym samym kroku ekranu — repozytorium landing zone z pipeline'em. Każdy następny etap (1–4) to <strong>Pull Request z kodem etapu</strong> do tego repozytorium:</p>
+<ol>
+<li>„Utwórz Pull Request etapu N” (<code>cloudtools platform-foundation lz pr --stage N</code>) — platform-foundation generuje kod etapu (wywołania modułów z tagami — domyślnie najnowszy tag każdego modułu, <code>landing_zone.module_versions: latest</code>, pliki ustawień w folderach — układ niżej, <code>backend.hcl</code>, pipeline) i otwiera PR z gałęzi <code>cloud-tools/landing-zone-etap-N</code>;</li>
+<li>pipeline robi <code>terraform plan</code> przy PR (polityka <em>Build validation</em> na <code>main</code>; w GitHub — workflow przy <code>pull_request</code>), plan jest w artefakcie <code>plan</code>;</li>
+<li>po scaleniu pipeline na <code>main</code> wykonuje <code>apply</code> po zatwierdzeniu w środowisku <code>landing-zone</code>;</li>
+<li>„Stan PR i pipeline'u” (<code>cloudtools platform-foundation lz pipeline-status --stage N</code>) pokazuje stan PR i ostatniego przebiegu; „Sprawdź stan etapów w Azure” — co już istnieje.</li>
+</ol>
+<p><strong>Kolejność w GUI:</strong> przyciski niezbędne do przejścia całego procesu mają numery — 1 „Wykryj mój adres IP”, 2 „Wdróż etap 0”, 3 „Przygotuj repozytorium i pipeline”, 4–7 „Utwórz Pull Request etapu 1–4”; pozostałe (sprawdzenia, podglądy, stan) są opcjonalne i bez numerów. Panel „Postęp wdrożenia” z prawej strony (stale widoczny) pokazuje te kroki oraz scalenie PR i apply w pipeline każdego etapu: zielone — zrobione, żółte — do zrobienia, czerwone — błąd (np. nieudany przebieg po scaleniu). Kliknięcie kroku przewija do jego przycisku; „Odśwież” czyta stan z Azure i repozytorium Twoim kontem.</p>
+<p>Kod jest w repozytorium, więc infrastrukturą można zarządzać <strong>także bez platform-foundation</strong> — zwykłym PR do repozytorium landing zone. Ten sam mechanizm (<code>core/repo_deploy.py</code>: repozytorium + tożsamość pipeline'u z federacją + PR + stan przebiegu) posłuży kolejnym repozytoriom wdrożeniowym, np. kontenerom storage'ów, projektom Azure DevOps czy uprawnieniom.</p>
+<p><strong>Agenci:</strong> etapy 1–2 działają na agentach Microsoft (<code>ubuntu-latest</code>), bo sieci i puli jeszcze nie ma. Agenci Microsoft nie mają stałego adresu wychodzącego (kolejne połączenia mogą wychodzić z różnych adresów, a agent w tym samym regionie łączy się adresem wewnętrznym Azure), więc reguła z jednym adresem IP działała tylko czasem (403 AuthorizationFailure). Dlatego od 0.58.7 każdy job na czas pracy otwiera zaporę storage'u state'u (<code>--default-action Allow</code>; dostęp do danych nadal tylko przez Entra ID, klucze wyłączone) i krok końcowy ją zamyka, także po błędzie — konto techniczne pipeline'u ma do tego prawo zapisu na storage'u (rola z etapu 0). Od etapu 3 pipeline działa na puli agentów w VNet (Azure DevOps; platform-foundation autoryzuje pulę dla pipeline'u przy PR etapu 3) i ten etap wyłącza dostęp publiczny do storage'u state'u. W GitHub runner GitHub działa w etapach 1–2, a od etapu 3 potrzebny jest runner z dostępem do sieci (<code>landing_zone.github_runner</code>).</p>
+<p><strong>Co jest otwierane i zamykane w etapach 1–2:</strong> tylko zapora storage'u state'u na czas joba (krok „dostęp agenta do storage'u state'u” i końcowy „usuń regułę IP agenta, przywróć zaporę”). Reguła Twojego adresu (<code>operator_ip</code>, z etapu 0) zostaje — usuwa ją dopiero etap 3 razem z całym dostępem publicznym. Dwa przebiegi naraz mogą sobie zamknąć zaporę — uruchom ponownie ten, który dostał 403.</p>
+<p><strong>Wersja awaryjna:</strong> w GUI pod etapami 1–2 jest zwinięta sekcja „Wersja awaryjna: Terraform z tego komputera” (<code>cloudtools platform-foundation lz plan|apply --stage 1|2</code>; od etapu 3 state jest prywatny, więc tylko pipeline) — ten sam kod i state, Terraform uruchamiany lokalnie kontem wdrażającym. Zmiana nie trafia wtedy do repozytorium: utwórz potem PR etapu, żeby repozytorium miało ten sam kod.</p>
+<h2 id="chmura">Chmura</h2>
+<p>Na razie <strong>Azure</strong> (dla Azure są gotowe moduły). Google Cloud jest w przygotowaniu: <code>landing_zone.cloud: gcp</code> zwraca komunikat „w przygotowaniu”; każdy etap będzie miał wariant Azure i GCP.</p>
+<h2 id="co-dokładnie-robi-każdy-etap">Co dokładnie robi każdy etap</h2>
+<p>Przykładowe nazwy dla <code>environment: prod</code>, <code>workload: tfstate</code> (sufiks storage'ów to skrót subskrypcji — u Ciebie inny). Etapy są narastające: kod etapu N zawiera wszystko z etapów wcześniejszych, state jest jeden (kontener <code>landing-zone</code> w storage'u bootstrap).</p>
+<table>
+<thead>
+<tr>
+<th>Etap</th>
+<th>Jak</th>
+<th>Co powstaje / co się zmienia</th>
+<th>Moduły</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0 · Logi i miejsce na state</strong></td>
+<td>platform-foundation przez API (Twoje konto albo konto techniczne)</td>
+<td>sprawdzenie zarejestrowanych dostawców zasobów; grupy <code>rg-prod-tfstate-lz-001</code> i <code>rg-prod-tfstate-monitoring-001</code>; Log Analytics <code>law-prod-tfstate-001</code> (gdy <code>log_analytics: dedicated</code>); storage bootstrap <code>saprodtfstatelz&lt;hash&gt;</code> (tylko Entra ID, bez kluczy, TLS 1.2, wersjonowanie i soft delete, <strong>dostęp publiczny tylko z <code>operator_ip</code></strong>); kontener <code>landing-zone</code> (state Terraform); diagnostyka storage'u do Log Analytics; rola <em>Storage Blob Data Contributor</em> konta wdrażającego na kontenerze. Potem: repozytorium landing zone i pipeline („Przygotuj repozytorium i pipeline”)</td>
+<td>— (API)</td>
+</tr>
+<tr>
+<td><strong>1 · Przejęcie zasobów etapu 0</strong></td>
+<td>PR → pipeline (agenci Microsoft + tymczasowa reguła IP agenta)</td>
+<td><code>import</code> grup zasobów i Log Analytics z etapu 0 do Terraform (<code>landing_zone.import_stage0</code>); blokady <strong>CanNotDelete</strong> na grupach <code>lz</code> i <code>monitoring</code> (<code>landing_zone.locks</code>). Nic nowego poza blokadami</td>
+<td>resource-group, log-analytics</td>
+</tr>
+<tr>
+<td><strong>2 · Sieć i agenci</strong></td>
+<td>PR → pipeline (agenci Microsoft + reguła IP)</td>
+<td>grupa <code>rg-prod-tfstate-network-001</code>: VNet <code>vnet-prod-tfstate-001</code> (<code>address_space</code>), subnet agentów <code>10.20.0.0/26</code> (delegowany do Managed DevOps Pools) i subnet private endpointów <code>10.20.0.64/26</code>, NSG; wyjście do internetu wg <strong>Moduły Terraform → Sieć → Wyjście do internetu</strong> (trasa na firewall w hubie albo NAT Gateway <code>ng-prod-tfstate-001</code> z publicznym IP); Network Watcher z flow logami; prywatna strefa DNS <code>privatelink.blob.core.windows.net</code> połączona z VNet (<code>private_dns: own</code>, domyślnie) albo rekordy w strefie huba (<code>central</code>); <strong>private endpoint storage'u bootstrap</strong> <code>pep-prod-saprodtfstatelz&lt;hash&gt;-blob</code>; grupa <code>rg-prod-tfstate-agents-001</code>: Dev Center, projekt Dev Center i <strong>Managed DevOps Pool</strong> <code>mdp-prod-tfstate-001</code> w subnecie agentów. Po apply: „Weryfikuj” (private endpoint, rekord DNS, subnety, pula)</td>
+<td>network-watcher, network-vnet, network-subnet / network-subnet-natgateway, nat-gateway, private-dns-zones, private-endpoint, managed-devops-pool</td>
+</tr>
+<tr>
+<td><strong>3 · State tylko przez private endpoint</strong></td>
+<td>PR → pipeline <strong>na puli agentów z etapu 2</strong> (przez private endpoint)</td>
+<td>storage bootstrap przechodzi do modułu storage-account (<code>import</code>, private endpoint przeniesiony blokiem <code>moved</code>); <strong>dostęp publiczny wyłączony</strong> (znika też reguła <code>operator_ip</code>). Od teraz state jest osiągalny tylko z VNet — pipeline'em; wersja awaryjna z Twojego komputera przestaje działać</td>
+<td>storage-account</td>
+</tr>
+<tr>
+<td><strong>4 · Storage na state projektów</strong></td>
+<td>PR → pipeline na puli agentów</td>
+<td>grupa <code>rg-prod-tfstate-tfstate-001</code> (blokada CanNotDelete); storage accounty z listy <code>landing_zone.storage_accounts</code> (domyślnie jeden <code>saprodtfstatest&lt;hash&gt;</code>) z kontenerami, private endpointem w subnecie PE, diagnostyką do Log Analytics, bez dostępu publicznego</td>
+<td>storage-account Po tym etapie landing zone działa w modelu docelowym.</td>
+</tr>
+</tbody>
+</table>
+<p>Dostęp publiczny do storage'u bootstrap w etapach 0–2 jest <strong>ograniczony do wybranych adresów</strong> (Twój <code>operator_ip</code> i — tylko na czas joba — adres agenta Microsoft); wyłącza go dopiero etap 3, bo wcześniej nie ma jeszcze agentów w VNet, którzy mogliby czytać state przez private endpoint.</p>
+<h2 id="repozytoria-moduły-a-kod-wdrożenia">Repozytoria: moduły a kod wdrożenia</h2>
+<table>
+<thead>
+<tr>
+<th>Repozytorium</th>
+<th>Co zawiera</th>
+<th>Kiedy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>terraform-azurerm-*</code> (zakładka Moduły Terraform)</td>
+<td><strong>biblioteka</strong> — moduły wielokrotnego użytku (storage, sieć, Log Analytics…), wersjonowane tagami</td>
+<td>przed etapem 1</td>
+</tr>
+<tr>
+<td><code>landing-zone-azure</code> (domyślnie obok repozytoriów modułów; <code>landing_zone.repository</code>)</td>
+<td><strong>konkretne wdrożenie</strong> — wywołuje moduły z wartościami tej landing zone, ma swój state (kontener <code>landing-zone</code>) i pipeline</td>
+<td>etap 0 (przygotowanie), kod etapów 1–5 przez PR</td>
+</tr>
+</tbody>
+</table>
+<p>Kod wdrożenia nie powiela modułów: każdy zasób powstaje przez moduł z biblioteki (wersja z tagu). Platforma (Azure DevOps / GitHub) wynika z adresu repozytorium (pole „Repozytorium kodu wdrożenia”, <code>landing_zone.repository</code>).</p>
+<p><strong>Azure DevOps czy GitHub:</strong> repozytorium landing zone musi być na tej samej platformie co repozytoria modułów — pipeline pobiera moduły tokenem zadania, bez sekretów, a token jednej platformy nie otwiera repozytoriów drugiej (platform-foundation blokuje taką kombinację). Azure DevOps: token zadania (<code>System.AccessToken</code>) czyta repozytoria modułów w projekcie, pula agentów w VNet powstaje w etapie 2 — wariant pełny. GitHub: <code>GITHUB_TOKEN</code> czyta tylko repozytorium landing zone, więc bez sekretów działa to wyłącznie z publicznymi repozytoriami modułów; puli agentów nie ma — od etapu 3 potrzebny runner z dostępem do VNet (<code>landing_zone.github_runner</code>).</p>
+<h2 id="co-powstaje">Co powstaje</h2>
+<table>
+<thead>
+<tr>
+<th>Grupa zasobów</th>
+<th>Zawartość</th>
+<th>Etap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rg-&lt;env&gt;-&lt;workload&gt;-monitoring-001</code></td>
+<td>Log Analytics (<code>log_analytics: dedicated</code>) — logi od początku</td>
+<td>0 (przejęcie: 1)</td>
+</tr>
+<tr>
+<td><code>rg-&lt;env&gt;-&lt;workload&gt;-lz-001</code></td>
+<td>storage bootstrap <code>sa&lt;env&gt;&lt;workload&gt;lz&lt;sufiks&gt;</code> z kontenerem <code>landing-zone</code> (state samej landing zone); private endpoint w etapie 2</td>
+<td>0 (przejęcie: 1, 4)</td>
+</tr>
+<tr>
+<td><code>rg-&lt;env&gt;-&lt;workload&gt;-network-001</code></td>
+<td>VNet, subnet agentów (delegowany do Managed DevOps Pools), subnet private endpointów, NSG; opcjonalnie strefa <code>privatelink.blob.core.windows.net</code>, Network Watcher i storage flow logów</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>rg-&lt;env&gt;-&lt;workload&gt;-tfstate-001</code></td>
+<td>storage accounty na state projektów (<code>storage_accounts</code>), prywatne, z diagnostyką</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>rg-&lt;env&gt;-&lt;workload&gt;-agents-001</code></td>
+<td>Dev Center, projekt, Managed DevOps Pool (gdy repozytorium jest w Azure DevOps)</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>Nazwy: <code>&lt;env&gt;</code> = <strong>środowisko</strong> (segment nazw z listy środowisk w Moduły Terraform, zwykle <code>prod</code>), <code>&lt;workload&gt;</code> = <strong>nazwa przeznaczenia</strong> (krótki człon mówiący, do czego służą zasoby; domyślnie <code>tfstate</code>, np. <code>rg-prod-tfstate-network-001</code>). Podgląd i zmiana: GUI → Nazewnictwo i tagi, albo <code>landing_zone.names</code>.</p>
+<h2 id="konto-wdrażające-etap-0-i-wersja-awaryjna-i-konto-techniczne-pipelineu">Konto wdrażające (etap 0 i wersja awaryjna) i konto techniczne pipeline'u</h2>
+<table>
+<thead>
+<tr>
+<th>Wariant</th>
+<th>Jak</th>
+<th>Co dodatkowo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Moje konto</strong> (<code>identity.mode: user</code>)</td>
+<td>logowanie jak w reszcie platform-foundation (<code>auth.mode</code>); wersja awaryjna (etapy 1–2) używa sesji <code>az login</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Konto techniczne, sekret wklejony</strong> (<code>service-principal</code>, <code>secret: prompt</code>)</td>
+<td>GUI: pole Sekret; terminal: zmienna <code>AZURE_CLIENT_SECRET</code> albo pytanie przy uruchomieniu</td>
+<td><code>identity.client_id</code> (i <code>tenant_id</code>, gdy inny niż <code>organization.tenant_id</code>)</td>
+</tr>
+<tr>
+<td><strong>Konto techniczne, sekret z Azure Key Vault</strong> (<code>secret: key-vault</code>)</td>
+<td>platform-foundation odczytuje sekret Twoim kontem</td>
+<td><code>identity.key_vault_url</code> (np. <code>https://kv-prod-ops-001.vault.azure.net</code>), <code>identity.key_vault_secret</code>; Twoje konto: rola <strong>Key Vault Secrets User</strong> na tym Key Vault (albo access policy <em>Get secret</em>)</td>
+</tr>
+<tr>
+<td><strong>Konto techniczne, sekret z GCP Secret Manager</strong> (<code>secret: gcp-secret-manager</code>)</td>
+<td>odczyt kontem GCP (<code>gcloud auth application-default login</code>)</td>
+<td><code>identity.gcp_secret</code> (<code>projects/&lt;p&gt;/secrets/&lt;s&gt;/versions/latest</code>); konto GCP: rola <strong>roles/secretmanager.secretAccessor</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Sekret jest tylko w pamięci procesu: nie trafia do plików, ustawień GUI, dziennika ani poleceń; Terraform dostaje go jako zmienną środowiskową procesu potomnego. platform-foundation nie tworzy sekretów ani kluczy. Sekret służy wyłącznie do etapu 0 i wersji awaryjnej. <strong>Pipeline</strong> loguje się tym samym kontem technicznym (<code>identity.client_id</code> — pole widoczne zawsze, także przy „Moje konto”) <strong>przez federację, bez sekretu</strong>: „Przygotuj repozytorium i pipeline” dodaje mu federated credential. Gdy etap 0 robisz swoim kontem, sekret nie jest potrzebny wcale.</p>
+<h2 id="wymagane-uprawnienia-minimum">Wymagane uprawnienia (minimum)</h2>
+<p>GUI: sekcja „Wymagane uprawnienia” pod polem Subskrypcja (domyślnie zwinięta) — wybór roli podstawowej, tabela dla bieżących ustawień i <strong>gotowe polecenia <code>az</code> dla administratora</strong>; w terminalu: <code>cloudtools platform-foundation lz check</code>. Przycisk <strong>„Sprawdź uprawnienia i nazwy”</strong> (etapy 0–3; <code>cloudtools platform-foundation lz preflight --stage &lt;n&gt;</code>) porównuje listę z rolami konta wdrażającego; etap 0 i wdrożenia etapów 1–3 robią to same i niczego nie tworzą, gdy czegoś brakuje (warunki ról i deny assignments nie są oceniane).</p>
+<p><strong>1. Wymagania wstępne (administrator, raz)</strong></p>
+<ul>
+<li>zarejestrowani dostawcy zasobów: Microsoft.Storage, Microsoft.Network, Microsoft.OperationalInsights, Microsoft.Insights, Microsoft.DevOpsInfrastructure, Microsoft.DevCenter — platform-foundation ich nie rejestruje, tylko sprawdza (<code>az provider register --namespace &lt;dostawca&gt;</code>);</li>
+<li>przy rolach funkcyjnych także grupy zasobów <code>rg-&lt;env&gt;-&lt;workload&gt;-lz/network/tfstate/monitoring/agents-001</code> (role funkcyjne nie pozwalają tworzyć grup; kod etapów 2–3 importuje istniejące).</li>
+</ul>
+<p><strong>2. Rola podstawowa konta wdrażającego — do wyboru</strong> (<code>landing_zone.role_model</code>)</p>
+<table>
+<thead>
+<tr>
+<th>Wariant</th>
+<th>Rola</th>
+<th>Zakres</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>contributor</code></td>
+<td><strong>Contributor</strong></td>
+<td>subskrypcja landing zone</td>
+</tr>
+<tr>
+<td><code>job-functions</code></td>
+<td><strong>Storage Account Contributor</strong>, <strong>Monitoring Contributor</strong></td>
+<td>grupy lz, tfstate</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Network Contributor</strong></td>
+<td>grupy network, lz, tfstate</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Log Analytics Contributor</strong> (nowy workspace)</td>
+<td>grupa monitoring</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>DevCenter Owner</strong> + <strong>DevOps Infrastructure Contributor</strong></td>
+<td>grupa agents</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>Monitoring Contributor</strong> (etap 4: dziennik aktywności subskrypcji)</td>
+<td>subskrypcja</td>
+</tr>
+</tbody>
+</table>
+<p><strong>3. Dodatkowo — w obu wariantach</strong></p>
+<table>
+<thead>
+<tr>
+<th>Rola</th>
+<th>Zakres</th>
+<th>Po co</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Role Based Access Control Administrator</strong> z warunkiem: tylko <em>Storage Blob Data Contributor</em>, <em>Reader</em>, <em>Network Contributor</em></td>
+<td>subskrypcja (<code>contributor</code>) albo grupy lz i network (<code>job-functions</code>)</td>
+<td>rola konta wdrażającego na kontenerze <code>landing-zone</code> (etap 0) i role DevOpsInfrastructure na VNet (etap 2)</td>
+</tr>
+<tr>
+<td><strong>Landing Zone Lock Operator</strong> (rola własna, definicja niżej)</td>
+<td>subskrypcja albo grupy lz, tfstate, monitoring</td>
+<td>blokady CanNotDelete — Contributor ich nie zakłada; albo <code>landing_zone.locks: false</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-json">{
+  &quot;Name&quot;: &quot;Landing Zone Lock Operator&quot;,
+  &quot;IsCustom&quot;: true,
+  &quot;Description&quot;: &quot;Zakładanie blokad (CanNotDelete) na zasobach landing zone; bez usuwania blokad.&quot;,
+  &quot;Actions&quot;: [&quot;Microsoft.Authorization/locks/read&quot;, &quot;Microsoft.Authorization/locks/write&quot;],
+  &quot;NotActions&quot;: [],
+  &quot;AssignableScopes&quot;: [&quot;/subscriptions/&lt;subscription_id&gt;&quot;]
+}
+</code></pre>
+<p><code>az role definition create --role-definition @lock-role.json</code> — gotowe polecenie (z ID subskrypcji) pokazuje GUI i <code>cloudtools platform-foundation lz check</code>.</p>
+<p><strong>4. Pozostałe (zależnie od ustawień)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Etap</th>
+<th>Kto</th>
+<th>Zakres</th>
+<th>Rola</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0, 1</td>
+<td>konto wdrażające</td>
+<td>istniejący workspace Log Analytics (<code>log_analytics: existing</code>)</td>
+<td>Log Analytics Contributor</td>
+</tr>
+<tr>
+<td>1</td>
+<td>konto wdrażające</td>
+<td>strefa <code>privatelink.blob.core.windows.net</code> w hubie (<code>private_dns: central</code>)</td>
+<td>Private DNS Zone Contributor</td>
+</tr>
+<tr>
+<td>0, 1</td>
+<td>Twoje konto</td>
+<td>Key Vault z sekretem konta technicznego</td>
+<td>Key Vault Secrets User</td>
+</tr>
+<tr>
+<td>0, 1</td>
+<td>Twoje konto GCP</td>
+<td>sekret w GCP Secret Manager</td>
+<td>roles/secretmanager.secretAccessor</td>
+</tr>
+<tr>
+<td>1</td>
+<td>service principal DevOpsInfrastructure</td>
+<td>VNet landing zone</td>
+<td>Reader + Network Contributor</td>
+</tr>
+<tr>
+<td>2</td>
+<td>tożsamość pipeline'u (federacja)</td>
+<td>jak konto wdrażające; kontener <code>landing-zone</code></td>
+<td>rola podstawowa + dodatkowe; Storage Blob Data Contributor</td>
+</tr>
+</tbody>
+</table>
+<h2 id="nazwy-storage-accountów">Nazwy storage accountów</h2>
+<p>Nazwa storage accounta musi być <strong>unikalna w całym Azure</strong>. Domyślne nazwy mają 4-znakowy sufiks z MD5 subskrypcji i grupy zasobów (np. <code>saprodtfstatelz</code> + <code>e7dc</code>) — ten sam config daje zawsze tę samą nazwę. Dostępność sprawdza „Sprawdź uprawnienia i nazwy” (<code>cloudtools platform-foundation lz preflight</code>); zajętą nazwę zmienisz w Nazewnictwo (<code>landing_zone.names.bootstrap_storage</code>, <code>storage_accounts</code>).</p>
+<h2 id="etap-0--logi-i-miejsce-na-state">Etap 0 · Logi i miejsce na state</h2>
+<p>GUI: wpisz (albo „Wykryj”) publiczny adres IP tego komputera, wybierz Log Analytics (<strong>Nowy</strong> — zalecane, albo istniejący), „Podgląd”, potem „Wdróż etap 0”.</p>
+<pre><code class="language-bash">cloudtools platform-foundation lz bootstrap --dry-run     # podgląd
+cloudtools platform-foundation lz bootstrap
+</code></pre>
+<p>Sprawdza zarejestrowanych dostawców zasobów i uprawnienia, potem tworzy przez API (istniejące pomija): Log Analytics (nowy), grupę zasobów landing zone, storage bootstrap (ustawienia jak w module <code>storage-account</code>, dostęp tylko z Twojego IP, bez kluczy dostępu), wersjonowanie i soft delete blobów, kontener <code>landing-zone</code>, diagnostykę do Log Analytics i rolę Storage Blob Data Contributor dla konta wdrażającego na kontenerze.</p>
+<h2 id="dlaczego-takie-etapy">Dlaczego takie etapy</h2>
+<p>Każdy etap robi jedną rzecz i można go sprawdzić, zanim zacznie się następny. Wszystkie etapy Terraform (1–4) używają <strong>jednego state'u</strong> — kontenera <code>landing-zone</code> w storage'u z etapu 0 — więc to, co utworzy Terraform, nigdy nie wymaga importu; importowane są tylko zasoby z etapu 0 (utworzone przez API, zanim istniał state).</p>
+<p>Pula agentów nie może powstać w etapie 0: Managed DevOps Pool działa w subnecie VNet (żeby agenci mieli prywatny dostęp do storage'ów), a sieć powstaje modułami w etapie 2 — razem z pulą.</p>
+<h2 id="ustawienia-wersji-awaryjnej-terraform-z-tego-komputera">Ustawienia wersji awaryjnej (Terraform z tego komputera)</h2>
+<table>
+<thead>
+<tr>
+<th>Pole (GUI)</th>
+<th>Klucz</th>
+<th>Do czego służy</th>
+<th>Czy potrzebne</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Folder kodu</td>
+<td><code>landing_zone.folder</code></td>
+<td>tu platform-foundation zapisuje kod każdego etapu (<code>etap-1</code>, <code>etap-2</code>, <code>etap-3</code>) i log Terraform</td>
+<td>nie — domyślnie <code>landing-zone</code> obok <code>cloud-tools.yaml</code></td>
+</tr>
+<tr>
+<td>Program Terraform</td>
+<td><code>landing_zone.terraform_binary</code></td>
+<td>który program uruchomić: <code>terraform</code> albo <code>tofu</code> (OpenTofu), nazwa albo pełna ścieżka</td>
+<td>nie — puste = pierwszy znaleziony; Terraform albo OpenTofu musi być zainstalowany</td>
+</tr>
+<tr>
+<td>Lokalne moduły</td>
+<td><code>--modules-path</code></td>
+<td>test bez repozytoriów: folder z „Moduły Terraform → Generuj do folderu”</td>
+<td>nie — puste (zalecane) = moduły z repozytoriów z tagami</td>
+</tr>
+</tbody>
+</table>
+<h2 id="etap-1--przejęcie-zasobów-etapu-0-przez-terraform">Etap 1 · Przejęcie zasobów etapu 0 przez Terraform</h2>
+<p>GUI: „Przejmij zasoby etapu 0 do Terraform” (domyślnie włączone; <code>landing_zone.import_stage0</code>), „Utwórz Pull Request etapu 1”, „Stan PR i pipeline'u”; terminal: <code>cloudtools platform-foundation lz pr --stage 1</code>, <code>cloudtools platform-foundation lz pipeline-status --stage 1</code> (wersja awaryjna: <code>cloudtools platform-foundation lz apply --stage 1</code>).</p>
+<p>Pierwsze uruchomienie Terraform ze state'em w storage'u z etapu 0: import grupy zasobów landing zone (i monitoringu z Log Analytics). Nic nowego nie powstaje poza blokadami CanNotDelete na grupach (<code>locks</code>). Po wyłączeniu przejęcia grupy i Log Analytics zostają poza Terraform (kod odwołuje się do nich po ID), a etap 1 tylko sprawdza połączenie ze state'em.</p>
+<h2 id="etap-2--sieć-i-agenci">Etap 2 · Sieć i agenci</h2>
+<p>GUI: zakres adresów VNet, prywatny DNS (centralny w hubie albo własny), pula agentów; „Utwórz Pull Request etapu 2”, po apply w pipeline „Weryfikuj”; terminal: <code>cloudtools platform-foundation lz pr --stage 2</code>, <code>cloudtools platform-foundation lz verify</code>.</p>
+<p>Powstaje sieć (VNet, subnety, NSG, prywatny DNS, Network Watcher i flow logi), private endpoint storage'u z etapu 0 i pula agentów (Dev Center, projekt, Managed DevOps Pool) w subnecie agentów. Po wdrożeniu platform-foundation sprawdza: połączenie private endpointu (Approved) i jego adres, rekord A w strefie <code>privatelink.blob.core.windows.net</code>, delegację i NSG subnetu agentów, stan puli. Ruch z agentów do storage'u sprawdza pipeline etapu 3 (pierwszy na puli w VNet).</p>
+<p><strong>Zaawansowane (wartości domyślne):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Pole</th>
+<th>Domyślnie</th>
+<th>Opis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Subnet agentów</td>
+<td>pierwsza /26 z zakresu VNet (np. <code>10.20.0.0/26</code>)</td>
+<td>subnet delegowany do Managed DevOps Pools</td>
+</tr>
+<tr>
+<td>Subnet private endpointów</td>
+<td>druga /26 (np. <code>10.20.0.64/26</code>)</td>
+<td>private endpointy storage'ów</td>
+</tr>
+<tr>
+<td>Istniejący storage flow logów</td>
+<td>puste = landing zone tworzy Network Watcher i storage flow logów</td>
+<td>ID storage'u, gdy flow logi zbiera już centralny storage</td>
+</tr>
+<tr>
+<td>Rozmiar VM agentów</td>
+<td><code>Standard_D2ads_v5</code></td>
+<td>2 vCPU AMD z dyskiem tymczasowym — rozmiary AMD są tańsze od Intel, a agent pracuje na dysku tymczasowym (<a href="https://learn.microsoft.com/en-us/azure/devops/managed-devops-pools/manage-costs?view=azure-devops">Microsoft</a>); bez agentów w gotowości płacisz tylko za czas działania zadań</td>
+</tr>
+<tr>
+<td>Maksymalna liczba agentów</td>
+<td>2</td>
+<td>na testy wystarczy 1</td>
+</tr>
+<tr>
+<td>Obrazy</td>
+<td><code>ubuntu-24.04</code></td>
+<td>obraz agentów</td>
+</tr>
+<tr>
+<td>Object ID DevOpsInfrastructure</td>
+<td>puste = platform-foundation odczytuje go przy tworzeniu PR (Twoim kontem)</td>
+<td>service principal usługi Managed DevOps Pools w tenancie (<code>az ad sp list --display-name DevOpsInfrastructure --query "[0].id" -o tsv</code>); podany — Terraform sam nada mu Reader i Network Contributor na VNet</td>
+</tr>
+</tbody>
+</table>
+<h2 id="repozytorium-i-pipeline-etap-0">Repozytorium i pipeline (etap 0)</h2>
+<p>GUI: etap 0 → „Repozytorium i pipeline”: repozytorium kodu wdrożenia (domyślnie podpowiedziane), service connection albo runner; „Podgląd”, potem „Przygotuj repozytorium i pipeline”; terminal: <code>cloudtools platform-foundation lz repo-setup --dry-run</code>, potem bez <code>--dry-run</code>. Tworzy tylko to, czego brak:</p>
+<table>
+<thead>
+<tr>
+<th>Platforma</th>
+<th>Co powstaje</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure DevOps</td>
+<td>repozytorium (z <code>README.md</code> na <code>main</code>); service connection <code>landing_zone.service_connection</code> typu Azure Resource Manager ze schematem <strong>Workload identity federation</strong> dla konta technicznego <code>identity.client_id</code>; <strong>federated credential</strong> w tej app registration (issuer/subject z service connection); środowisko <code>landing-zone</code> z <strong>zatwierdzeniem apply</strong> (check „Approval”; zatwierdzający: <code>landing_zone.approvers</code> / pole „Zatwierdzający apply”, domyślnie osoba przygotowująca pipeline; dodawane tylko, gdy środowisko nie ma jeszcze zatwierdzenia — istniejących nie zmienia); pipeline w folderze <code>\cloud-tools</code> z polityką <em>Build validation</em> na <code>main</code>; autoryzacje pipeline'u do service connection i środowiska (bez ręcznego „Permit”)</td>
+</tr>
+<tr>
+<td>GitHub</td>
+<td>repozytorium; środowiska <code>landing-zone-plan</code> i <code>landing-zone</code> (to drugie tylko z <code>main</code>; zatwierdzający: Settings → Environments → Required reviewers) ze zmiennymi <code>AZURE_CLIENT_ID</code>, <code>AZURE_TENANT_ID</code>, <code>AZURE_SUBSCRIPTION_ID</code> (Variables, nie Secrets); federated credentials dla obu postaci podmiotu tokenu: <code>repo:&lt;org&gt;/&lt;repo&gt;:environment:&lt;środowisko&gt;</code> i niezmiennej <code>repo:&lt;org&gt;@&lt;id&gt;/&lt;repo&gt;@&lt;id&gt;:environment:&lt;środowisko&gt;</code> (nowe organizacje / repozytoria GitHub)</td>
+</tr>
+</tbody>
+</table>
+<p>Konto techniczne pipeline'u potrzebuje tych samych ról co konto wdrażające (sekcja wyżej) — pipeline wykonuje etapy 1–5. Twoje konto (to, którym uruchamiasz platform-foundation): w Azure DevOps tworzenie repozytoriów, service connections, pipeline'ów, środowisk i polityk (np. <em>Project Administrator</em>); w Entra ID — właściciel (<em>owner</em>) app registration konta technicznego (dodanie federated credential); w GitHub — administrator repozytorium.</p>
+<h2 id="etap-3--state-tylko-przez-private-endpoint">Etap 3 · State tylko przez private endpoint</h2>
+<p>GUI: „Utwórz Pull Request etapu 3”; terminal: <code>cloudtools platform-foundation lz pr --stage 3</code>. Pipeline tego etapu działa już na puli agentów w VNet.</p>
+<p>Plan etapu 3 importuje storage bootstrap do modułu <code>storage-account</code> i <strong>wyłącza dostęp z internetu</strong> (także regułę <code>operator_ip</code>). Od teraz state landing zone jest osiągalny tylko z VNet — pipeline'em na puli agentów; wersja awaryjna z Twojego komputera przestaje działać.</p>
+<h2 id="etap-4--bezpieczeństwo">Etap 4 · Bezpieczeństwo</h2>
+<p>GUI: „Utwórz Pull Request etapu 4”; terminal: <code>cloudtools platform-foundation lz pr --stage 4</code>. Pipeline działa na puli agentów w VNet.</p>
+<p>Etap tworzy <strong>dziennik aktywności subskrypcji do Log Analytics</strong> landing zone (<code>landing_zone.security.activity_log</code>, domyślnie włączone): ustawienie diagnostyczne subskrypcji <code>ds-activity-&lt;env&gt;-&lt;workload&gt;</code> z kategoriami Administrative, Security, Policy, Alert, Recommendation, ServiceHealth, ResourceHealth i Autoscale. To źródło reguł detekcji (kto i co zmienił: role, blokady, sieć, diagnostyka). Subskrypcja ma limit 5 ustawień diagnostycznych — każda landing zone w tej samej subskrypcji zajmuje jedno. Konto pipeline'u potrzebuje <code>Microsoft.Insights/diagnosticSettings/write</code> na subskrypcji (np. <em>Monitoring Contributor</em>); przy istniejącym workspace'ie także <em>Log Analytics Contributor</em> na nim.</p>
+<p><strong>Key Vault i CMEK</strong> (<code>landing_zone.security.cmek</code>, domyślnie włączone): storage bootstrap (state landing zone) i storage'e na state projektów (etap 5) są szyfrowane kluczem klienta.</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Ustawienie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>grupa zasobów</td>
+<td><code>rg-&lt;env&gt;-&lt;workload&gt;-security-001</code>, blokada CanNotDelete</td>
+</tr>
+<tr>
+<td>Key Vault</td>
+<td><code>kv-&lt;env&gt;-&lt;workload&gt;-&lt;sufiks&gt;</code> (moduł <code>key-vault</code>): RBAC, purge protection, soft delete 90 dni, bez dostępu publicznego, wyjątek dla zaufanych usług Azure, diagnostyka AuditEvent do Log Analytics landing zone</td>
+</tr>
+<tr>
+<td>sieć</td>
+<td>private endpoint w subnecie security (domyślnie pierwsza /27 czwartej /26 zakresu VNet; HTTPS tylko z subnetu agentów), strefa <code>privatelink.vaultcore.azure.net</code> własna albo centralna (<code>network.vault_private_dns_zone_id</code>)</td>
+</tr>
+<tr>
+<td>klucze</td>
+<td>osobny dla każdego storage'u: bootstrap <code>cmek-&lt;env&gt;-&lt;workload&gt;</code>, storage'e etapu 5 <code>cmek-&lt;nazwa storage'u&gt;</code> — RSA 3072, rotacja co 12 miesięcy, wygaśnięcie wersji po 15 miesiącach, powiadomienie 30 dni wcześniej</td>
+</tr>
+<tr>
+<td>tożsamość</td>
+<td><code>id-&lt;env&gt;-&lt;workload&gt;-cmek-001</code> (user-assigned, bez sekretu) z rolą <em>Key Vault Crypto Service Encryption User</em> tylko na kluczu</td>
+</tr>
+</tbody>
+</table>
+<p>Rotacja bez przerwy: polityka tworzy nową wersję tego samego klucza, storage wskazuje klucz bez wersji i przechodzi na nią sam — dane nie są szyfrowane od nowa, storage nie jest odtwarzany, plan pokazuje 0 zmian. Każdy storage ma osobny klucz: wyłączenie albo kompromitacja jednego klucza dotyczy tylko jednego storage'u. Zamiast klucza generowanego można wskazać własny klucz z innego Key Vault w tym samym tenancie — dla storage'u bootstrap w etapie 4 (<code>security.cmek_key_id</code> — URI bez wersji, <code>security.cmek_key_vault_id</code>), dla każdego storage'u etapu 5 osobno w jego wierszu (<code>storage_accounts[].cmek_key_id</code>, <code>cmek_key_vault_id</code>). Pipeline nadaje tożsamości rolę tylko na wskazanym kluczu. Key Vault landing zone powstaje zawsze, gdy CMEK jest włączony.</p>
+<p>Ryzyko: wyłączony albo usunięty klucz odcina storage z state'em. Zabezpieczenia: purge protection (Key Vault i klucz nie znikają trwale), blokada grupy zasobów, <code>prevent_destroy</code> w module, strażnik <code>ALLOW_DESTROY</code>. Po usunięciu testowej landing zone nazwa Key Vault jest zajęta przez 90 dni (usunięcie miękkie) — ponowne wdrożenie z tą samą nazwą przywraca vault.</p>
+<p>Przed PR etapu 4: opublikuj moduł <code>key-vault</code> i nową wersję <code>storage-account</code> (zmienna <code>customer_managed_key</code>) w zakładce Moduły Terraform — PR sprawdza to i zatrzymuje się przy starszym module. Warunek roli <em>Role Based Access Control Administrator</em> konta pipeline'u musi zawierać role <em>Key Vault Crypto Officer</em> i <em>Key Vault Crypto Service Encryption User</em> (<a href="permissions.html#etap-4-bezpieczeństwo">Polski</a>).</p>
+<p><strong>Microsoft Sentinel i reguły detekcji</strong> (<code>landing_zone.security.sentinel</code>, domyślnie włączone; tylko przy Log Analytics tworzonym przez platform-foundation — <code>log_analytics: dedicated</code>): Sentinel na workspace landing zone (moduł <code>log-analytics</code>, <code>sentinel_enabled</code>) i reguły z katalogu <code>sentinel-rules</code> (moduł <code>sentinel-rules</code>, reguły scheduled i NRT). Reguły korzystają tylko z logów usług landing zone: dziennik aktywności subskrypcji, logi storage'ów state'u (<code>StorageBlobLogs</code>), AuditEvent Key Vault — bez logów Entra ID.</p>
+<ul>
+<li>Katalog: jeden plik YAML na regułę w formacie repozytorium Microsoft Sentinel plus sekcja <code>cloud_tools</code> (ID, nazwa i opis po polsku, wymagane dane, parametry, domyślnie włączona / alert). Źródło: repozytorium <code>central.sentinel_rules</code> w wersji <code>central.sentinel_rules_ref</code> (tag; puste = najnowszy), bez repozytorium — katalog wbudowany w cloud-tools. Repozytorium tworzy i aktualizuje platform-foundation (<code>cloudtools platform-foundation lz sentinel publish-catalog --version X.Y.Z</code>, po scaleniu <code>tag-catalog</code>; GUI: etap 4 → „Repozytorium katalogu reguł”); CI repozytorium sprawdza schemat, unikalność ID i oznaczenia MITRE ATT&amp;CK.</li>
+<li>Wybór: GUI etap 4 → „Pokaż katalog reguł” (checkbox „Włączona” i „Alert”) albo <code>landing_zone.security.sentinel.rules.&lt;ID&gt;: {enabled, alert, parameters}</code> — w konfiguracji zapisują się tylko różnice od domyślnych z katalogu. Reguły trafiają do repozytorium landing zone jako <code>sentinel/rules/&lt;ID&gt;.yaml</code> z parametrami tej landing zone (subskrypcja, grupy zasobów, storage'e, Key Vault, tożsamość CMEK); konto pipeline'u (wyjątek w regułach „zmiana spoza pipeline'u”) podstawia Terraform.</li>
+<li>Reguła odznaczona po wdrożeniu zostaje w Sentinel z <code>enabled: false</code> — nie jest usuwana (historia incydentów zostaje). Reguły bez danych w tej landing zone (np. Key Vault bez CMEK, LZ-017 bez alertów e-mail, backup i wygaśnięcie kluczy — kolejne wersje) nie trafiają do repozytorium.</li>
+<li>Nowy tag katalogu = PR etapu 4 z różnicami w plikach reguł.</li>
+</ul>
+<p>Nazwy operacji AuditEvent Key Vault i kolumny <code>StorageBlobLogs</code> w zapytaniach są do potwierdzenia na żywym środowisku (lab) — reguła bez wyników nie jest błędem, ale może nie wykrywać.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Reguła</th>
+<th>Dane</th>
+<th>Ważność</th>
+<th>Typ</th>
+<th>Wymaga</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KV-001</td>
+<td>Kopia zapasowa klucza (KeyBackup)</td>
+<td>AzureDiagnostics (AuditEvent)</td>
+<td>High</td>
+<td>NRT</td>
+<td>cmek</td>
+</tr>
+<tr>
+<td>KV-002</td>
+<td>Usunięcie klucza albo sekretu, próba purge, odzyskanie</td>
+<td>AzureDiagnostics (AuditEvent)</td>
+<td>High</td>
+<td>NRT</td>
+<td>cmek</td>
+</tr>
+<tr>
+<td>KV-003</td>
+<td>Użycie klucza CMEK przez kogoś innego niż tożsamość storage'ów</td>
+<td>AzureDiagnostics (AuditEvent)</td>
+<td>High</td>
+<td>NRT</td>
+<td>cmek</td>
+</tr>
+<tr>
+<td>KV-004</td>
+<td>Nowy klucz, import albo ręczna rotacja poza pipeline'em</td>
+<td>AzureDiagnostics (AuditEvent)</td>
+<td>Medium</td>
+<td>1h</td>
+<td>cmek</td>
+</tr>
+<tr>
+<td>KV-005</td>
+<td>Zmiana albo usunięcie polityki rotacji</td>
+<td>AzureDiagnostics (AuditEvent)</td>
+<td>High</td>
+<td>NRT</td>
+<td>cmek</td>
+</tr>
+<tr>
+<td>KV-006</td>
+<td>Masowe listowanie albo odczyty z Key Vault</td>
+<td>AzureDiagnostics (AuditEvent)</td>
+<td>Medium</td>
+<td>15m</td>
+<td>cmek</td>
+</tr>
+<tr>
+<td>KV-007</td>
+<td>Odczyt sekretu przez człowieka</td>
+<td>AzureDiagnostics (AuditEvent)</td>
+<td>Medium</td>
+<td>NRT</td>
+<td>cmek</td>
+</tr>
+<tr>
+<td>KV-008</td>
+<td>Dostęp do Key Vault z publicznego adresu IP</td>
+<td>AzureDiagnostics (AuditEvent)</td>
+<td>High</td>
+<td>1h</td>
+<td>cmek</td>
+</tr>
+<tr>
+<td>KV-009</td>
+<td>Seria odmów 401/403 z jednego źródła</td>
+<td>AzureDiagnostics (AuditEvent)</td>
+<td>Medium</td>
+<td>15m</td>
+<td>cmek</td>
+</tr>
+<tr>
+<td>KV-010</td>
+<td>Zmiana konfiguracji vaulta (sieć, RBAC, soft delete)</td>
+<td>AzureDiagnostics (AuditEvent)</td>
+<td>High</td>
+<td>NRT</td>
+<td>cmek</td>
+</tr>
+<tr>
+<td>KV-011</td>
+<td>Klucz bliski wygaśnięcia albo wygasły</td>
+<td>Key Vault (metadane klucza)</td>
+<td>Medium</td>
+<td>1h</td>
+<td>alerts</td>
+</tr>
+<tr>
+<td>LZ-001</td>
+<td>Odczyt pliku state'u landing zone przez kogoś innego niż konto pipeline'u</td>
+<td>StorageBlobLogs</td>
+<td>High</td>
+<td>NRT</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LZ-002</td>
+<td>Dostęp do storage'u state'u kluczem konta albo SAS</td>
+<td>StorageBlobLogs</td>
+<td>High</td>
+<td>NRT</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LZ-003</td>
+<td>Usunięcie bloba albo kontenera w storage'ach state'u</td>
+<td>StorageBlobLogs</td>
+<td>High</td>
+<td>NRT</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LZ-004</td>
+<td>Operacja na dzierżawie (lease) pliku state'u landing zone spoza pipeline'u</td>
+<td>StorageBlobLogs</td>
+<td>Medium</td>
+<td>NRT</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LZ-005</td>
+<td>Pobranie kluczy storage'u albo wygenerowanie SAS</td>
+<td>AzureActivity</td>
+<td>High</td>
+<td>NRT</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LZ-006</td>
+<td>Zmiana konfiguracji storage'u (dostęp publiczny, zapora, szyfrowanie) spoza pipeline'u</td>
+<td>AzureActivity</td>
+<td>High</td>
+<td>1h</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LZ-007</td>
+<td>Zmiana zasobów landing zone przez kogoś innego niż pipeline</td>
+<td>AzureActivity</td>
+<td>Medium</td>
+<td>1h</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LZ-008</td>
+<td>Rola Owner, User Access Administrator albo Contributor nadana w landing zone</td>
+<td>AzureActivity</td>
+<td>High</td>
+<td>NRT</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LZ-009</td>
+<td>Usunięcie blokady CanNotDelete</td>
+<td>AzureActivity</td>
+<td>High</td>
+<td>NRT</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LZ-010</td>
+<td>Usunięcie albo zmiana ustawień diagnostycznych spoza pipeline'u</td>
+<td>AzureActivity</td>
+<td>High</td>
+<td>NRT</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LZ-011</td>
+<td>NSG: reguła przychodząca z internetu albo zmiana tabeli tras spoza pipeline'u</td>
+<td>AzureActivity</td>
+<td>Medium</td>
+<td>1h</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LZ-012</td>
+<td>Key Vault: zmiana sieci albo uprawnień spoza pipeline'u</td>
+<td>AzureActivity</td>
+<td>High</td>
+<td>NRT</td>
+<td>cmek</td>
+</tr>
+<tr>
+<td>LZ-013</td>
+<td>Błędy wrapKey / unwrapKey — szyfrowanie CMEK nie działa</td>
+<td>AzureDiagnostics (AuditEvent)</td>
+<td>High</td>
+<td>NRT</td>
+<td>cmek</td>
+</tr>
+<tr>
+<td>LZ-014</td>
+<td>Key Vault: odmowy dostępu</td>
+<td>AzureDiagnostics (AuditEvent)</td>
+<td>Medium</td>
+<td>1h</td>
+<td>cmek</td>
+</tr>
+<tr>
+<td>LZ-015</td>
+<td>Sentinel albo Log Analytics: wyłączenie reguły, zmiana retencji, usunięcie</td>
+<td>AzureActivity</td>
+<td>High</td>
+<td>NRT</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LZ-016</td>
+<td>Backup: nieudane zadanie, usunięcie kopii, wyłączenie ochrony</td>
+<td>Backup vault</td>
+<td>High</td>
+<td>1h</td>
+<td>backup</td>
+</tr>
+<tr>
+<td>LZ-017</td>
+<td>Playbook alertów nie wysłał wiadomości</td>
+<td>Logic App</td>
+<td>High</td>
+<td>1h</td>
+<td>alerts</td>
+</tr>
+<tr>
+<td>LZ-018</td>
+<td>Zapora storage'u state'u otwarta dłużej niż przebieg pipeline'u</td>
+<td>AzureActivity</td>
+<td>High</td>
+<td>1h</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PL-001</td>
+<td>Konto techniczne platformy zalogowało się inaczej niż federacją (domyślnie wyłączona: wymaga logów logowań Entra ID)</td>
+<td>AADServicePrincipalSignInLogs</td>
+<td>High</td>
+<td>1h</td>
+<td>platform</td>
+</tr>
+<tr>
+<td>PL-002</td>
+<td>Zmiana poświadczeń konta technicznego platformy (domyślnie wyłączona: wymaga dziennika audytu Entra ID)</td>
+<td>AuditLogs</td>
+<td>High</td>
+<td>NRT</td>
+<td>platform</td>
+</tr>
+<tr>
+<td>PL-003</td>
+<td>Odczyt klucza GitHub App spoza pipeline'u platformy</td>
+<td>AzureDiagnostics (AuditEvent)</td>
+<td>High</td>
+<td>NRT</td>
+<td>github-app</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Alerty e-mail</strong> (<code>landing_zone.security.alerts</code>, domyślnie włączone przy Sentinel): incydent z reguły z zaznaczonym „Alert” uruchamia — przez regułę automatyzacji Sentinel — Logic App <code>logic-&lt;env&gt;-&lt;workload&gt;-alerts-001</code> z tożsamością zarządzaną (moduł <code>sentinel-alerts</code>, grupa monitoringu). Wiadomość: ważność, tytuł i opis incydentu (kodowane w HTML), link do incydentu. platform-foundation nie zarządza domeną ani pocztą firmową.</p>
+<table>
+<thead>
+<tr>
+<th>Kanał</th>
+<th>Co robi użytkownik</th>
+<th>Co tworzy Terraform</th>
+<th>Nadawca</th>
+<th>Uwagi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>acs</code> (domyślnie) — Azure Communication Services</td>
+<td>nic</td>
+<td>Email Communication Service z domeną zarządzaną przez Azure, Communication Service, rola <em>Communication and Email Service Owner</em> dla tożsamości Logic App (wysyłka przez API ACS, bez sekretów)</td>
+<td><code>DoNotReply@&lt;guid&gt;.azurecomm.net</code></td>
+<td>niskie limity wysyłki; dodaj nadawcę do zaufanych</td>
+</tr>
+<tr>
+<td><code>office365</code></td>
+<td>raz autoryzuje połączenie w portalu, logując się skrzynką wysyłającą (najlepiej współdzieloną z licencją) — link: GUI „Stan alertów w Azure” albo <code>cloudtools platform-foundation lz sentinel alerts-status</code></td>
+<td>połączenie API <code>con-&lt;env&gt;-&lt;workload&gt;-office365</code> (Terraform nie nadpisuje autoryzacji)</td>
+<td>skrzynka firmowa</td>
+<td>połączenie przestaje działać po zmianie hasła, resecie MFA, blokadzie konta albo zmianie polityk dostępu</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Odbiorcy: domyślni (<code>alerts.recipients</code>, wymagani, gdy jakaś reguła ma alert) i osobni dla reguły (<code>sentinel.rules.&lt;ID&gt;.recipients</code>; GUI: kolumna „Odbiorcy” w katalogu). Adresy są w repozytorium landing zone (<code>alerts/alerts.json</code>) — zalecane skrzynki zespołowe.</li>
+<li>Sentinel uruchamia playbook usługą <em>Azure Security Insights</em>: pipeline nadaje jej <em>Microsoft Sentinel Automation Contributor</em> na grupie playbooka. Object ID tej usługi platform-foundation odczytuje przy generowaniu kodu (pojawia się w tenancie po włączeniu Sentinel) — przy pierwszym wdrożeniu Sentinel alerty dochodzą kolejnym PR etapu 4 (albo podaj <code>alerts.sentinel_principal_id</code>).</li>
+<li>Logi Logic App trafiają do Log Analytics; reguła LZ-017 zgłasza nieudaną wysyłkę.</li>
+<li>Do sprawdzenia w labie: rola tożsamości Logic App przy wysyłce przez API ACS (<em>Communication and Email Service Owner</em>).</li>
+</ul>
+<p>W kolejnych wersjach w tym etapie dochodzi backup.</p>
+<h2 id="etap-5--storage-accounty-na-state-projektów">Etap 5 · Storage accounty na state projektów</h2>
+<p>GUI: lista storage accountów (nazwa + opcjonalne kontenery), „Utwórz Pull Request etapu 5”; terminal: <code>cloudtools platform-foundation lz pr --stage 5</code> (<code>cloudtools platform-foundation lz publish</code> = to samo).</p>
+<p>Terraform tworzy storage accounty modułem <code>storage-account</code> — prywatne (private endpoint w sieci z etapu 2), z diagnostyką do Log Analytics. Są od razu w state'cie Terraform — <strong>bez importu</strong>. Po tym etapie landing zone działa w modelu docelowym; każda następna zmiana: konfiguracja → PR (z platform-foundation albo ręcznie w repozytorium) → pipeline.</p>
+<p><strong>Kolejny storage account później:</strong> dodaj nowy wiersz (nie zmieniaj nazwy istniejącego) i utwórz PR etapu 5. Wdrożone storage accounty mają znacznik „wdrożony” i nie da się ich usunąć z formularza; platform-foundation i tak zachowuje je w kodzie. „Pokaż storage accounty w grupie zasobów” odczytuje z Azure wszystkie storage accounty w grupie na state z kontenerami i pokazuje, czy są w formularzu i w kodzie (brakujące dodasz przyciskiem „Dodaj do listy”).</p>
+<p><strong>Formularz ≠ wdrożenie:</strong> kod etapu powstaje z konfiguracji, więc jeśli ustawienia (np. rozmiar VM agentów) zmieniono tylko w formularzu i nie zapisano ich jako domyślne, kolejny PR wróciłby do wartości z konfiguracji. Dlatego platform-foundation porównuje formularz z kodem na main (pliki ustawień w folderach) — ostrzeżenie nad formularzem pokazuje różnice z przyciskiem „Użyj wartości z wdrożenia”, a wynik PR wymienia każdą zmianę wdrożonego ustawienia. Po wyrównaniu zapisz jako domyślne — wtedy PR za rok zmieni tylko to, co dodajesz (<code>cloudtools platform-foundation lz deployed</code>).</p>
+<p><strong>Pula agentów idzie za wdrożeniem (od 0.59.1):</strong> rozmiar VM, liczba agentów, obrazy i agenci w gotowości bez jawnej wartości w <code>cloud-tools.yaml</code> są brani z kodu na main, nie z wartości domyślnych — PR etapu (np. tylko nowy storage account) nie zmienia puli. Kolejność: wartość w <code>cloud-tools.yaml</code> (<code>landing_zone.agents.*</code>) &gt; wdrożona &gt; domyślna. W GUI zielona ramka w „Zaawansowane: podział sieci i agenci” pokazuje, co przejęto z wdrożenia; w CLI wypisuje to <code>cloudtools platform-foundation lz pr</code> itp.</p>
+<p><strong>Adres IP operatora (<code>operator_ip</code>)</strong> jest potrzebny tylko w etapie 0 (platform-foundation przez API otwiera na niego zaporę storage'u bootstrap). Etapy 1–5 to PR i pipeline, który sam otwiera dostęp na czas joba — brak adresu ich nie blokuje.</p>
+<p><strong>Kontenery state'u projektów</strong> powstają wyłącznie przez cloud-tools: tworzenie workloadu (T36) otwiera PR do repozytorium landing zone, która zarządza storage accountem; kontener tworzy jej pipeline po apply, a T25 nadaje rolę przy kolejnym uruchomieniu. Nie twórz kontenerów ręcznie — kod landing zone i state przestałyby się zgadzać z Azure. Gdy storage accountu nie ma w żadnej landing zone, najpierw dodaj go w etapie 5.</p>
+<h2 id="dane-do-konfiguracji-po-etapach">Dane do konfiguracji po etapach</h2>
+<p>Po etapie 0 GUI pokazuje „Dane do konfiguracji”: Log Analytics (<code>terraform_modules.log_analytics.resource_id</code>, <code>workspace_id</code>, <code>location</code>) — przycisk <strong>„Zapisz Log Analytics w ustawieniach modułów”</strong> (<code>cloudtools platform-foundation lz outputs --save-law</code>) wpisuje je do <code>cloud-tools.yaml</code>, a po wysłaniu nowej wersji modułów (np. <code>storage-account</code>) workspace jest w nich domyślny. Po etapach 2–3 dochodzą storage accounty na state (<code>state.azurerm.storage_accounts.&lt;typ&gt;</code>) i pula agentów (<code>terraform_modules.ci_pool</code>, <code>pipelines.pool_name</code>) jako fragment YAML do wklejenia. W każdej chwili: „Dane do konfiguracji” / <code>cloudtools platform-foundation lz outputs</code>.</p>
+<h2 id="import-zasobów-z-etapu-0">Import zasobów z etapu 0</h2>
+<p>Zasoby z etapu 0 przejmuje Terraform <strong>automatycznie</strong> (bloki <code>import</code> w wygenerowanym <code>imports.tf</code>): Log Analytics i grupy zasobów w etapie 1 (opcjonalnie), storage bootstrap, kontener i diagnostykę w etapie 3. Lista jest jedna dla kodu, GUI (etap 3 → „Zasoby z etapu 0 przejmowane przez Terraform”) i <code>cloudtools platform-foundation lz check</code>. Poza Terraform zostaje tylko rola konta wdrażającego na kontenerze <code>landing-zone</code> — dostęp tymczasowy, który po etapie 3 usuwa administrator (platform-foundation niczego nie usuwa). Każda utworzona rzecz jest też w dzienniku zmian (z ID).</p>
+<h2 id="stan-etapów">Stan etapów</h2>
+<p>GUI: „Sprawdź stan etapów w Azure”; terminal: <code>cloudtools platform-foundation lz status</code>. Etap 0 — Log Analytics, storage bootstrap, kontener; etap 1 — zasoby etapu 0 zarządzane przez Terraform (tag modułu); etap 2 — VNet, private endpoint, pula; etap 3 — storage bootstrap bez dostępu publicznego; etap 4 — dziennik aktywności subskrypcji; etap 5 — storage accounty na state.</p>
+<h2 id="dziennik-zmian">Dziennik zmian</h2>
+<p>Każda zmiana (etapy, wysyłka, zapis ustawień) trafia do <code>cloud-tools-audit.log</code>, a przy ustawionym <code>central.records</code> także do repozytorium wyników (<code>audit/&lt;rok&gt;/&lt;miesiąc&gt;/…</code>).</p>
+<h2 id="pipeline-plan-apply-i-zgodność-planu">Pipeline: plan, apply i zgodność planu</h2>
+<p>Pipeline landing zone ma dwa etapy: <strong>plan</strong> (przy PR i na <code>main</code>) i <strong>apply</strong> (tylko <code>main</code>, po zatwierdzeniu w środowisku <code>landing-zone</code>).</p>
+<ul>
+<li>Plan liczy liczbę zmian i <strong>skrót planu</strong> (sha256 z <code>resource_changes</code> i <code>output_changes</code>) i publikuje <code>plan-summary.json</code> jako artefakt <code>plan</code>. Plik planu nie jest przekazywany między etapami (zawiera wartości wrażliwe) — nie ma też klucza szyfrującego do przechowania.</li>
+<li>Gdy plan nie ma zmian, etap apply jest <strong>pomijany</strong> (nie ma czego zatwierdzać).</li>
+<li>Apply robi plan ponownie i porównuje skrót z zatwierdzonym. Inny skrót (ktoś zmienił zasoby albo state między planem a zatwierdzeniem) zatrzymuje apply — uruchom pipeline ponownie i zatwierdź nowy plan. Świadome przepuszczenie: zmienna pipeline'u <code>ALLOW_PLAN_CHANGE=true</code> przy ręcznym uruchomieniu.</li>
+<li>Strażnik <code>ALLOW_DESTROY</code> działa jak dotąd: plan, który usuwa albo odtwarza zasoby, jest zatrzymywany.</li>
+</ul>
+<h2 id="zarządzanie-stateem">Zarządzanie state'em</h2>
+<p>Każda zmiana state'u idzie przez platform-foundation — bez poleceń <code>terraform state</code> uruchamianych ręcznie i bez zmian w portalu, inaczej state i środowisko się rozjadą.</p>
+<p><strong>Operacje awaryjne</strong> — pipeline <code>&lt;pipeline&gt;-state</code> (plik <code>state-management.yml</code> w repozytorium landing zone, tworzony przy „Przygotuj repozytorium i pipeline”, tylko Azure DevOps). Każde uruchomienie czeka na zatwierdzenie w środowisku <code>&lt;landing-zone&gt;-state</code> — zawsze, także przy <code>approval: auto</code>. Logowanie przez service connection z federacją (WIF), bez sekretów.</p>
+<table>
+<thead>
+<tr>
+<th>Operacja</th>
+<th>Argument</th>
+<th>Co robi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list</code></td>
+<td>—</td>
+<td>lista zasobów w state'cie</td>
+</tr>
+<tr>
+<td><code>show</code></td>
+<td>adres zasobu</td>
+<td>jeden zasób (wartości wrażliwe zamaskowane przez Terraform)</td>
+</tr>
+<tr>
+<td><code>history</code></td>
+<td>—</td>
+<td>wersje pliku state'u (wersjonowanie bloba włączone w etapie 0)</td>
+</tr>
+<tr>
+<td><code>restore</code></td>
+<td>ID wersji z <code>history</code></td>
+<td>przywraca wersję: zapisuje w logu bieżącą wersję (cofnięcie: <code>restore</code> z tym ID), sprawdza, że to plik state'u, wgrywa, usuwa kopię tymczasową, potem <code>terraform plan</code> pokazuje różnicę z Azure</td>
+</tr>
+<tr>
+<td><code>unlock</code></td>
+<td>ID blokady</td>
+<td><code>terraform force-unlock</code></td>
+</tr>
+<tr>
+<td><code>break-lease</code></td>
+<td>—</td>
+<td>zwalnia dzierżawę bloba state'u, gdy blokada nie ma ID (przerwany przebieg)</td>
+</tr>
+<tr>
+<td><code>untaint</code></td>
+<td>adres zasobu</td>
+<td>zdejmuje oznaczenie „do odtworzenia” (<em>tainted</em>), które nieudany apply nakłada na zasób utworzony tylko częściowo; następny plan aktualizuje go w miejscu zamiast usuwać — potrzebne zwłaszcza w grupach z blokadą CanNotDelete, w których usunięcie i tak się nie uda (<code>ScopeLocked</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>GUI: karta „Zarządzanie state'em landing zone” pod etapem 5 → „Operacje awaryjne”. Terminal: <code>cloudtools platform-foundation lz state run &lt;operacja&gt; [argument]</code> (<code>--dry-run</code> — tylko podgląd). platform-foundation zwraca link do przebiegu; zatwierdzasz go w Pipelines → Environments → <code>&lt;landing-zone&gt;-state</code>.</p>
+<p><strong>Zmiany struktury state'u</strong> (GUI: ta sama karta → „Zmiana struktury state'u”, z podglądem PR) — Pull Request z blokiem Terraform w <code>state-ops.tf</code> (dopisywanym, nigdy nadpisywanym); plan przy PR pokazuje skutek, apply po scaleniu i zatwierdzeniu:</p>
+<table>
+<thead>
+<tr>
+<th>Polecenie</th>
+<th>Blok</th>
+<th>Kiedy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cloudtools platform-foundation lz state import --address ADRES --id ID_ZASOBU</code></td>
+<td><code>import</code></td>
+<td>zasób istnieje w Azure, a nie ma go w state'cie</td>
+</tr>
+<tr>
+<td><code>cloudtools platform-foundation lz state move --from ADRES --to ADRES</code></td>
+<td><code>moved</code></td>
+<td>zmiana adresu zasobu (np. przeniesienie do modułu) bez odtwarzania</td>
+</tr>
+<tr>
+<td><code>cloudtools platform-foundation lz state forget --address ADRES</code></td>
+<td><code>removed</code> z <code>lifecycle { destroy = false }</code></td>
+<td>usunięcie ze state'u bez usuwania zasobu w Azure (zasobu nie może już być w kodzie)</td>
+</tr>
+</tbody>
+</table>
+<p>Każda operacja trafia do dziennika zdarzeń landing zone.</p>
+<h2 id="kolejność-etapów-i-zmiany-po-wdrożeniu">Kolejność etapów i zmiany po wdrożeniu</h2>
+<ul>
+<li>PR etapu N powstaje dopiero, gdy PR etapu N-1 jest scalony, a jego apply przeszedł (np. etap 3 potrzebuje puli agentów z etapu 2).</li>
+<li>Gdy wdrożony jest już wyższy etap, PR z karty niższego etapu (np. nowa reguła NSG w etapie 2 po wdrożeniu etapu 5) zawiera kod najwyższego wdrożonego etapu — zmiana nie cofa etapów.</li>
+<li>Ustawienia puli agentów (rozmiar VM, liczba agentów, obrazy, projekty) są w etapie 2 i trafiają do kodu od etapu 2; etap 1 ich nie wysyła.</li>
+<li>Moduły: PR etapu wymaga i deklaruje w pipeline tylko moduły używane do tego etapu (tabela modułów ma kolumnę „Od etapu”); etap 1 używa tylko <code>resource-group</code> i <code>log-analytics</code>. Moduł subnetu (z NAT Gateway albo bez — firewall w hubie) wynika z wyboru ruchu wychodzącego w etapie 2 i jest sprawdzany przy PR etapu 2.</li>
+</ul>
+<h2 id="kontenery-stateu-projektów">Kontenery state'u projektów</h2>
+<p>Jedno miejsce zarządzania: kontenery dodaje tworzenie workloadu (zadanie T36). Gdy storage account na state należy do landing zone, platform-foundation otwiera Pull Request do jej repozytorium z plikiem <code>storage-accounts/&lt;storage&gt;/containers/&lt;kontener&gt;.json</code> (jeden plik na kontener — PR wielu projektów nie mają konfliktów); w Azure DevOps PR ma włączone automatyczne scalenie (auto-complete) — scala się sam po udanym planie, a pipeline landing zone czeka już tylko na zatwierdzenie apply (jedyny krok ręczny, celowo); rolę na kontenerze (T25) platform-foundation nadaje przy kolejnym uruchomieniu. Storage należy do landing zone, gdy jest na jej liście, w jej kodzie na main albo w jej grupie zasobów na state. W formularzu tworzenia lista storage accountów zaczyna się od domyślnego z konfiguracji (<code>state.azurerm.storage_accounts.&lt;typ&gt;</code> / preset), potem storage accounty landing zone. Kontenery wdrożone wcześniej z listy landing zone zostają w kodzie (pole tylko do odczytu).</p>
+<h2 id="konto-techniczne-pipelineu-własne-albo-tworzone-przez-platform-foundation">Konto techniczne pipeline'u: własne albo tworzone przez platform-foundation</h2>
+<table>
+<thead>
+<tr>
+<th><code>landing_zone.identity.client_id</code></th>
+<th>Etap 0 wdraża</th>
+<th>Pipeline (etapy 1–5) loguje się</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>podane, <code>mode: service-principal</code></td>
+<td>to konto z sekretem (Key Vault / wklejony)</td>
+<td>tym samym kontem przez federację</td>
+</tr>
+<tr>
+<td>podane, <code>mode: user</code></td>
+<td>Twoje konto</td>
+<td>podanym kontem przez federację</td>
+</tr>
+<tr>
+<td><strong>puste</strong> (od 0.62.0)</td>
+<td>Twoje konto (konto z platform-foundation nie ma sekretu)</td>
+<td>kontem <code>ado-lz-&lt;env&gt;-&lt;workload&gt;</code> utworzonym przez platform-foundation przy „Przygotuj repozytorium i pipeline”: app registration + service principal bez sekretu, Ty jako właściciel, federacja do service connection, rola na kontenerze state'u</td>
+</tr>
+</tbody>
+</table>
+<p>Role na subskrypcji dla konta pipeline'u nadaje administrator (lista „Wymagane uprawnienia” — polecenia z dopiskiem „konto pipeline'u”). Jeśli service connection już istnieje z innym kontem, platform-foundation go nie przepina: używa konta service connection i zgłasza uwagę. Żeby wymusić konto z konwencji, wpisz w <code>cloud-tools.yaml</code> <code>landing_zone: { identity: { client_id: "" } }</code>. Od 0.62.3 wartości podane jawnie w sekcji <code>landing_zone</code> w <code>cloud-tools.yaml</code> wygrywają z plikiem <code>landing-zone.*.settings.yaml</code> ostatniej akcji (także bez <code>subscription_id</code>); pominięty klucz bierze wartość z ostatniej akcji. Istniejące service connection zostaje przy swoim koncie (patrz wyżej) — nowe konto <code>ado-lz-&lt;env&gt;-&lt;workload&gt;</code> powstaje dla nowej landing zone albo nowej nazwy <code>landing_zone.service_connection</code>.</p>
+<h2 id="układ-plików-w-repozytorium-landing-zone-od-0600">Układ plików w repozytorium landing zone (od 0.60.0)</h2>
+<p>Ustawienia są w plikach JSON, po jednym folderze na rodzaj zasobów (jak grupy zasobów); Terraform czyta je w <code>config.tf</code>. Zmiana jednego storage accountu albo kontenera to jeden plik w Pull Requeście.</p>
+<table>
+<thead>
+<tr>
+<th>Ścieżka</th>
+<th>Zawartość</th>
+<th>Kto zmienia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>landing-zone/landing-zone.json</code></td>
+<td>subskrypcja, region, tagi, Log Analytics, storage bootstrap</td>
+<td>PR etapu</td>
+</tr>
+<tr>
+<td><code>resource-groups/&lt;klucz&gt;.json</code></td>
+<td>grupa zasobów (<code>lz</code>, <code>monitoring</code>, <code>network</code>, <code>agents</code>, <code>tfstate</code>) i blokada</td>
+<td>PR etapu</td>
+</tr>
+<tr>
+<td><code>network/network.json</code>, <code>network/nsg-rules.json</code></td>
+<td>VNet, subnety, DNS, dodatkowe reguły NSG</td>
+<td>PR etapu (od 2)</td>
+</tr>
+<tr>
+<td><code>devops-pool/devops-pool.json</code></td>
+<td>Managed DevOps Pool</td>
+<td>PR etapu (od 2)</td>
+</tr>
+<tr>
+<td><code>security/activity-log.json</code></td>
+<td>dziennik aktywności subskrypcji</td>
+<td>PR etapu 4</td>
+</tr>
+<tr>
+<td><code>security/key-vault.json</code></td>
+<td>Key Vault landing zone, tożsamość CMEK, klucz storage'u bootstrap</td>
+<td>PR etapu 4</td>
+</tr>
+</tbody>
+</table>
+<p>Jeden plik na obszar: kolejne elementy bezpieczeństwa dostają własne foldery (<code>sentinel/</code> — ustawienia i włączone reguły, <code>alerts/</code> — kanał e-mail i odbiorcy, <code>backup/</code> — kopie storage'ów), żeby PR zmieniał tylko ten obszar, który dotyczy. Plik <code>security/security.json</code> z wersji 0.63–0.64 PR etapu zastępuje dwoma plikami wyżej (wartości bez zmian). Klucz CMEK storage'u etapu 5 (gdy własny) jest w jego <code>storage-accounts/&lt;nazwa&gt;/storage-account.json</code>.
+| <code>storage-accounts/&lt;nazwa&gt;/storage-account.json</code> | storage account na state projektów — folder = storage account | PR etapu 5 |
+| <code>storage-accounts/&lt;nazwa&gt;/containers/&lt;kontener&gt;.json</code> | kontener (<code>{"name": …}</code>) — jeden plik = jeden kontener | tworzenie workloadu (T36) albo PR etapu 5 |</p>
+<p><strong>Przejście ze starego układu:</strong> pierwszy PR etapu z platform-foundation 0.60.0 tworzy foldery i usuwa <code>landing-zone.auto.tfvars.json</code>, <code>variables.tf</code> oraz <code>workload-containers/</code> (kontenery przenosi do folderów storage accountów). Klucze w Terraform się nie zmieniają (grupa zasobów = klucz, storage account = nazwa, kontener = nazwa), więc plan musi pokazać <strong>0 to destroy</strong> — inny wynik zatrzyma strażnik pipeline'u. Usuwane są tylko pliki kodu w repozytorium, nie zasoby w Azure.</p>
+<h2 id="dziennik-zdarzeń-landing-zone">Dziennik zdarzeń landing zone</h2>
+<p><code>&lt;audit.landing_zone_log_folder&gt;/&lt;środowisko-workload&gt;/&lt;RRRR-MM-DD&gt;/</code> (domyślnie <code>cloud-tools-logs/landing-zone/…</code> obok konfiguracji): każda akcja — etap 0, „Przygotuj repozytorium i pipeline”, Pull Request etapu — jako <code>&lt;GGMMSS&gt;-&lt;akcja&gt;.md</code> z tabelami: obiekty i uprawnienia po stronie chmury (Azure / Entra ID) i po stronie repozytorium (Azure DevOps / GitHub); do tego <code>events.jsonl</code>. Zasoby tworzone przez <code>terraform apply</code> są w przebiegu pipeline'u (dziennik zapisuje PR i link do niego).</p>
+<h2 id="kilka-landing-zone">Kilka landing zone</h2>
+<p>Każda landing zone to osobne wdrożenie z własnymi: subskrypcją, kontem technicznym (i federated credential), service connection, repozytorium kodu, pipeline'em, środowiskiem zatwierdzeń, siecią, pulą agentów, storage'em bootstrap i Log Analytics. Wspólne są tylko moduły Terraform (te same repozytoria i tagi) oraz wzorce nazw.</p>
+<ul>
+<li><strong>GUI:</strong> zakładki nad formularzem; „+ Nowa landing zone” pyta o środowisko i workload (nazwa = <code>&lt;środowisko&gt;-&lt;workload&gt;</code>) i otwiera puste pola. Do konfiguracji trafia po „Zapisz jako domyślne” (konfiguracja centralna: Pull Request, po scaleniu). Etapy 0–4 i panel postępu działają tak samo, osobno dla każdej zakładki.</li>
+<li><strong>CLI:</strong> <code>cloudtools platform-foundation lz --lz &lt;name&gt; &lt;polecenie&gt;</code>; bez <code>--lz</code> — główna (<code>landing_zone</code>).</li>
+<li><strong>Konfiguracja:</strong> główna w <code>landing_zone</code>, dodatkowe w <code>landing_zones</code> (lista, każda z <code>name</code>).</li>
+<li><strong>Nazwy:</strong> zasoby Azure różnią się workloadem (<code>rg-&lt;env&gt;-&lt;workload&gt;-…</code>, pula <code>mdp-&lt;env&gt;-&lt;workload&gt;-001</code> — unikalna w całej organizacji Azure DevOps). Dodatkowa dostaje domyślnie repozytorium <code>landing-zone-azure-&lt;name&gt;</code>, service connection <code>ado-lz-&lt;env&gt;-&lt;workload&gt;</code> (jak główna — konwencja nazw <code>ado-…</code>), środowisko <code>landing-zone-&lt;name&gt;</code> i folder <code>landing-zone-&lt;name&gt;</code> — może je dzielić projekt Azure DevOps z główną.</li>
+<li><strong>Ruch wychodzący:</strong> każda może mieć własny (<code>landing_zone.network.egress</code>: NAT Gateway albo firewall w hubie); inny niż w modułach wymaga w zakładce Moduły „Wyjście do internetu: oba”.</li>
+<li><strong>Zakresy adresów</strong> nie mogą nakładać się z innymi sieciami połączonymi z tym samym hubem.</li>
+</ul>
+<h2 id="zmiana-regionu">Zmiana regionu</h2>
+<p>Zasobów Azure nie da się przenieść między regionami, a grupa zasobów ma region na stałe. Zmiana pola „Region” po wdrożeniu oznaczałaby usunięcie i utworzenie wszystkiego od nowa — pipeline zatrzymuje taki plan (ochrona przed usuwaniem), a „Sprawdź uprawnienia i nazwy” pokazuje, że landing zone jest już w innym regionie. platform-foundation niczego nie usuwa, więc są dwie drogi:</p>
+<p><strong>A. Nowe nazwy obok starych</strong> (najprościej): zmień region <strong>i</strong> środowisko albo workload (np. <code>workload: tfstate2</code>). Powstaną nowe grupy, nowy storage na state i nowy state — stare zasoby zostają nietknięte, usuniesz je potem ręcznie (jak w B).</p>
+<p><strong>B. Te same nazwy w nowym regionie:</strong> najpierw usuń stare zasoby (to robi administrator, platform-foundation tego nie zrobi), potem zmień region i przejdź kroki od początku:</p>
+<pre><code class="language-bash">SUB=&lt;subskrypcja&gt;; ENV=prod; WL=tfstate; OLD=westeurope
+az account set -s $SUB
+# Log Analytics: usunięcie trwałe (bez kosza na 14 dni), żeby tę samą nazwę dało się użyć w nowym regionie
+az monitor log-analytics workspace delete -g rg-$ENV-$WL-monitoring-001 -n law-$ENV-$WL-001 --force true --yes
+az network watcher flow-log delete --location $OLD --name flow-log-vnet-$ENV-$WL-001
+for RG in rg-$ENV-$WL-agents-001 rg-$ENV-$WL-network-001 rg-$ENV-$WL-tfstate-001 rg-$ENV-$WL-monitoring-001 rg-$ENV-$WL-lz-001; do
+  az lock list -g $RG --query &quot;[].id&quot; -o tsv 2&gt;/dev/null | xargs -r -n1 az lock delete --ids   # blokady CanNotDelete z etapu 1
+  az group delete -n $RG --yes
+done
+</code></pre>
+<p>Potem w GUI: nowy region → „Sprawdź uprawnienia i nazwy” w etapie 2 (limit rdzeni puli agentów w nowym regionie!) → kroki 1–7 od początku. Repozytorium, pipeline, service connection i zatwierdzenie zostają (krok 3 tylko je sprawdzi); kolejne PR etapów powstają z nowych gałęzi. Nazwa storage'u z etapu 0 jest taka sama — po usunięciu konta Azure może zablokować ją na kilka minut.</p>
+<h2 id="problemy">Problemy</h2>
+<table>
+<thead>
+<tr>
+<th>Objaw</th>
+<th>Przyczyna i rozwiązanie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Invalid variable validation condition … condition = true</code></td>
+<td>landing zone wywołuje moduł w starszej wersji (tag sprzed poprawki generatora — tagi nie są przesuwane, więc <code>v1.0.0</code> ma zawsze stary kod). Landing zone bierze wersje modułów z formularza zakładki Moduły Terraform, a bez niego z <code>cloud-tools.yaml</code> (<code>terraform_modules.version</code> / <code>modules.&lt;moduł&gt;.version</code>). Etap 1 pokazuje „Wersje modułów, których użyje Terraform”, a „Sprawdź uprawnienia i nazwy” porównuje je z tagami w repozytoriach. Od 0.47.0 domyślnie <code>landing_zone.module_versions: latest</code> — kod dostaje najnowszy tag z repozytorium każdego modułu; repozytorium bez tagu blokuje PR (wyślij moduł i po scaleniu „Załóż tagi”)</td>
+</tr>
+<tr>
+<td><code>403 AuthorizationFailure</code> w wersji awaryjnej (etapy 1–2)</td>
+<td>zmienił się Twój publiczny IP: dodaj nowy adres do reguł sieciowych storage'u bootstrap (<code>az storage account network-rule add --account-name &lt;storage&gt; --ip-address &lt;IP&gt;</code>; platform-foundation nie zmienia istniejących zasobów) i popraw adres w GUI</td>
+</tr>
+<tr>
+<td>„plan usuwa albo odtwarza zasoby”</td>
+<td>zmieniona nazwa albo adresacja istniejącego zasobu — przywróć poprzednią wartość albo wykonaj zmianę ręcznie</td>
+</tr>
+<tr>
+<td>„Nie znaleziono terraform ani tofu”</td>
+<td>zainstaluj Terraform albo OpenTofu, albo podaj ścieżkę w Zaawansowane → Program Terraform</td>
+</tr>
+<tr>
+<td>Key Vault: nie udało się odczytać sekretu</td>
+<td>Twoje konto potrzebuje roli Key Vault Secrets User (albo access policy Get)</td>
+</tr>
+<tr>
+<td>pipeline od etapu 3 nie widzi storage'u</td>
+<td>agenci bez dostępu do VNet: pula z etapu 2 (Azure DevOps) albo runner self-hosted / sieć prywatna (GitHub)</td>
+</tr>
+<tr>
+<td>pipeline etapu 1–2: <code>403 AuthorizationFailure</code> przy <code>terraform init</code></td>
+<td>od 0.51.1 krok „dostęp agenta do storage'u state'u” czeka, aż dostęp zadziała (do 2 min). Agent Microsoft w <strong>tym samym regionie</strong> co storage łączy się adresem wewnętrznym Azure, którego reguły IP nie obejmują — wtedy zapora storage'u jest na czas joba otwarta (dostęp nadal tylko przez Entra ID, klucze wyłączone), a krok końcowy ją zamyka (ostrzeżenie w przebiegu). Jeśli przebieg został przerwany bez kroku końcowego: <code>az storage account update -g &lt;rg-lz&gt; -n &lt;storage&gt; --default-action Deny</code>. Błąd uprawnień w tym kroku = konto techniczne pipeline'u nie ma zapisu na storage'u albo roli Storage Blob Data Contributor na kontenerze</td>
+</tr>
+<tr>
+<td>pipeline: „This pipeline needs permission to access a resource”</td>
+<td>autoryzacja nie została nadana (np. pula agentów nie istniała przy PR etapu 3) — „Permit” w przebiegu albo ponownie „Utwórz Pull Request etapu 3” / „Przygotuj repozytorium i pipeline”</td>
+</tr>
+<tr>
+<td><code>AADSTS700213</code> / „No matching federated identity record” w pipeline</td>
+<td>brak federated credential dla service connection / środowiska GitHub — „Przygotuj repozytorium i pipeline” (Twoje konto musi być ownerem app registration); GitHub z podmiotem <code>repo:&lt;org&gt;@&lt;id&gt;/&lt;repo&gt;@&lt;id&gt;:…</code> — od 0.57.0 platform-foundation tworzy credential także dla tej postaci (kliknij „Przygotuj repozytorium i pipeline” ponownie)</td>
+</tr>
+<tr>
+<td>po scaleniu PR pipeline na main nie rusza („jeszcze się nie uruchomił”)</td>
+<td>repozytorium usunięte i założone od nowa pod tą samą nazwą — definicja pipeline'u wskazuje stare repozytorium, więc wyzwalacz CI nie działa; „Przygotuj repozytorium i pipeline” przepina definicję (od 0.58.0), potem „Stan PR i pipeline'u” → „Uruchom pipeline na main” (<code>cloudtools platform-foundation lz run-pipeline</code>)</td>
+</tr>
+<tr>
+<td><code>terraform init</code>: <code>Failed to get existing workspaces … 403 AuthorizationFailure</code> (etapy 1–2, agenci Microsoft)</td>
+<td>reguła zapory storage'u z adresem agenta nie działa jeszcze na każdym węźle — od 0.58.5 pipeline ponawia <code>terraform init</code> do ~3 min; jeśli błąd zostaje, uruchom przebieg ponownie</td>
+</tr>
+<tr>
+<td>apply: <code>a resource with the ID "…|sa-log-account-ds" already exists - … needs to be imported</code> (<code>azurerm_monitor_diagnostic_setting</code>)</td>
+<td>ustawienia diagnostyczne przeżywają usunięcie zasobu i wracają, gdy zasób o tej samej nazwie powstaje ponownie (np. po ręcznym wyczyszczeniu subskrypcji i ponownym wdrożeniu); od 0.58.6 pipeline przejmuje takie ustawienia (<code>terraform import</code>, tylko ustawienia diagnostyczne) i powtarza apply — utwórz PR etapu ponownie, żeby trafiła nowa wersja pipeline'u; od razu: usuń te ustawienia w portalu (storage account → Diagnostic settings) i uruchom pipeline ponownie</td>
+</tr>
+<tr>
+<td>PR etapu 3: „Could not find a pool with name mdp-…”</td>
+<td>etap 2 (pula agentów) nie jest jeszcze wdrożony; od 0.57.0 platform-foundation nie utworzy PR etapu, dopóki poprzedni etap nie jest scalony i jego apply nie przeszedł — zamknij PR etapu 3, wdroż etap 2</td>
+</tr>
+<tr>
+<td>panel postępu pokazuje stary błąd pipeline'u albo porzucony PR</td>
+<td>od 0.57.0 stan etapu to przebieg pipeline'u dla commita scalenia PR tego etapu (nie ostatni przebieg na main), a porzucone PR (Abandon) są pomijane</td>
+</tr>
+<tr>
+<td>„Zapisz jako domyślne” przy konfiguracji centralnej</td>
+<td>zmiana trafia jako Pull Request do repozytorium konfiguracji (<code>central.config</code>); wartości działają po scaleniu</td>
+</tr>
+<tr>
+<td>pipeline: <code>terraform init</code> — „could not read Username” / <code>TF401019</code> przy pobieraniu modułów</td>
+<td>pipeline deklaruje repozytoria modułów (<code>resources: repositories</code> + <code>uses</code> w jobach), a platform-foundation autoryzuje je przy „Przygotuj repozytorium i pipeline” i przy każdym PR etapu; utwórz PR etapu ponownie (nowy kod pipeline'u) albo kliknij „Permit” w przebiegu. Wynik <code>terraform init</code>/<code>plan</code> (także błąd) jest w artefakcie <code>plan</code></td>
+</tr>
+<tr>
+<td>apply w pipeline przeszedł bez zatwierdzenia</td>
+<td>środowisko <code>landing-zone</code> nie ma checku „Approval” (repozytorium przygotowane przed 0.49.0) — kliknij ponownie „Przygotuj repozytorium i pipeline”; panel postępu pokazuje to jako krok do zrobienia</td>
+</tr>
+<tr>
+<td>storage bootstrap nadal ma dostęp publiczny po etapach 1–2</td>
+<td>tak ma być: do etapu 3 storage przyjmuje ruch tylko z <code>operator_ip</code> (i na czas joba z adresu agenta — krok „usuń regułę IP agenta” usuwa tylko tę regułę); dostęp publiczny wyłącza etap 3</td>
+</tr>
+<tr>
+<td>pipeline etapu 2: <code>TF401019</code> dla <code>terraform-azurerm-nat-gateway</code> / <code>terraform-azurerm-private-dns-zones</code></td>
+<td>przed 0.49.0 pipeline nie deklarował tych repozytoriów — utwórz PR etapu ponownie (porzuć stary PR i usuń jego gałąź)</td>
+</tr>
+<tr>
+<td>etap 2: <code>InsufficientCoreQuota</code> (pula agentów)</td>
+<td>brak limitu rdzeni <strong>Managed DevOps Pools</strong> (osobny od limitów maszyn wirtualnych; domyślnie 5 rdzeni na wybrane rodziny, ale nie w każdym regionie i nie dla każdej subskrypcji) — „Sprawdź uprawnienia i nazwy” w etapie 2 pokazuje potrzebne i wolne rdzenie oraz rozmiary z rodzin, które mają wolny limit (np. <code>Standard_B2s</code>); zmień „Rozmiar VM agentów” albo poproś o limit: Azure Portal → Quotas → Managed DevOps Pools → Request adjustment</td>
+</tr>
+<tr>
+<td>etap 2: <code>PoolProvisioningFailed</code> „The logged in user, <id>, was not found in the Azure DevOps organization”</td>
+<td>pulę tworzy konto techniczne pipeline'u, więc musi być członkiem organizacji i projektu Azure DevOps z rolą Administrator w pulach agentów projektu — od 0.52.0 platform-foundation robi to przy tworzeniu PR (potrzebne uprawnienie Project Collection Administrator); utwórz PR etapu 2 ponownie albo ręcznie: Organization settings → Users → Add users (app registration, dostęp Basic, projekt) oraz Project settings → Agent pools → Security → Administrator; potem uruchom pipeline ponownie</td>
+</tr>
+<tr>
+<td>etap 2: <code>PoolProvisioningFailed</code> „Access denied. <konto> needs Create permissions”</td>
+<td>konto techniczne pipeline'u jest już w organizacji, ale nie ma roli w pulach agentów projektu — 0.52.0 zapisywała ją w zakresie pojedynczej puli; od 0.53.0 platform-foundation zapisuje ją w Project settings → Agent pools → Security i sprawdza odczytem; utwórz PR etapu 2 ponownie albo nadaj rolę <em>Administrator</em> ręcznie, potem uruchom pipeline ponownie</td>
+</tr>
+<tr>
+<td>etap 5: <code>Instance cannot be destroyed</code> … <code>lifecycle.prevent_destroy</code> (storage account)</td>
+<td>storage account wdrożony wcześniej zniknął z listy (np. zmieniona nazwa w wierszu zamiast nowego wiersza) — Terraform chciałby go usunąć, a moduł na to nie pozwala; od 0.54.0 platform-foundation przy tworzeniu PR etapu 4 zachowuje w kodzie storage accounty i kontenery wdrożone z repozytorium (uwaga w wyniku PR); dodaj go z powrotem do listy i utwórz PR etapu 4 ponownie</td>
+</tr>
+<tr>
+<td>PR etapu (np. tylko nowy storage account) zmienia pulę agentów (<code>vm_size</code>, <code>maximumConcurrency</code>), apply kończy się <code>InsufficientCoreQuota</code></td>
+<td>do 0.59.0 kod powstawał z wartości domyślnych, gdy rozmiar zmieniono tylko w formularzu; od 0.59.1 pula bez wartości w <code>cloud-tools.yaml</code> idzie za wdrożeniem — odśwież GUI, porzuć PR i utwórz go ponownie (albo ustaw <code>landing_zone.agents.vm_size</code> w pliku)</td>
+</tr>
+<tr>
+<td>po utworzeniu workloadu nie widać PR z kontenerem state'u</td>
+<td>PR ma automatyczne scalenie: po udanym planie trafia do zakładki <em>Completed</em>, a pipeline landing zone czeka na zatwierdzenie apply (środowisko). Link do PR jest w wierszu T36 raportu; T36 bez PR (BLOCKED) podaje powód, np. storage account spoza landing zone</td>
+</tr>
+<tr>
+<td><code>terraform init</code>: <code>TF401019: The Git repository … terraform-azurerm-… does not exist or you do not have permissions</code></td>
+<td>repozytorium kodu wdrożenia jest w innym projekcie Azure DevOps niż moduły (np. <code>CloudTools</code> vs <code>TerraformModules</code>); token zadania pipeline'u ma zakres swojego projektu. Od 0.60.1 „Przygotuj repozytorium i pipeline” (i każdy PR etapu) nadaje tożsamości „<projekt> Build Service (<organizacja>)” prawo „View project-level information” w projekcie modułów i Read na repozytoriach modułów (od 0.61.1 oba — samo Read nie wystarcza) — uruchom je ponownie, potem pipeline</td>
+</tr>
+<tr>
+<td>PR etapu 2 (np. zmiana agentów w gotowości): plan „usuwa albo odtwarza zasoby” grupy tfstate i storage'u albo 403 „Brak dostępu do kontenera landing-zone” na agencie Microsoft</td>
+<td>do 0.59.4 etap kodu liczony był ze stanu PR-ów — po porzuceniu PR-ów wyższych etapów PR wygenerował kod niższego etapu (strażnik <code>ALLOW_DESTROY</code> zatrzymał plan, nic nie usunięto). Od 0.59.5 etap kodu jest brany z main. Porzuć te PR-y i utwórz PR ponownie</td>
+</tr>
+<tr>
+<td>apply: „Zasoby oznaczone do odtworzenia po nieudanym apply (tainted)” albo „Plan usuwa albo odtwarza zasoby” przy zasobie, który powstał w poprzednim apply; przy usuwaniu <code>ScopeLocked</code></td>
+<td>poprzedni apply nie utworzył zasobu do końca (właściwy błąd jest w logu tamtego apply, np. brak roli na strefie DNS w hubie albo strefa usunięta) — Terraform oznacza go do odtworzenia, a w grupie z blokadą CanNotDelete usunięcie się nie uda. <code>ALLOW_DESTROY</code> tu nie pomaga</td>
+</tr>
+<tr>
+<td>Job czeka kilka minut na agenta („We are provisioning an agent”) mimo agentów w gotowości</td>
+<td><code>standby: Automatic</code> liczy maszyny z 3 tygodni historii — przy rzadkich przebiegach wychodzi 0; przy nowym agencie na każde zadanie gotowa maszyna obsługuje tylko pierwsze zadanie przebiegu, a apply czeka na następną. Ustawienia zmienione w portalu nadpisze najbliższy apply landing zone. W formularzu (Zaawansowane: podział sieci i agenci): „Agenci w gotowości” = według harmonogramu z co najmniej 2 maszynami i 2 agentami naraz albo „Ponowne użycie agenta” (ten sam agent dla planu i apply); wymaga nowej wersji modułu managed-devops-pool (zakładka Moduły Terraform)</td>
+</tr>
+<tr>
+<td>Plan etapu: <code>module.dns[0]… will be destroyed</code>, „Plan usuwa albo odtwarza zasoby” po zmianie „Prywatny DNS” na „Centralny w hubie”</td>
+<td>Landing zone ma własną strefę <code>privatelink.blob.core.windows.net</code>; przełączenie usuwa ją, a strefy huba nie da się wcześniej połączyć z tym samym VNet (dwie strefy o tej samej nazwie). Od etapu 3 agenci z puli straciliby w trakcie apply dostęp do state'u — od 0.62.8 platform-foundation nie tworzy takiego PR. Porzuć PR, w formularzu wróć do „Własny”; strefę w hubie ustaw w nowej landing zone (od etapu 2)</td>
+</tr>
+<tr>
+<td>T36 BLOCKED „storage account … nie należy do żadnej landing zone”, choć storage jest w landing zone</td>
+<td>landing zone wdrażano z GUI bez „Zapisz jako domyślne” — w <code>cloud-tools.yaml</code> nie ma sekcji <code>landing_zone</code>, więc workload jej nie znał. Od 0.59.3 platform-foundation bierze landing zone także z ostatniego pliku <code>landing-zone.*.settings.yaml</code> w katalogu roboczym (zapisywanego przy każdej akcji landing zone) — uruchamiaj workload z tego samego katalogu albo zapisz landing zone jako domyślną</td>
+</tr>
+<tr>
+<td>apply puli: <code>400 ResourceCreationValidateFailed</code> po wybraniu „automatycznie, najszybciej”</td>
+<td>do 0.59.2 platform-foundation wysyłał <code>predictionPreference = MostPerformance</code>, której API nie zna; poprawne wartości: <code>MostCostEffective</code>, <code>MoreCostEffective</code>, <code>Balanced</code>, <code>MorePerformance</code>, <code>BestPerformance</code> (suwak w portalu). Od 0.59.3 „najszybciej” = <code>BestPerformance</code> (stara wartość jest zamieniana) — utwórz PR etapu ponownie</td>
+</tr>
+<tr>
+<td>etap 2: <code>UnauthorizedAccessToVirtualNetwork</code> (DevOpsInfrastructure)</td>
+<td>usługa Managed DevOps Pools nie ma ról Reader i Network Contributor na VNet — od 0.50.0 platform-foundation odczytuje jej object ID przy tworzeniu PR i pipeline nadaje role; utwórz PR etapu 2 ponownie (albo ustaw <code>landing_zone.agents.devops_infrastructure_principal_id</code>)</td>
+</tr>
+<tr>
+<td>etap 2: <code>ResourceGroupNotFound: NetworkWatcherRG</code> (storage flow logów)</td>
+<td>przed 0.50.0 storage flow logów powstawał w <code>NetworkWatcherRG</code>, którą Azure tworzy asynchronicznie — teraz powstaje w grupie sieci landing zone; utwórz PR etapu 2 ponownie</td>
+</tr>
+</tbody>
+</table>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

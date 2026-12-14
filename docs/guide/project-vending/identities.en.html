@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts and permissions: who does what — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../index.en.html">All parts</a><a href="../../#en">Installation</a><a href="identities.html">Polski</a></nav></header>
+<aside><h2>Project vending</h2><ul><li><a href="index.en.html">project-vending — step-by-step guide</a></li><li><a href="requirements.en.html">Requirements: what to know and prepare before using cloud-tools</a></li><li><a href="permissions.en.html">Required permissions</a></li><li><a class="on" href="identities.en.html">Accounts and permissions: who does what</a></li><li><a href="pipeline-mode.en.html">Pipeline mode: configuration and technical accounts step by step</a></li><li><a href="github.en.html">GitHub as the repository platform (Phase 4)</a></li></ul></aside>
+<article>
+<h1 id="accounts-and-permissions-who-does-what">Accounts and permissions: who does what</h1>
+<p>🇵🇱 Polski: <a href="identities.html">Polski</a></p>
+<p>One page answering: which account cloud-tools uses for each change, which permissions that account needs and who grants them. Role details: <a href="permissions.en.html">English</a> (repositories, Entra ID, Azure DevOps, GCP, GitHub) and landing-zone/permissions.en.md (landing zone). Decision: ADR-0021.</p>
+<blockquote>
+<p><strong>Status (0.68.0):</strong> both modes are available. <code>execution.mode: local</code> (default) — lab mode. <code>execution.mode: pipeline</code> — changing actions create a request (PR), the platform pipeline runs them with technical accounts. Start: <code>cloud-tools platform bootstrap</code> (a separate script for the administrator of each area: Entra ID, Azure, Azure DevOps, GCP), <code>cloud-tools platform pipeline</code> (the pipeline file), account Application IDs in <code>execution.platform.executors</code> (GUI: Tool → Execution mode and technical accounts → "Technical accounts" form). Step-by-step guide: <a href="pipeline-mode.en.html">English</a>. To confirm in the lab: the <em>Project Administrators</em> scope for ct-ado, AzureCLI@2 sign-in with a connection without a subscription (management group scope), the "Branch control" and "Approvals" checks on the executor connections.</p>
+</blockquote>
+<h2 id="two-modes">Two modes</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>local</code> mode (lab, today)</th>
+<th><code>pipeline</code> mode (target outside the lab)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>where cloud-tools runs</td>
+<td>your computer</td>
+<td>the GUI/CLI on the computer prepares a PR; the platform pipeline executes it</td>
+</tr>
+<tr>
+<td>whose account makes the changes</td>
+<td>yours (<code>az login</code> / browser, <code>gh</code>, <code>gcloud</code>)</td>
+<td>technical accounts through federation, no secrets</td>
+</tr>
+<tr>
+<td>what you need</td>
+<td>broad roles in several systems (table below)</td>
+<td>read on the configuration repository and the right to create PRs; approvers — group membership</td>
+</tr>
+<tr>
+<td>secrets</td>
+<td>the stage 0 technical account secret (Key Vault / Secret Manager, or pasted — lab only)</td>
+<td>none; exception: the GitHub App key, if an administrator deliberately enables GitHub repository management</td>
+</tr>
+<tr>
+<td>when an employee leaves</td>
+<td>roles and object ownership must be handed over</td>
+<td>nothing stops; only their group memberships are removed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="who-makes-which-change">Who makes which change</h2>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th><code>local</code> mode (today)</th>
+<th><code>pipeline</code> mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure DevOps repositories, pipeline folder and definitions, environments and approvals, variable groups, service connections, project groups and permissions (T10–T33)</td>
+<td>your account</td>
+<td><code>ct-ado</code></td>
+</tr>
+<tr>
+<td>Entra ID app registrations, service principals, federated credentials, groups (T20–T24, T35); the landing zone pipeline account</td>
+<td>your account</td>
+<td><code>ct-entra</code> (only objects it owns)</td>
+</tr>
+<tr>
+<td><em>Storage Blob Data Contributor</em> on state containers, <em>Reader</em> on the login subscription (T25, T29)</td>
+<td>your account</td>
+<td><code>ct-azure</code> (RBAC Administrator with a condition)</td>
+</tr>
+<tr>
+<td>GCS state accounts and folders, federation to GCP accounts (S24–S26, T34)</td>
+<td>your account (<code>gcloud</code>)</td>
+<td><code>ct-gcp</code></td>
+</tr>
+<tr>
+<td>GitHub repositories, rulesets, Environments, teams and secrets (G10–G27)</td>
+<td>your account (<code>gh</code>) or a GitHub App</td>
+<td>by default <strong>the administrator by hand, outside cloud-tools</strong> (cloud-tools prints the commands and checks the result); optionally <code>ct-github</code> (GitHub App)</td>
+</tr>
+<tr>
+<td>landing zone — stage 0 (API) and the fallback</td>
+<td>your account (<code>identity.mode: user</code>) or the technical account with a secret (<code>service-principal</code>)</td>
+<td><code>ct-azure</code> in the platform pipeline</td>
+</tr>
+<tr>
+<td>landing zone — stages 1–5</td>
+<td>the landing zone pipeline (federation)</td>
+<td>unchanged</td>
+</tr>
+<tr>
+<td>preparing the landing zone repository and pipeline, stage PRs</td>
+<td>your account</td>
+<td><code>ct-ado</code></td>
+</tr>
+<tr>
+<td>reading service object IDs (DevOpsInfrastructure, Azure Security Insights, the pipeline account)</td>
+<td>your account (default directory read)</td>
+<td>"-plan" accounts</td>
+</tr>
+<tr>
+<td>writing results (<code>central.records</code>)</td>
+<td>your account (<em>Contribute</em>)</td>
+<td>the platform pipeline</td>
+</tr>
+</tbody>
+</table>
+<h2 id="technical-accounts-pipeline-mode">Technical accounts (<code>pipeline</code> mode)</h2>
+<table>
+<thead>
+<tr>
+<th>Account</th>
+<th>System</th>
+<th>Permissions</th>
+<th>Granted by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ct-ado</code></td>
+<td>Azure DevOps</td>
+<td>account (service principal) in the organization, <em>Basic</em> access; <em>Project Administrators</em> in the projects covered by cloud-tools; no <em>Project Collection Administrators</em> (people's access to the organization: group rules)</td>
+<td>the Azure DevOps administrator at the start</td>
+</tr>
+<tr>
+<td><code>ct-entra</code></td>
+<td>Microsoft Graph</td>
+<td>application permissions <code>Application.ReadWrite.OwnedBy</code>, <code>Group.Create</code>, <code>Application.Read.All</code>, <code>GroupMember.Read.All</code>; co-owner of existing cloud-tools applications and groups</td>
+<td>the Entra ID administrator (consent) at the start</td>
+</tr>
+<tr>
+<td><code>ct-azure</code></td>
+<td>Azure</td>
+<td><em>Role Based Access Control Administrator</em> with a condition (roles: <em>Storage Blob Data Contributor</em>, <em>Reader</em>, <em>Network Contributor</em>, <em>Key Vault Crypto Officer</em>, <em>Key Vault Crypto Service Encryption User</em>, <em>Communication and Email Service Owner</em>, <em>Microsoft Sentinel Automation Contributor</em>) on landing zone subscriptions and state storage; before landing zone stage 1 — the stage 0 roles from landing-zone/permissions.en.md</td>
+<td>the administrator (<em>Owner</em>) at the start and for a new subscription</td>
+</tr>
+<tr>
+<td>each landing zone's pipeline</td>
+<td>Azure</td>
+<td>stage 1–5 roles from landing-zone/permissions.en.md</td>
+<td>created by <code>ct-entra</code>; roles granted by the administrator or by <code>ct-azure</code> within its condition</td>
+</tr>
+<tr>
+<td><code>ct-gcp</code></td>
+<td>Google Cloud</td>
+<td><em>Service Account Admin</em> in the bucket project, <em>Storage Folder Admin</em> on the bucket, <code>iam.serviceAccounts.setIamPolicy</code> on pipeline accounts</td>
+<td>the GCP administrator at the start</td>
+</tr>
+<tr>
+<td><code>ct-github</code> (option)</td>
+<td>GitHub</td>
+<td>organization GitHub App: <em>Administration</em>, <em>Environments</em>, <em>Secrets</em>, <em>Members</em> — only those the enabled actions need</td>
+<td>the GitHub administrator; uploads the private key to Key Vault / Secret Manager themselves</td>
+</tr>
+<tr>
+<td>"-plan" accounts</td>
+<td>all</td>
+<td>read only</td>
+<td>as the executor accounts</td>
+</tr>
+</tbody>
+</table>
+<p>Objects created by technical accounts are owned by the executor account — not by the person filing the request. The ct-* accounts themselves are owned by two platform administrators (Entra ID does not allow a group as an owner). Every system has its own account; <code>ct-azure</code> and the landing zone pipeline account are two different accounts. <code>pipeline</code> mode removes no function — table in ADR-0021 item 9.</p>
+<h2 id="people">People</h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th><code>local</code> mode</th>
+<th><code>pipeline</code> mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>user</td>
+<td>the roles from <a href="permissions.en.html">English</a> and landing-zone/permissions.en.md for the enabled actions</td>
+<td>read on the configuration repository, <em>Contribute</em> and PRs</td>
+</tr>
+<tr>
+<td>approver</td>
+<td>member of the landing zone environment approvers</td>
+<td>member of the <code>platform-apply</code> approvers group and of the landing zone environments</td>
+</tr>
+<tr>
+<td>platform administrator</td>
+<td>grants roles to users</td>
+<td>the one-time start — each administrator runs the script of their area (<code>cloudtools ready --script &lt;area&gt;</code>), risk decisions</td>
+</tr>
+</tbody>
+</table>
+<h2 id="checks">Checks</h2>
+<ul>
+<li>Today: <code>cloudtools project-vending preflight</code> (sign-in, access to projects and storage) and <code>cloudtools platform-foundation lz permissions</code> (Azure roles: the stage 0 account and the landing zone pipeline account, with conditions; stage colours).</li>
+<li><code>pipeline</code> mode: <code>cloudtools ready</code> — all technical accounts, permissions and platform pipeline objects (ADR-0021 item 8).</li>
+</ul>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

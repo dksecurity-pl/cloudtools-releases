@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick start: Editor with blocks in a GCP project (lab, your account) — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../index.en.html">All parts</a><a href="../../#en">Installation</a><a href="quickstart.html">Polski</a></nav></header>
+<aside><h2>Permission analyzer</h2><ul><li><a href="index.en.html">permission-analyzer — step-by-step guide</a></li><li><a href="onboarding.en.html">Installation and first run — step by step</a></li><li><a href="requirements.en.html">Required APIs and permissions</a></li><li><a href="configuration-examples.en.html">permission-analyzer — configuration by example</a></li><li><a href="configuration.en.html">Configuration: modules/permission-analyzer.json</a></li><li><a href="configuration-reference.en.html">All modules/permission-analyzer.json options</a></li><li><a class="on" href="quickstart.en.html">Quick start: Editor with blocks in a GCP project (lab, your account)</a></li><li><a href="team-guide.en.html">permission-analyzer — team guide</a></li><li><a href="analysis.en.html">Analysis: log collection, quotas and scale</a></li><li><a href="daily-analysis.en.html">Daily analysis of selected projects (analyze daily)</a></li><li><a href="ai.en.html">AI description (on demand)</a></li><li><a href="cli.en.html">Commands</a></li></ul></aside>
+<article>
+<h1 id="quick-start-editor-with-blocks-in-a-gcp-project-lab-your-account">Quick start: Editor with blocks in a GCP project (lab, your account)</h1>
+<p>🇵🇱 Polski: <a href="quickstart.html">Polski</a></p>
+<p>Goal: in project <code>pr-dev-xyz-01</code> the team gets Editor, but cannot change core networking, create custom roles or service account keys, or delete log sinks. It can grant data-access roles from the profile list to application accounts itself.</p>
+<h2 id="1-install-and-configure">1. Install and configure</h2>
+<pre><code class="language-bash">cloudtools modules install permission-analyzer --channel beta
+cloudtools settings set config.url &lt;CloudTools configuration repository&gt;   # or config.path &lt;directory&gt;
+</code></pre>
+<p>Fill in <code>permission-analyzer.yaml</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Example</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gcp.workforce_pools</code></td>
+<td><code>[locations/global/workforcePools/entra]</code></td>
+<td>only identities from this pool (Entra ID through WIF) pass validation</td>
+</tr>
+<tr>
+<td><code>gcp.allowed_domains</code></td>
+<td><code>[firma.pl]</code></td>
+<td>Cloud Identity domains for <code>user:</code> and <code>group:</code> during migration</td>
+</tr>
+<tr>
+<td><code>guardrails.deny_exception_principals</code></td>
+<td>platform and break-glass groups (IAM v2 format)</td>
+<td><strong>must include your group</strong>, otherwise the blocks block you too</td>
+</tr>
+<tr>
+<td><code>terraform_modules.repository_base_url</code></td>
+<td><code>git::https://dev.azure.com/firma/Platform/_git/</code></td>
+<td>where the environment folder gets the modules from</td>
+</tr>
+</tbody>
+</table>
+<p><code>cloudtools doctor</code> checks the configuration.</p>
+<h2 id="2-modules">2. Modules</h2>
+<pre><code class="language-bash">cloudtools permission-analyzer modules render -o ./terraform-modules-1.0.0
+</code></pre>
+<p>Push each subfolder (<code>terraform-google-project-iam</code>, …) to a repository with the same name and tag it <code>v1.0.0</code>. For a first test no repositories are needed: use <code>--modules-path</code> in step 3.</p>
+<h2 id="3-environment-folder-in-the--iam-repository">3. Environment folder in the -iam repository</h2>
+<pre><code class="language-bash">cd pr-all-xyz-01-iam              # repository created by cloud-tools
+cloudtools permission-analyzer iam init dev --project-id pr-dev-xyz-01 --env dev --profile editor-guarded \
+  --member principalSet://iam.googleapis.com/locations/global/workforcePools/entra/group/&lt;object-id&gt; \
+  --member group:zespol-xyz@firma.pl \
+  --deny-exception principal://iam.googleapis.com/projects/-/serviceAccounts/&lt;pipeline account&gt; \
+  --delegate-to group:zespol-xyz@firma.pl
+#  test without module repositories: add --modules-path /full/path/terraform-modules-1.0.0
+</code></pre>
+<p>Result:</p>
+<pre><code>dev/
+├── project/project.json                                 project, environment, exceptions from --deny-exception
+├── iam-bindings/team-base-role.json                     the profile base role for the --member accounts
+├── deny-policies/permission-analyzer-guardrails.json    blocks (profile list + --deny-permission)
+├── delegations/team.json                                only with --delegate-to: who may grant roles from the profile list
+├── config.tf                                            reads the JSON files
+├── providers.tf                                         versions and provider
+└── main.tf                                              module calls
+</code></pre>
+<p>Add more permissions as JSON files, e.g. <code>iam-bindings/app-storage.json</code>. File formats: env-folder.en.md. Check: <code>permission-analyzer iam validate dev</code>.</p>
+<h2 id="4-run-with-your-account">4. Run with your account</h2>
+<pre><code class="language-bash">gcloud auth application-default login
+cloudtools permission-analyzer iam plan dev       # validation + terraform init + plan
+cloudtools permission-analyzer iam apply dev      # Terraform asks for confirmation
+</code></pre>
+<p>Without a backend block the state is local (lab). Your account needs:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Where</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Project IAM Admin (<code>roles/resourcemanager.projectIamAdmin</code>)</td>
+<td>project</td>
+<td>role bindings and delegation</td>
+</tr>
+<tr>
+<td>Role Administrator (<code>roles/iam.roleAdmin</code>)</td>
+<td>project</td>
+<td>custom roles (when <code>custom-roles/</code> is used)</td>
+</tr>
+<tr>
+<td>Deny Admin (<code>roles/iam.denyAdmin</code>)</td>
+<td>organization (per Google documentation)</td>
+<td>blocks</td>
+</tr>
+<tr>
+<td>Browser or Viewer</td>
+<td>project</td>
+<td>reading the project number (service agent exception)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-analysis-when-a-developer-asks-for-help">5. Analysis (when a developer asks for help)</h2>
+<pre><code class="language-bash">cloudtools permission-analyzer discovery enable dev --until 2027-01-31
+</code></pre>
+<p>Adds read access for the accounts in <code>analyzer.reader_members</code>, <code>permission-analyzer/discovery.json</code> and <strong><code>permission-analyzer/audit-logs-request.md</code></strong>: what to enable and how (project, services, log types, until when, a Terraform snippet, a check command). Data Access logs are enabled by a separate process, like organization policies (<code>analyzer.audit_logs: external</code>, ADR-0011). On request <code>analyzer.audit_logs: terraform</code> adds the <code>terraform-google-audit-logs</code> module and <code>audit-logs/*.json</code> files. Logs cost money: after the end date run <code>permission-analyzer discovery disable dev</code>.</p>
+<h2 id="6-production-the-cloud-tools-pipeline">6. Production: the cloud-tools pipeline</h2>
+<p>Set <code>execution.mode: pipeline</code>. Changes go through PRs to the <code>-iam</code> repository and Terraform is run by the <code>cloud-tools</code> pipeline with the <code>sa-&lt;project&gt;-iam@&lt;project&gt;.iam.gserviceaccount.com</code> account (with the state backend). In this mode the tool does not run Terraform locally.</p>
+<pre><code class="language-bash"># the folder and environment come from the project ID: ./pr-test-xyz-02/test
+cloudtools permission-analyzer iam init --project-id pr-test-xyz-02 --profile editor-no-network-dns \
+  --member serviceAccount:sa-test-edytor@pr-test-xyz-02.iam.gserviceaccount.com
+cloudtools permission-analyzer iam publish --project-id pr-test-xyz-02 --dry-run  # what goes into the PR
+cloudtools permission-analyzer iam publish --project-id pr-test-xyz-02            # PR to pr-all-xyz-02-iam, folder test/
+</code></pre>
+<p>Prerequisites: the <code>-iam</code> repository and environment pipeline created by <code>cloud-tools</code>, <code>iam_repositories.url_pattern</code> in the (central) configuration, <code>az login</code> (Azure DevOps) or <code>gh auth login</code> (GitHub). <code>sa-&lt;project&gt;-iam</code> needs Project IAM Admin, Role Administrator and rights to deny policies (ADR-0010).</p>
+<h2 id="everyday-work-working-folder">Everyday work (working folder)</h2>
+<p>The working folder (<code>permission-analyzer-workdir/&lt;project&gt;/&lt;environment&gt;/</code>) is a <strong>working copy of one folder of the <code>-iam</code> repository</strong>, not a git clone. You do not need to delete it after work.</p>
+<ol>
+<li><strong>Always start with “Pull from the repository”</strong> (step 2 of “Grant permissions” — it runs by itself). It fetches the current repository state and replaces the working folder with it.</li>
+<li>Change permissions (step 3), check (4), send (6) — a PR is created (in pipeline mode a request; <code>pa-ado</code> opens the PR).</li>
+<li><strong>After the PR is merged</strong> the next pull goes through without asking: your files are already in the repository (since 0.25.3).</li>
+</ol>
+<p>When the pull asks (“local changes”): the folder has something <strong>not in the repository</strong> — an unsent change, a PR not merged yet, or Terraform files regenerated by a newer tool version. Then:
+- <strong>“Continue with my changes”</strong> — when you want to send them (or are waiting for the merge);
+- <strong>“Discard my changes and pull…”</strong> — when the change is outdated (e.g. the PR was rejected).</p>
+<p>In a repository with your own IAM code in Terraform the working folder has exactly the repository files after a pull (plus unsent <code>pa_*.tf</code>). Files that are not in the repository and do not match its code (e.g. JSON files from earlier saves) are removed from the working folder and copied to <code>.permission-analyzer/backup/</code>. The <code>-iam</code> repository changes only through a PR. The hidden <code>.permission-analyzer/</code> folder is the tool's state (a copy of the repository for comparisons, the last save) — it never goes to a PR.</p>
+<p>A pull never overwrites unsent work without your decision, and sending refuses when the repository changed since the pull (someone merged another PR) — so changes by several people do not diverge.</p>
+<h2 id="revoking-permissions">Revoking permissions</h2>
+<p>In the GUI: "Grant permissions" → project → "Pull from the repository" → step <strong>"Revoke"</strong> (same layout as "Grant"):
+- <strong>Accounts (technical and personal)</strong> — who loses roles; without roles the member loses all roles saved in the folder;
+- <strong>Roles to remove</strong> — without members the tool removes the whole binding of that role;
+- both lists together — the selected members lose the selected roles;
+- <strong>"+ Add more accounts with other roles"</strong> — another pair of accounts and roles in the same save.</p>
+<ul>
+<li><strong>Conditional permissions</strong> — "Who can grant roles" and "Roles to remove": roles these accounts should no longer be able to grant; without roles the whole delegation is removed;</li>
+<li><strong>Deny policies to remove</strong> — a whole deny policy by name, e.g. <code>no-storage-transfer-agent</code>;</li>
+<li><strong>Permissions to remove from deny policies</strong> — single permissions, from all deny policies of the project;</li>
+<li><strong>Deny exceptions to remove</strong> — accounts that should be subject to deny policies again.</li>
+</ul>
+<p>Turn a role name from the GCP console (e.g. "Stream Viewer") into the ID (<code>roles/stream.viewer</code>) with "Find a role" below the role field. The tool uses the GCP role catalog (Analysis → Role catalog); on first use it downloads it with your account (<code>roles.list</code>).</p>
+<p>Forms remember the entered fields (also in collapsed sections and extra groups). The <strong>"Clear form"</strong> button in the step header removes the entered values in all steps of the process for this project — a second click confirms.</p>
+<p>The <strong>"Code preview"</strong> button (terminal: <code>iam revoke --preview</code>) shows the code diff after revoking without saving anything. When the tool finds no such binding, it lists what it searched for (each group separately) and all bindings in the folder (role, members, file and line) so you can fix the spelling.</p>
+<p>Then the "Check", "Preview" and "Send PR" steps, as when granting. The PR removes the file (or the member from the file) in the <code>-iam</code> repository, and after merge the repository pipeline removes the permission in GCP. In pipeline mode the list of deleted files travels with the request.</p>
+<p>In the terminal:</p>
+<pre><code>cloudtools permission-analyzer iam pull --project-id pr-test-xyz-02
+cloudtools permission-analyzer iam revoke --project-id pr-test-xyz-02 --role roles/memorystore.admin --member user:jan.kowalski@firma.pl
+cloudtools permission-analyzer iam publish --project-id pr-test-xyz-02
+</code></pre>
+<p>Pull the folder from the repository (step 2) before revoking. The tool deletes in the repository only files it pulled and you then deleted locally.</p>
+<p>In repositories with their own Terraform code the tool also removes the member from your own modules (additive and authoritative): only that one line or value, the rest of the file stays. It refuses only for lists computed in Terraform and gives the file, line and module (terraform-repositories.en.md).</p>
+<h2 id="when-someone-else-changed-the-repository">When someone else changed the repository</h2>
+<p>"Pull from the repository" compares three states: the last pull, your folder and the repository now.
+- A file changed only in the repository (e.g. someone changed permissions with Terraform) — pulled.
+- A file changed only by you — kept; you send it in the "Send PR" step.
+- Your change that is already in the repository (e.g. your merged PR) — the repository is taken without asking.
+- The same file changed by you and in the repository, differently — the tool asks. Recommended: "Take the repository state and apply my form again": your versions go to <code>.permission-analyzer/backup/</code>, and the "Add permissions" form remembers its fields, so just click "Run" in it.</p>
+<p>This works the same for JSON and Terraform folders.</p>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

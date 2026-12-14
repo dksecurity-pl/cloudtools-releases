@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terraform modules generated for the organization — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../index.en.html">All parts</a><a href="../../#en">Installation</a><a href="terraform-modules.html">Polski</a></nav></header>
+<aside><h2>Platform foundation</h2><ul><li><a href="index.en.html">platform-foundation — step-by-step guide</a></li><li><a href="landing-zone/README.en.html">Landing zone: infrastructure for Terraform state and agents</a></li><li><a href="landing-zone/deployment.en.html">Landing zone: deploying the Terraform state infrastructure</a></li><li><a href="landing-zone/permissions.en.html">Landing zone: minimal permissions</a></li><li><a href="landing-zone/management-groups.en.html">Management groups: where to place the state subscription</a></li><li><a href="landing-zone/network-endpoints.en.html">Landing zone: endpoints the firewall must allow</a></li><li><a href="pipeline-mode.en.html">Pipeline mode: platform-foundation requests</a></li><li><a class="on" href="terraform-modules.en.html">Terraform modules generated for the organization</a></li></ul></aside>
+<article>
+<h1 id="terraform-modules-generated-for-the-organization">Terraform modules generated for the organization</h1>
+<p>🇵🇱 Polski: <a href="terraform-modules.html">Polski</a></p>
+<p>The Terraform module templates for Azure (the landing zone and resources workloads use) live in the <code>TerraformModules/azure</code> folder of project-vending. They are <strong>templates</strong> (<code>*.tf.j2</code>), not finished modules: they are not pushed to repositories directly. platform-foundation carries a copy in its package, so generating works after <code>uv tool install</code> too. When generating, <strong>builds in</strong> the organization's settings from the <code>terraform_modules</code> section of <code>cloud-tools.yaml</code>: tags, name patterns, regions, the central firewall address, DNS and Log Analytics. The result is plain <code>.tf</code> files in the organization's repositories (Azure DevOps or GitHub), with no runtime dependency on cloud-tools. Decision: ADR-0020.</p>
+<h2 id="catalog">Catalog</h2>
+<table>
+<thead>
+<tr>
+<th>Module (repository <code>terraform-azurerm-…</code>)</th>
+<th>Purpose</th>
+<th>When it is generated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>resource-group</code></td>
+<td>resource group with a <code>CanNotDelete</code> lock (default; <code>lock_level = null</code> for the group holding the agent pool VNet)</td>
+<td>always</td>
+</tr>
+<tr>
+<td><code>storage-account</code></td>
+<td>storage account with a private endpoint only (calls <code>private-endpoint</code>), no shared keys, <code>allowed_copy_scope = PrivateLink</code>, versioning, soft delete, optional point-in-time restore, optional customer-managed key (<code>customer_managed_key</code>: versionless key and a user-assigned identity), diagnostics to Log Analytics, <strong><code>prevent_destroy</code> on the storage and containers</strong></td>
+<td>always</td>
+</tr>
+<tr>
+<td><code>private-endpoint</code></td>
+<td>private endpoint with a DNS zone group (list of zones)</td>
+<td>always</td>
+</tr>
+<tr>
+<td><code>key-vault</code></td>
+<td>Key Vault with a private endpoint only (calls <code>private-endpoint</code>): RBAC, purge protection, no public access, trusted Azure services exception; RSA keys (3072 by default) with a rotation policy (every 12 months), roles on the vault and keys, AuditEvent diagnostics; <strong><code>prevent_destroy</code> on the vault and keys</strong>; <code>time</code> provider (wait for role and DNS propagation)</td>
+<td>always (landing zone: stage 4, CMEK)</td>
+</tr>
+<tr>
+<td><code>sentinel-rules</code></td>
+<td>Microsoft Sentinel analytics rules (scheduled and NRT) from a YAML catalog — <code>rules</code> (ID → rule, stable <code>rule_id</code>), disabling instead of deleting (<code>enabled: false</code>)</td>
+<td>always (landing zone: stage 4, Sentinel)</td>
+</tr>
+<tr>
+<td><code>sentinel-alerts</code></td>
+<td>email alerts from Sentinel incidents: Logic App (azapi, managed identity) started by an automation rule, sending through Azure Communication Services with an Azure domain or Office 365 (connection authorized once in the portal), default and per-rule recipients, diagnostics to Log Analytics</td>
+<td>always (landing zone: stage 4, alerts)</td>
+</tr>
+<tr>
+<td><code>law</code></td>
+<td>Log Analytics without local keys, cost cap (<code>daily_quota_gb</code>), optional Microsoft Sentinel and blocking internet traffic (AMPLS)</td>
+<td>always</td>
+</tr>
+<tr>
+<td><code>network-vnet</code></td>
+<td>VNet with DNS from the configuration, optional DDoS and encryption, VNet flow logs (storage from <code>network-watcher</code>, Traffic Analytics from the configuration)</td>
+<td>always</td>
+</tr>
+<tr>
+<td><code>network-subnet</code></td>
+<td>subnet with a zero trust NSG (rules with address and port lists, priority checks), delegations (Managed DevOps Pools, GitHub runners among others). <code>egress: firewall</code>: the <code>0.0.0.0/0</code> route to the central firewall is built in and can't be changed; <code>egress: nat_gateway</code>: association with a NAT Gateway instead of the route</td>
+<td>always; with <code>egress: both</code> two repositories: <code>…-network-subnet</code> and <code>…-network-subnet-natgateway</code></td>
+</tr>
+<tr>
+<td><code>network-network-watcher</code></td>
+<td>flow log storage (no keys, retention through a lifecycle rule); the Network Watcher only when Azure doesn't create it itself</td>
+<td>always</td>
+</tr>
+<tr>
+<td><code>nat-gateway</code></td>
+<td>NAT Gateway with a static public IP</td>
+<td>only with <code>egress: nat_gateway</code> or <code>both</code></td>
+</tr>
+<tr>
+<td><code>private-dns-zones</code></td>
+<td>own <code>privatelink.*</code> zones linked to VNets (lab; central hub zones by default)</td>
+<td>always</td>
+</tr>
+<tr>
+<td><code>managed-devops-pool</code></td>
+<td>Managed DevOps Pool in the own subnet (<code>azapi</code> provider), Dev Center and project, a fresh agent per job, scale to zero, DevOpsInfrastructure service roles on the VNet</td>
+<td>always</td>
+</tr>
+<tr>
+<td><code>peer-to-hub</code></td>
+<td>VNet ↔ hub peering, <strong>optional, emergency only</strong> with the customer's consent (needs permissions on the hub)</td>
+<td>always generated, but no other module uses it; called deliberately</td>
+</tr>
+<tr>
+<td><code>naming</code></td>
+<td>naming convention data (CAF) with regexes that work in Terraform</td>
+<td>always</td>
+</tr>
+</tbody>
+</table>
+<h2 id="internet-egress-the-networkegress-generator-option">Internet egress: the <code>network.egress</code> generator option</h2>
+<p>Only one module depends on how traffic leaves for the internet: <code>network-subnet</code> (plus <code>nat-gateway</code>, generated only for NAT). All other modules (resource group, storage, VNet, LAW, …) are identical whatever the option. So there are no separate branches for every module: <strong>whoever generates the modules</strong> decides the egress, not the module's user.</p>
+<table>
+<thead>
+<tr>
+<th><code>terraform_modules.network.egress</code></th>
+<th>What is generated</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>firewall</code> (default)</td>
+<td><code>network-subnet</code> with the <code>0.0.0.0/0 → network.firewall_ip</code> route built in; the module has no variable to turn it off, and an own <code>0.0.0.0/0</code> route is rejected by validation</td>
+<td>standard: all traffic through the hub</td>
+</tr>
+<tr>
+<td><code>nat_gateway</code></td>
+<td><code>network-subnet-natgateway</code> (no firewall route, a required <code>nat_gateway_id</code>) and the <code>nat-gateway</code> module; the <code>network-subnet</code> repository is not generated</td>
+<td>lab, an organization without a hub</td>
+</tr>
+<tr>
+<td><code>both</code></td>
+<td>two repositories: <code>…-network-subnet</code> (firewall) and <code>…-network-subnet-natgateway</code> (NAT), plus <code>nat-gateway</code></td>
+<td>when NAT is an exception for selected teams</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Repository name = content:</strong> <code>…-network-subnet</code> always has the firewall route, <code>…-network-subnet-natgateway</code> always has the NAT Gateway, whatever the option; no repository ever switches variant.</p>
+<p><strong>Controlling the exception:</strong> with <code>both</code> the NAT module is a separate repository, so repository permissions decide who can use it (e.g. only the pipelines of selected teams can read it). An Azure Policy is recommended too: deny subnets without a route table to the firewall and deny NAT Gateways outside allowed subscriptions. The module itself is not a safeguard: someone can write resources without it, so Policy is the final guard.</p>
+<h2 id="generating">Generating</h2>
+<p><strong>Template vs result.</strong> <code>TerraformModules/azure/&lt;module&gt;/</code> holds templates: <code>*.tf.j2</code> files with placeholders (<code>{{ firewall_ip }}</code>, <code>{{ h.tags_locals(…) }}</code>, <code>{% if egress == "firewall" %}</code> etc.) and a <code>module.yaml</code> description. The generator fills them with the organization's settings and writes finished modules (<code>*.tf</code>) to the output folder. The output folder goes to the repositories, not the templates. A template change (e.g. a new security rule) = a new module version generated for each organization.</p>
+<p><strong>GUI:</strong> menu <strong>Terraform → Terraform modules</strong>. The "How a module calls other modules" option (CLI <code>--source</code>) applies to modules that use others (<code>storage-account</code> → <code>private-endpoint</code>): the local path <code>../terraform-azurerm-private-endpoint</code> works only in the output folder (review, test), the repository URL with a tag is needed for pushing to repositories. The fields are prefilled from <code>terraform_modules</code> in <code>cloud-tools.yaml</code>; you can change tags, regions, environments, naming patterns (the collapsible "Naming convention" section), internet egress, firewall address, DNS, Log Analytics, the repository URL, and pick modules. Requirements are checked only for the selected modules (e.g. the firewall address only for <code>network-subnet</code>). "Check" shows errors to fix, notes and the repository list with tags; "Generate to a folder" saves the settings to <code>&lt;folder&gt;.settings.yaml</code> next to the result and generates the modules. The same terminal command is shown below the form.</p>
+<p><strong>CLI:</strong></p>
+<pre><code class="language-bash">cloudtools platform-foundation terraform-modules list                                   # modules and repositories for the current egress
+cloudtools doctor terraform_modules                       # whether the settings allow generating the modules
+cloudtools platform-foundation terraform-modules render --output ./terraform-modules    # local nested module addresses (preview)
+cloudtools platform-foundation terraform-modules render --source repository --output ./terraform-modules-1.0.0
+cloudtools platform-foundation terraform-modules render --settings org.settings.yaml --output ./out   # settings from a file (e.g. saved by the GUI)
+cloudtools platform-foundation terraform-modules render --module storage-account --module private-endpoint --output ./out
+</code></pre>
+<p>The <code>--settings</code> file holds a <code>terraform_modules</code> section (the same keys as in <code>cloud-tools.yaml</code>) and overrides only the values it gives. Every run also writes <code>terraform-modules.settings.yaml</code> into the output folder, so the same result can be reproduced.</p>
+<p>Result: <code>&lt;folder&gt;/terraform-azurerm-&lt;module&gt;/</code> with <code>.tf</code> files, <code>README.md</code> (description, example, inputs, outputs, built-in organization settings), <code>examples/basic/</code>, <code>.gitignore</code>, <code>.tflint.hcl</code> and a CI check for the repository platform (<code>azure-pipelines.yml</code> or <code>.github/workflows/terraform-module.yml</code>: <code>terraform fmt</code>, <code>validate</code>, <code>tflint</code>, <code>checkov</code>). The command overwrites nothing: an existing non-empty folder stops it.</p>
+<p>Pushing the folder to repositories: by hand (each folder to the repository of the same name, version tag) or <code>cloudtools platform-foundation terraform-modules publish</code> (below).</p>
+<p>Module security settings, their reasons and the tflint / checkov check list: TerraformModules/HARDENING.en.md.</p>
+<h2 id="files-in-a-generated-module">Files in a generated module</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+<th>Setting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main.tf</code>, <code>variables.tf</code>, <code>outputs.tf</code>, <code>versions.tf</code></td>
+<td>the module itself</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>README.md</code>, <code>examples/basic/</code></td>
+<td>description, inputs, outputs, a call example</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>azure-pipelines.yml</code> (Azure DevOps) or <code>.github/workflows/terraform-module.yml</code> (GitHub)</td>
+<td><strong>the module repository's CI</strong>, not a deployment: on a PR it checks <code>terraform fmt</code>, <code>validate</code>, <code>tflint</code>, <code>checkov</code>; after merging to <code>main</code> it optionally creates the version tag (<code>auto_tag</code>, off by default). The module deploys nothing by itself — the pipeline of the repository that calls it does</td>
+<td><code>ci</code>, <code>auto_tag</code>, <code>ci_pool</code></td>
+</tr>
+<tr>
+<td><code>.checkov.yaml</code></td>
+<td>checkov configuration: the list of skipped checks, each justified (false positives, e.g. logging through diagnostic settings, or deliberate decisions, e.g. module versions as tags instead of commit hashes); locally: <code>checkov -d . --config-file .checkov.yaml</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>.tflint.hcl</code></td>
+<td>tflint rules (<code>terraform</code> + <code>azurerm</code> rulesets), used by the CI and locally: <code>tflint --init &amp;&amp; tflint --recursive</code>. The Azure DevOps CI downloads the <code>azurerm</code> plugin straight from the release (with a SHA-256 check) instead of <code>tflint --init</code>: Microsoft-hosted agents share IP addresses and the anonymous GitHub API is rate-limited (<code>403 API rate limit exceeded</code>). Plugin version: <code>TFLINT_AZURERM_VERSION</code> in the pipeline = <code>version</code> in <code>.tflint.hcl</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>.gitignore</code></td>
+<td>excludes <code>.terraform/</code>, state and plan files</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>moved</code> blocks in <code>main.tf</code></td>
+<td>migration from the team's previous modules (e.g. <code>azurerm_storage_account.sa</code> → <code>.this</code>): Terraform moves the resource to the new address instead of destroying and recreating it. Unneeded (harmless) for an organization without earlier modules</td>
+<td><code>moved_blocks</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>terraform-modules.settings.yaml</code> (in the output folder, not in the repositories) records the settings used for generating: <code>cloudtools platform-foundation terraform-modules render --settings &lt;file&gt;</code> reproduces the same result, and the section can be copied into <code>cloud-tools.yaml</code> to make it the default.</p>
+<p><strong>Version tag:</strong> in Azure DevOps <code>modules publish</code> creates a pipeline for the module repository (folder <code>\terraform-modules</code>) and a <em>Build validation</em> policy on <code>main</code> (Azure Repos ignores the <code>pr:</code> section in YAML, so without the policy the PR check wouldn't run). After the PR is merged, the pipeline on <code>main</code> creates the tag; the "<project> Build Service" identity needs <em>Contribute</em> and <em>Create tag</em> in the repository (platform-foundation does not grant them), otherwise the tag step ends with a <code>TF401027 ... GenericContribute</code> warning (the module is fine, only the tag is missing). <strong>By default (from 0.45.1) <code>auto_tag: false</code>:</strong> tags are created by one mechanism — the "Create tags" button / <code>cloudtools platform-foundation terraform-modules tag</code> after the PR is merged, with your account, with no extra permissions for the pipeline. <code>auto_tag: true</code> is an option for companies that want tags without clicking and will grant Build Service those permissions. In GitHub the workflow works by itself (the tag job only has <code>contents: write</code>). Without CI (<code>auto_tag: false</code>) the tag is created by <code>cloudtools platform-foundation terraform-modules tag</code> (GUI: "Create tags").</p>
+<p><strong>CI is an option (off by default from 0.37.0).</strong> The module works the same without it; CI only checks the module code on PRs. Without CI the tag is created by "Create tags" / <code>cloudtools platform-foundation terraform-modules tag</code>. <strong>Turning it off after it was on:</strong> platform-foundation deletes nothing, so by hand: in Azure DevOps remove (or disable) the <em>Build validation</em> policy on <code>main</code> (Repos → Branches → main → Branch policies) — otherwise it blocks every PR ("required check not yet run") — plus the pipeline in the <code>\terraform-modules</code> folder and the <code>azure-pipelines.yml</code> file in the repository. <code>modules publish</code> lists what is left.</p>
+<p><strong>Called modules in CI (GitHub):</strong> <code>GITHUB_TOKEN</code> only sees the current repository, so for a module that calls others (e.g. <code>storage-account</code>) the workflow skips <code>terraform init</code> / <code>validate</code> (no secrets); <code>fmt</code>, tflint and checkov run. Called modules are validated in their own repositories.</p>
+<p><strong>Called modules in CI (Azure DevOps):</strong> the CI of a module that calls another (e.g. <code>storage-account</code> → <code>private-endpoint</code>) declares its repository in <code>resources.repositories</code> and downloads it with the job token (<code>System.AccessToken</code>), no keys. On the first run Azure DevOps may ask to permit the pipeline's access to that repository ("Permit"). The pipeline and the Build validation policy are created before the PR; a PR created earlier has to be run manually once ("Queue" on the check).</p>
+<h2 id="publishing-to-repositories">Publishing to repositories</h2>
+<p>Instead of a folder, the modules can be saved straight to their repositories as new versions: GUI → "Saving the result: To repositories (new version)" or:</p>
+<pre><code class="language-bash">cloudtools platform-foundation terraform-modules publish --dry-run                     # preview: what will happen in each repository
+cloudtools platform-foundation terraform-modules publish                               # save
+cloudtools platform-foundation terraform-modules publish --module storage-account      # selected modules only
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Repository state</th>
+<th>What platform-foundation does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>doesn't exist</td>
+<td>creates the repository, files on <code>main</code>, version tag</td>
+</tr>
+<tr>
+<td>empty (no <code>main</code>)</td>
+<td>files on <code>main</code>, tag</td>
+</tr>
+<tr>
+<td>the version tag already exists</td>
+<td>nothing (version published; a new version = a higher number)</td>
+</tr>
+<tr>
+<td>— (Azure DevOps, <code>ci: true</code>)</td>
+<td>the module CI pipeline and a Build validation policy on <code>main</code>, when missing</td>
+</tr>
+<tr>
+<td>has code</td>
+<td>a <code>cloud-tools/&lt;tag&gt;</code> branch and a Pull Request to <code>main</code>; after merging the tag: GUI "Create tags (after PR merge)" or <code>cloudtools platform-foundation terraform-modules tag</code></td>
+</tr>
+<tr>
+<td>files identical to <code>main</code></td>
+<td>only a tag on <code>main</code></td>
+</tr>
+</tbody>
+</table>
+<p>Rules: nothing is overwritten without a PR or deleted (files in the repository outside the new version stay and are listed in the result), an existing tag is never moved, every change goes to the change log. Permissions: requirements.en.md.</p>
+<h2 id="versions-tags-and-repository-urls">Versions, tags and repository URLs</h2>
+<ul>
+<li><code>terraform_modules.version</code> is the default version; <code>1.0.0</code> and <code>v1.0.0</code> mean the same.</li>
+<li><code>terraform_modules.tag_prefix</code>: repository tag <code>v1.0.0</code> (default, <code>v</code>) or <code>1.0.0</code> (<code>""</code>); the same format goes into <code>?ref=</code> in calls.</li>
+<li><strong>The default repositories URL</strong> (<code>repository</code>) is enough for all modules: module URL = this URL + repository name. Fill the module's field only when its repository lives elsewhere.</li>
+<li>Every module can have its own version and repository: <code>terraform_modules.modules.&lt;module&gt;.version</code> / <code>.repository</code> (in the GUI: the module table).</li>
+</ul>
+<p><strong>Default URLs in <code>cloud-tools.yaml</code></strong>, so you don't enter them every time (the GUI prefills the form from them):</p>
+<pre><code class="language-yaml">terraform_modules:
+  version: 1.0.0                 # default version (1.0.0 or v1.0.0)
+  tag_prefix: v                  # tag v1.0.0; &quot;&quot; = 1.0.0
+  # shared URL: an Azure DevOps project (…/&lt;org&gt;/&lt;project&gt;) or a GitHub organization (https://github.com/&lt;org&gt;)
+  repository: https://dev.azure.com/&lt;org&gt;/&lt;modules-project&gt;
+  modules:                       # only exceptions from the shared URL and the default version
+    storage-account:
+      version: 1.3.0
+    private-endpoint:
+      repository: https://dev.azure.com/&lt;org&gt;/&lt;project&gt;/_git/&lt;private-endpoint-repository&gt;
+    network-subnet-natgateway:   # NAT subnet (egress both)
+      repository: https://github.com/&lt;org&gt;/terraform-azurerm-network-subnet-natgateway
+</code></pre>
+<p>The keys in <code>modules</code> are the template folder names (the repository name works too, e.g. <code>law</code> or <code>terraform-azurerm-law</code> for <code>log-analytics</code>): <code>resource-group</code>, <code>storage-account</code>, <code>private-endpoint</code>, <code>log-analytics</code>, <code>network-vnet</code>, <code>network-subnet</code>, <code>network-subnet-natgateway</code>, <code>network-watcher</code>, <code>nat-gateway</code>, <code>private-dns-zones</code>, <code>managed-devops-pool</code>, <code>peer-to-hub</code>, <code>naming</code>. Instead of editing the file by hand: GUI → "Save as defaults in cloud-tools.yaml" or <code>cloudtools platform-foundation terraform-modules save-defaults --settings &lt;file&gt;</code> (saves only values different from the defaults; the rest of the file is unchanged).</p>
+<p><strong>Modules called by others</strong> (<code>storage-account</code> → <code>private-endpoint</code>) don't have to be selected or sent when you only change the calling module:</p>
+<ul>
+<li>URL: from <code>modules.&lt;module&gt;.repository</code>, from the shared URL, and when both are empty — the repository next to the calling module (same project / organization, name <code>terraform-azurerm-private-endpoint</code>);</li>
+<li>version: the configured one; when that tag doesn't exist in the repository, <code>modules publish</code> uses the latest existing version and says so in the result;</li>
+<li>generating to a folder with the local path: only a note that the called module is not in the folder;</li>
+<li>sending: modules are sent <strong>independently</strong>. When the called module's repository doesn't exist, can't be reached (e.g. HTTP 401) or has no tag yet, the result shows a note, but the calling module still goes to its repository. Dependencies must exist only at deployment (<code>terraform init</code> downloads the modules).</li>
+</ul>
+<h2 id="diagnostics-log-analytics--mandatory">Diagnostics (Log Analytics) — mandatory</h2>
+<p>Modules with a storage account (<code>storage-account</code>, <code>network-watcher</code>) always create diagnostic settings (blob read, write and delete plus metrics) to Log Analytics; they can't be turned off. <code>log_analytics_workspace_id</code> is required: by default from <code>terraform_modules.log_analytics.resource_id</code>, and when that is empty — in every module call. In <code>storage-account</code> the <code>account</code> and <code>blob</code> targets are always on.</p>
+<p>Where the workspace comes from (no chicken-and-egg problem):</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the customer has a central workspace (default)</td>
+<td>its ID in <code>terraform_modules.log_analytics.resource_id</code></td>
+</tr>
+<tr>
+<td>landing zone with a dedicated workspace</td>
+<td>the <code>law</code> module in the same Terraform configuration as the storage; Terraform creates the workspace before the diagnostics (<code>log_analytics_workspace_id = module.law.id</code>), no separate step</td>
+</tr>
+<tr>
+<td>the landing zone's bootstrap state storage (stage 0, before Terraform)</td>
+<td>platform-foundation creates the diagnostics through the API to the given workspace, and when there is none — a dedicated workspace too; in stage 2 both are imported into modules (ADR-0019)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="naming-convention-and-the-naming-module">Naming convention and the <code>naming</code> module</h2>
+<p><strong>All modules enforce</strong> the naming convention, without the <code>naming</code> module: when generating, the pattern from <code>terraform_modules.naming</code> (or the default) goes into the validation of each module's <code>name</code> variable, so a wrong name stops <code>terraform plan</code>. The modules don't call <code>naming</code> at run time — fewer dependencies and versions to track.</p>
+<p>The <code>naming</code> module is convention data (CAF abbreviations, lengths, allowed characters, Terraform-compatible regexes) for the teams' own code, e.g. to build names of resources that have no module. It is optional: you can leave it unselected.</p>
+<h2 id="organization-settings-built-into-the-modules">Organization settings built into the modules</h2>
+<table>
+<thead>
+<tr>
+<th>Setting (<code>terraform_modules.…</code>)</th>
+<th>Where it goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tags.module_name_key</code>, <code>tags.module_version_key</code></td>
+<td>module name and version tags on every resource</td>
+</tr>
+<tr>
+<td><code>tags.ignore</code></td>
+<td><code>lifecycle.ignore_changes</code> of every resource with tags (a controlled list; a new tag = a new module version)</td>
+</tr>
+<tr>
+<td><code>environments</code>, <code>naming.*</code>, <code>resource_group_extra_names</code></td>
+<td>name validations in all modules</td>
+</tr>
+<tr>
+<td><code>regions</code></td>
+<td><code>location</code> validation</td>
+</tr>
+<tr>
+<td><code>network.egress</code></td>
+<td>which subnet module is generated (see above)</td>
+</tr>
+<tr>
+<td><code>network.firewall_ip</code></td>
+<td>the <code>0.0.0.0/0</code> route in <code>network-subnet</code> (egress <code>firewall</code> / <code>both</code>)</td>
+</tr>
+<tr>
+<td><code>network.dns_servers</code></td>
+<td>default DNS in <code>network-vnet</code></td>
+</tr>
+<tr>
+<td><code>network.flow_logs_storage_prefix</code></td>
+<td>flow log storage name in <code>network-network-watcher</code></td>
+</tr>
+<tr>
+<td><code>log_analytics.*</code></td>
+<td>default diagnostics in <code>storage-account</code>, Traffic Analytics in <code>network-vnet</code></td>
+</tr>
+<tr>
+<td><code>repository</code>, <code>version</code></td>
+<td>nested module addresses (<code>storage-account</code> → <code>private-endpoint</code>) and README examples</td>
+</tr>
+</tbody>
+</table>
+<h2 id="checking-the-modules">Checking the modules</h2>
+<ul>
+<li>platform-foundation tests generate the modules for a sample and a company configuration and check the built-in settings (<code>tests/test_terraform_modules.py</code>).</li>
+<li>For releases 0.31.0 and 0.32.0: <code>terraform fmt</code> for every <code>egress</code> and a check of all <code>azurerm</code> resource argument and block names against the azurerm 4.55 provider schema. A full <code>terraform validate</code> and <code>plan</code> need the providers and Azure access: the CI check in the module repositories and the sandbox test do that.</li>
+<li>The <code>Microsoft.DevOpsInfrastructure/pools</code> resource (<code>azapi</code> provider) isn't checked against a schema (<code>schema_validation_enabled = false</code>, because the API version may be newer than the provider's schema); the sandbox plan checks it.</li>
+</ul>
+<h2 id="moved-blocks">Moved blocks</h2>
+<p>A <code>moved</code> block tells Terraform that a resource changed its address in the code (e.g. <code>azurerm_storage_account.sa</code> → <code>azurerm_storage_account.this</code>): the state moves to the new address instead of destroying and recreating the resource. The "from" addresses depend on <strong>which modules the organization used before</strong>, so they are configurable:</p>
+<ul>
+<li><code>terraform_modules.moved_blocks: true</code> (default) — built-in mapping for the team's previous modules (table below); <code>false</code> — no blocks (an organization without earlier modules);</li>
+<li><code>terraform_modules.modules.&lt;module&gt;.moved</code> — <strong>own mapping for one module</strong>, replaces the built-in one (<code>[]</code> = no blocks). In the GUI: Modules table → "Moved blocks" → "Own mapping" (one block per line: <code>old.address -&gt; new.address</code>).</li>
+</ul>
+<pre><code class="language-yaml">terraform_modules:
+  modules:
+    storage-account:
+      moved:
+        - {from: azurerm_storage_account.main, to: azurerm_storage_account.this}
+        - {from: &quot;azurerm_storage_container.c[\&quot;tfstate\&quot;]&quot;, to: &quot;azurerm_storage_container.this[\&quot;tfstate\&quot;]&quot;}
+    log-analytics:
+      moved: []        # no moved blocks in this module
+</code></pre>
+<p>Checked when generating (<code>modules render</code>, <code>publish</code>, GUI "Check"): addresses in Terraform format (<code>type.name[index]</code>, <code>module.name.type.name</code>), <code>from</code> not repeated and different from <code>to</code>, and <code>to</code> must be a resource or module call that this module actually has (the message lists the available ones). Read the old addresses (<code>from</code>) from the current deployment's state: <code>terraform state list</code>.</p>
+<p>The <code>storage-account</code> module moves its old private endpoint into the <code>private-endpoint</code> module; the target is <code>…this[0]</code> when <code>private-endpoint</code> has its own <code>this[0] → this</code> block (a chain), otherwise <code>…this</code> — platform-foundation picks it automatically.</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Built-in blocks (<code>moved_blocks: true</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>resource-group</code></td>
+<td><code>azurerm_resource_group.ResourceGroups</code> → <code>azurerm_resource_group.this</code><br><code>azurerm_management_lock.rg_lock</code> → <code>azurerm_management_lock.this</code></td>
+</tr>
+<tr>
+<td><code>log-analytics</code></td>
+<td><code>azurerm_log_analytics_workspace.law</code> → <code>azurerm_log_analytics_workspace.this</code></td>
+</tr>
+<tr>
+<td><code>network-vnet</code></td>
+<td><code>azurerm_virtual_network.vnet[0]</code> → <code>azurerm_virtual_network.this</code><br><code>azurerm_network_watcher_flow_log.vnet_flowlog</code> → <code>azurerm_network_watcher_flow_log.this[0]</code></td>
+</tr>
+<tr>
+<td><code>network-subnet</code></td>
+<td><code>azurerm_subnet.subnet</code> → <code>azurerm_subnet.this</code><br><code>azurerm_network_security_group.nsg</code> → <code>azurerm_network_security_group.this</code><br><code>azurerm_subnet_network_security_group_association.nsg_association</code> → <code>azurerm_subnet_network_security_group_association.this</code><br><code>azurerm_route_table.rt</code> → <code>azurerm_route_table.this[0]</code><br><code>azurerm_subnet_route_table_association.table_association</code> → <code>azurerm_subnet_route_table_association.this[0]</code></td>
+</tr>
+<tr>
+<td><code>network-watcher</code></td>
+<td><code>azurerm_network_watcher.nw</code> → <code>azurerm_network_watcher.this[0]</code><br><code>azurerm_storage_account.storage_nw</code> → <code>azurerm_storage_account.this</code></td>
+</tr>
+<tr>
+<td><code>private-endpoint</code></td>
+<td><code>azurerm_private_endpoint.this[0]</code> → <code>azurerm_private_endpoint.this</code></td>
+</tr>
+<tr>
+<td><code>storage-account</code></td>
+<td><code>azurerm_storage_account.sa</code> → <code>azurerm_storage_account.this</code><br><code>azurerm_storage_container.containers</code> → <code>azurerm_storage_container.this</code><br><code>azurerm_private_endpoint.pe[0]</code> → <code>module.private_endpoint.azurerm_private_endpoint.this[0]</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="moving-from-the-existing-modules">Moving from the existing modules</h2>
+<p>The new modules are new major versions. They have <code>moved</code> blocks, so changed resource addresses (e.g. <code>azurerm_resource_group.ResourceGroups</code> → <code>.this</code>) don't cause recreation. Variable names and some defaults change, though. <strong>Always check the plan: it must not delete or recreate resources that should stay.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Variables: was → is</th>
+<th>Watch out for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>resource-group</td>
+<td><code>name_rg</code> → <code>name</code>, <code>location_rg</code> → <code>location</code>, <code>enable_lock</code> + <code>lock_level</code> → <code>lock_level</code> (<code>null</code> = no lock)</td>
+<td><strong><code>CanNotDelete</code> lock by default</strong>: set <code>lock_level = null</code> for groups without a lock; outputs <code>resource_group_id/name</code> → <code>id/name</code></td>
+</tr>
+<tr>
+<td>storage-account</td>
+<td><code>name_sa</code> → <code>name</code>, <code>name_rg</code> → <code>resource_group_name</code>, <code>subnet_id</code> / <code>private_dns_zone_id</code> / <code>enable_private_endpoint</code> → <code>private_endpoint = { subnet_id, private_dns_zone_ids }</code>, <code>law_*</code> → <code>log_analytics_workspace_id</code>, <code>maintenance_law_id</code> → <code>additional_log_analytics_workspace_id</code>, <code>blob_properties_*</code> → <code>blob_delete_retention_days</code> etc.</td>
+<td>remove <code>providers = { azurerm.law = … }</code>; the private endpoint moves into the <code>private-endpoint</code> module (<code>moved</code> block). <strong>To keep the existing endpoint</strong>, pass its names: <code>private_endpoint = { …, name = "pe-&lt;sa&gt;-&lt;subnet&gt;", network_interface_name = "", private_service_connection_name = "psc" }</code> and allow the old pattern, e.g. <code>naming.private_endpoint: "^(pep-({envs})-[a-z0-9-]{3,40}|pe-[a-z0-9-]+)$"</code>. Diagnostics by default only <code>account</code> and <code>blob</code> (<code>diagnostic_targets</code>); key outputs removed; <code>prevent_destroy</code></td>
+</tr>
+<tr>
+<td>network-vnet</td>
+<td><code>name_vnet</code> → <code>name</code>, <code>name_rg</code> → <code>resource_group_name</code>, <code>location_vnet</code> → <code>location</code>, <code>NetworkWatcher_storage_id</code> → <code>flow_logs.storage_account_id</code>, <code>law_name</code> / <code>law_rg_name</code> → <code>flow_logs.traffic_analytics</code> (or <code>terraform_modules.log_analytics</code>), <code>enable_ddos_protection</code> … → <code>ddos_protection</code>, <code>enable_encryption</code> + <code>encryption_enforcement_mode</code> → <code>encryption_enforcement</code></td>
+<td>flow log retention 30 days by default (was 7: set <code>flow_logs.retention_days = 7</code> to keep it); no <code>azurerm.law</code> provider</td>
+</tr>
+<tr>
+<td>network-subnet</td>
+<td><code>name_subnet</code> → <code>name</code>, <code>name_rg</code> → <code>resource_group_name</code>, <code>name_vnet</code> → <code>virtual_network_name</code>, <code>location_vnet</code> → <code>location</code>, <code>address_space</code> → <code>address_prefixes</code></td>
+<td>with <code>egress: firewall</code> <strong>an own <code>0.0.0.0/0</code> route isn't allowed</strong> (e.g. an <code>Internet</code> route in the agent subnet gets replaced by the firewall route); the default route name is unchanged</td>
+</tr>
+<tr>
+<td>network-network-watcher</td>
+<td><code>location_nw</code> → <code>location</code>, <code>network_watcher_rg_name</code> → <code>resource_group_name</code>, <code>name_sa</code> → <code>storage_name_suffix</code></td>
+<td>a watcher created by this module before: <code>create_network_watcher = true</code>; the storage moves to Entra ID (keys disabled) and versioning</td>
+</tr>
+<tr>
+<td>law</td>
+<td><code>name_law</code> → <code>name</code>, <code>name_rg</code> → <code>resource_group_name</code>, <code>location</code> required</td>
+<td>retention 90 days by default (was 30), system identity off by default (<code>system_assigned_identity = true</code> to keep it)</td>
+</tr>
+<tr>
+<td>private-endpoint</td>
+<td><code>custom_network_interface_name</code> → <code>network_interface_name</code>, <code>subresources_names</code> → <code>subresource_names</code>, <code>private_dns_zone_id</code> → <code>private_dns_zone_ids</code></td>
+<td><code>subnet_id</code> required; tags are passed through now (the <code>object({})</code> type used to drop them)</td>
+</tr>
+</tbody>
+</table>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

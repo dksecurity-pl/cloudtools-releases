@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>permission-analyzer — configuration by example — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../index.en.html">All parts</a><a href="../../#en">Installation</a><a href="configuration-examples.html">Polski</a></nav></header>
+<aside><h2>Permission analyzer</h2><ul><li><a href="index.en.html">permission-analyzer — step-by-step guide</a></li><li><a href="onboarding.en.html">Installation and first run — step by step</a></li><li><a href="requirements.en.html">Required APIs and permissions</a></li><li><a class="on" href="configuration-examples.en.html">permission-analyzer — configuration by example</a></li><li><a href="configuration.en.html">Configuration: modules/permission-analyzer.json</a></li><li><a href="configuration-reference.en.html">All modules/permission-analyzer.json options</a></li><li><a href="quickstart.en.html">Quick start: Editor with blocks in a GCP project (lab, your account)</a></li><li><a href="team-guide.en.html">permission-analyzer — team guide</a></li><li><a href="analysis.en.html">Analysis: log collection, quotas and scale</a></li><li><a href="daily-analysis.en.html">Daily analysis of selected projects (analyze daily)</a></li><li><a href="ai.en.html">AI description (on demand)</a></li><li><a href="cli.en.html">Commands</a></li></ul></aside>
+<article>
+<h1 id="permission-analyzer--configuration-by-example">permission-analyzer — configuration by example</h1>
+<p>🇵🇱 Polski: <a href="configuration-examples.html">Polski</a> · All options:
+<a href="configuration-reference.en.html">English</a> · Full file template with a description of every option:
+<a href="config-template/permission-analyzer.en.jsonc">config-template/permission-analyzer.en.jsonc</a></p>
+<p>The module settings are in the CloudTools configuration repository in <strong><code>modules/permission-analyzer.json</code></strong> (JSON).
+Shared settings (environments, GCP organization, code platform, locks) — in <code>cloudtools.json</code>. In the module file you
+put only what you change; everything else has defaults. What applies: <code>cloudtools permission-analyzer config show</code>.</p>
+<blockquote>
+<p>The former permission-analyzer 0.43 YAML examples (<code>defaults.yaml</code>, central file, <code>central.locked</code>) are in
+legacy/configuration-examples-0.43.en.md — only as import input
+(<code>cloudtools config import --module permission-analyzer --from …</code>).</p>
+</blockquote>
+<h2 id="1-lab-mode-repositories-in-azure-devops">1. Lab mode, repositories in Azure DevOps</h2>
+<p>The GCP organization comes from the environment in <code>cloudtools.json</code> (<code>environments.&lt;name&gt;.gcp_org_id</code>).</p>
+<pre><code class="language-json">{
+  &quot;schema_version&quot;: 2,
+  &quot;gcp&quot;: {
+    &quot;workforce_pools&quot;: [&quot;locations/global/workforcePools/entra&quot;],
+    &quot;allowed_domains&quot;: [&quot;company.com&quot;]
+  },
+  &quot;iam_repositories&quot;: {
+    &quot;url_pattern&quot;: &quot;https://dev.azure.com/ORGANIZATION/Cloud%20IAM/_git/{repo}&quot;
+  },
+  &quot;analysis_repository&quot;: {
+    &quot;url&quot;: &quot;https://dev.azure.com/ORGANIZATION/Cloud%20IAM/_git/permission-analyzer-logs&quot;
+  },
+  &quot;analyzer&quot;: {
+    &quot;daily&quot;: { &quot;repository&quot;: &quot;https://dev.azure.com/ORGANIZATION/Cloud%20IAM/_git/permission-analyzer-results&quot; }
+  },
+  &quot;terraform_modules&quot;: {
+    &quot;repository_base_url&quot;: &quot;git::https://dev.azure.com/ORGANIZATION/TerraformModules/_git/&quot;
+  }
+}
+</code></pre>
+<p>You make the changes (PRs to the <code>-iam</code> repositories, reading logs) with your own account — roles:
+<a href="onboarding.en.html">English</a>, step 3.</p>
+<h2 id="2-pipeline-mode-production">2. Pipeline mode (production)</h2>
+<p>Changing commands become requests in the configuration repository; the platform pipeline runs them with the <code>pa-*</code>
+accounts after approval. Readiness gives (and creates) the account and connection IDs: <code>cloudtools ready</code>.</p>
+<pre><code class="language-json">{
+  &quot;execution&quot;: {
+    &quot;mode&quot;: &quot;pipeline&quot;,
+    &quot;allow_local&quot;: false,
+    &quot;platform&quot;: {
+      &quot;scm&quot;: &quot;azure-devops&quot;,
+      &quot;tenant_id&quot;: &quot;00000000-0000-0000-0000-000000000000&quot;,
+      &quot;plan_environment&quot;: &quot;platform-plan&quot;,
+      &quot;apply_environment&quot;: &quot;platform-apply&quot;,
+      &quot;approvers_group&quot;: &quot;sg-ct-platform-approvers&quot;,
+      &quot;executors&quot;: {
+        &quot;ado&quot;: { &quot;client_id&quot;: &quot;aaaaaaaa-0000-0000-0000-000000000001&quot;, &quot;plan_client_id&quot;: &quot;aaaaaaaa-0000-0000-0000-000000000002&quot; },
+        &quot;gcp&quot;: {
+          &quot;workload_identity_provider&quot;: &quot;projects/123456789/locations/global/workloadIdentityPools/pa-platform/providers/ado&quot;,
+          &quot;service_account&quot;: &quot;pa-gcp@pr-tools-01.iam.gserviceaccount.com&quot;
+        }
+      }
+    }
+  }
+}
+</code></pre>
+<ul>
+<li><code>allow_local: false</code> — lab mode disabled for everyone (<code>mode: local</code> then also behaves as pipeline);</li>
+<li>environments and the approvers group can be shared with platform-foundation / project-vending (one platform pipeline);</li>
+<li>empty <code>repository</code> = requests in the CloudTools configuration repository.</li>
+</ul>
+<h2 id="3-repositories-on-github">3. Repositories on GitHub</h2>
+<pre><code class="language-json">{
+  &quot;execution&quot;: {
+    &quot;platform&quot;: {
+      &quot;scm&quot;: &quot;github&quot;,
+      &quot;executors&quot;: {
+        &quot;github&quot;: { &quot;app_id&quot;: &quot;123456&quot;, &quot;installation_id&quot;: &quot;7890123&quot;,
+                    &quot;private_key_secret&quot;: &quot;projects/pr-tools-01/secrets/pa-github-key&quot; }
+      }
+    }
+  },
+  &quot;iam_repositories&quot;: { &quot;url_pattern&quot;: &quot;https://github.com/ORGANIZATION/{repo}&quot; },
+  &quot;analysis_repository&quot;: { &quot;url&quot;: &quot;https://github.com/ORGANIZATION/permission-analyzer-logs&quot; },
+  &quot;analyzer&quot;: { &quot;daily&quot;: { &quot;repository&quot;: &quot;https://github.com/ORGANIZATION/permission-analyzer-results&quot; } },
+  &quot;terraform_modules&quot;: { &quot;repository_base_url&quot;: &quot;git::https://github.com/ORGANIZATION/&quot;, &quot;ci&quot;: &quot;github&quot; }
+}
+</code></pre>
+<p>Also set <code>"scm": {"platform": "github", "url": "https://github.com/ORGANIZATION"}</code> in <code>cloudtools.json</code>. The
+<code>pa-github</code> account is a GitHub App; its private key is in GCP Secret Manager (read by <code>pa-gcp</code>), the configuration
+holds only the secret name.</p>
+<h2 id="4-mixed-platforms--selected-projects-on-github">4. Mixed platforms — selected projects on GitHub</h2>
+<pre><code class="language-json">{
+  &quot;iam_repositories&quot;: {
+    &quot;url_pattern&quot;: &quot;https://dev.azure.com/ORGANIZATION/Cloud%20IAM/_git/{repo}&quot;,
+    &quot;overrides&quot;: { &quot;pr-dev-*&quot;: &quot;https://github.com/company-dev/{repo}&quot; }
+  }
+}
+</code></pre>
+<h2 id="5-what-a-user-may-change-locally">5. What a user may change locally</h2>
+<p>permission-analyzer <strong>allows no local changes by default</strong>. Allowlist in the module file (paths relative to the module):</p>
+<pre><code class="language-json">{
+  &quot;local_allowed&quot;: [&quot;language&quot;, &quot;iam_repositories&quot;, &quot;analyzer.collect_days&quot;, &quot;analyzer.inspect_scope&quot;,
+                    &quot;analysis_repository.local_root&quot;, &quot;ai.max_tokens&quot;, &quot;ai.timeout_seconds&quot;]
+}
+</code></pre>
+<p>User local file (CloudTools <code>local.json</code> — paths: <a href="configuration.en.html">CloudTools configuration</a>):</p>
+<pre><code class="language-json">{
+  &quot;modules&quot;: {
+    &quot;permission-analyzer&quot;: {
+      &quot;analyzer&quot;: { &quot;collect_days&quot;: 14 },
+      &quot;guardrails&quot;: { &quot;deny_exception_principals&quot;: [] }
+    }
+  }
+}
+</code></pre>
+<p>Result: <code>analyzer.collect_days</code> = 14; <code>guardrails</code> skipped with a <code>not_allowed:modules.permission-analyzer.guardrails</code> warning.</p>
+<p>Proposed split:</p>
+<table>
+<thead>
+<tr>
+<th>Locally (user)</th>
+<th>Central only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>language</code>, <code>iam_repositories</code> (working folders, PR reviewers)</td>
+<td><code>execution</code> (mode, <code>pa-*</code> accounts), <code>gcp</code> (organization, pools, domains)</td>
+</tr>
+<tr>
+<td><code>analyzer.collect_days</code>, <code>collect_max_entries</code>, <code>inspect_scope</code>, <code>compare_current_policy</code>, <code>proposal_max_*</code>, <code>proposal_target_env</code>, <code>adopt_variant</code></td>
+<td><code>guardrails</code>, <code>profiles</code> (what may be granted), <code>terraform_modules</code></td>
+</tr>
+<tr>
+<td><code>analysis_repository.local_root</code></td>
+<td><code>analyzer.daily</code>, <code>analyzer.reader_members</code>, <code>analyzer.quota_project</code>, <code>analysis_repository.url</code></td>
+</tr>
+<tr>
+<td><code>ai.max_tokens</code>, <code>ai.timeout_seconds</code></td>
+<td><code>ai.provider</code>, <code>model</code>, <code>endpoint</code>, <code>api_key_secret</code>, <code>anonymize</code>, <code>vertex_*</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-layer-merge-rules">6. Layer merge rules</h2>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dictionaries are merged key by key</td>
+<td>a local <code>guardrails.role_env_restrictions: {"roles/editor": [...]}</code> replaces only the <code>roles/editor</code> entry</td>
+</tr>
+<tr>
+<td>lists are replaced as a whole</td>
+<td>a local <code>analyzer.exclude_principals: ["a"]</code> replaces the whole list — repeat every entry that should stay</td>
+</tr>
+<tr>
+<td>profiles add up</td>
+<td>a profile with a new name sits next to the built-in <code>editor-guarded</code>; the same name replaces it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="repository-addresses--azure-devops-or-github">Repository addresses — Azure DevOps or GitHub</h2>
+<table>
+<thead>
+<tr>
+<th>Repository</th>
+<th>Key</th>
+<th>Azure DevOps</th>
+<th>GitHub</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>project <code>-iam</code> repositories</td>
+<td><code>iam_repositories.url_pattern</code> (variables <code>{repo}</code>, <code>{prefix}</code>, <code>{env}</code>, <code>{name}</code>, <code>{project_id}</code>)</td>
+<td><code>https://dev.azure.com/ORGANIZATION/Cloud%20IAM/_git/{repo}</code></td>
+<td><code>https://github.com/company/{repo}</code></td>
+</tr>
+<tr>
+<td>exceptions for selected projects</td>
+<td><code>iam_repositories.overrides</code> (project ID or repository name pattern → address)</td>
+<td><code>"pr-*-legacy-*": "https://dev.azure.com/other-org/Old/_git/{repo}"</code></td>
+<td><code>"pr-dev-*": "https://github.com/company-dev/{repo}"</code></td>
+</tr>
+<tr>
+<td>daily analysis results</td>
+<td><code>analyzer.daily.repository</code></td>
+<td><code>https://dev.azure.com/ORGANIZATION/Cloud%20IAM/_git/permission-analyzer-results</code></td>
+<td><code>https://github.com/company/permission-analyzer-results</code></td>
+</tr>
+<tr>
+<td>manual analysis results</td>
+<td><code>analysis_repository.url</code></td>
+<td><code>https://dev.azure.com/ORGANIZATION/Cloud%20IAM/_git/permission-analyzer-logs</code></td>
+<td><code>https://github.com/company/permission-analyzer-logs</code></td>
+</tr>
+<tr>
+<td>Terraform modules</td>
+<td><code>terraform_modules.repository_base_url</code></td>
+<td><code>git::https://dev.azure.com/ORGANIZATION/TerraformModules/_git/</code></td>
+<td><code>git::https://github.com/company/</code></td>
+</tr>
+<tr>
+<td>requests and platform pipeline</td>
+<td><code>execution.platform.repository</code> + <code>execution.platform.scm</code> (empty = CloudTools configuration repository)</td>
+<td><code>https://dev.azure.com/ORGANIZATION/Platform/_git/cloudtools-config</code></td>
+<td><code>https://github.com/company/cloudtools-config</code></td>
+</tr>
+</tbody>
+</table>
+<p>Sign-in: Azure DevOps — <code>az login</code> (in the pipeline federation of the <code>pa-ado</code> account); GitHub — <code>gh auth login</code> or
+the GitHub App in the pipeline. Never a token or password in an address (check PA104).</p>
+<h2 id="one-off--command-options">One-off — command options</h2>
+<pre><code class="language-bash">cloudtools permission-analyzer analyze collect --project-id pr-test-xyz-02 --days 7      # instead of analyzer.collect_days
+cloudtools --lang en permission-analyzer analyze propose --project-id pr-test-xyz-02    # report in English
+</code></pre>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

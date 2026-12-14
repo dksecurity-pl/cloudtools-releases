@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>permission-analyzer — instrukcja dla zespołu — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Dokumentacja · dksecurity.pl</span><nav><a href="../index.html">Wszystkie części</a><a href="../../#pl">Instalacja</a><a href="team-guide.en.html">English</a></nav></header>
+<aside><h2>Permission analyzer</h2><ul><li><a href="index.html">permission-analyzer — przewodnik krok po kroku</a></li><li><a href="onboarding.html">Instalacja i pierwsze uruchomienie — krok po kroku</a></li><li><a href="requirements.html">Wymagane API i uprawnienia</a></li><li><a href="configuration-examples.html">permission-analyzer — konfiguracja na przykładach</a></li><li><a href="configuration.html">Konfiguracja: modules/permission-analyzer.json</a></li><li><a href="configuration-reference.html">Wszystkie opcje modules/permission-analyzer.json</a></li><li><a href="quickstart.html">Szybki start: Editor z blokadami w projekcie GCP (lab, Twoje konto)</a></li><li><a class="on" href="team-guide.html">permission-analyzer — instrukcja dla zespołu</a></li><li><a href="analysis.html">Analiza: zbieranie logów, limity i skala</a></li><li><a href="daily-analysis.html">Codzienna analiza wybranych projektów (analyze daily)</a></li><li><a href="ai.html">Opis AI (na żądanie)</a></li><li><a href="cli.html">Polecenia</a></li></ul></aside>
+<article>
+<h1 id="permission-analyzer--instrukcja-dla-zespołu">permission-analyzer — instrukcja dla zespołu</h1>
+<blockquote>
+<p><strong>W CloudTools:</strong> ekrany są w GUI menedżera (<code>cloudtools gui</code>) → moduł <strong>permission-analyzer</strong>: „Nadaj uprawnienia”, „Projekty”, „Import z projektu”, „Analiza”, „Codzienna analiza”. Każde działanie to polecenie <code>cloudtools permission-analyzer …</code> — GUI pokazuje je pod formularzem, więc to samo zrobisz w terminalu (<a href="cli.html">Polski</a>). Konfiguracja: <code>modules/permission-analyzer.json</code> w repozytorium konfiguracji CloudTools (<a href="configuration.html">Polski</a>); GUI jej nie zapisuje.</p>
+</blockquote>
+<p>🇬🇧 English: <a href="team-guide.en.html">English</a></p>
+<p>Krótka instrukcja codziennej pracy: nadawanie i odbieranie uprawnień w projektach GCP, blokady (deny policies) i wyjątki. Szczegóły techniczne są w dokumentach podlinkowanych na końcu.</p>
+<h2 id="co-robi-narzędzie">Co robi narzędzie</h2>
+<ul>
+<li>Zmienia uprawnienia projektu GCP <strong>jako kod</strong> w repozytorium <code>-iam</code> projektu — nigdy bezpośrednio w GCP.</li>
+<li>Każda zmiana to <strong>Pull Request</strong>. Po akceptacji i scaleniu pipeline repozytorium <code>-iam</code> robi <code>terraform apply</code>.</li>
+<li>Repozytorium <code>-iam</code> jest jedynym źródłem prawdy. Narzędzie nie dotyka stanu Terraform (tfstate).</li>
+<li>Działa z dwoma formatami repozytoriów i sam rozpoznaje, który jest w folderze:</li>
+<li><strong>Terraform</strong> — Wasze moduły Google (<code>terraform-google-iam</code>); narzędzie dopisuje swoje zmiany do <code>pa_iam_project.tf</code>, a Waszych plików nie przepisuje;</li>
+<li><strong>JSON</strong> — pliki <code>iam-bindings/</code>, <code>deny-policies/</code>, <code>delegations/</code>, <code>project/project.json</code>.</li>
+</ul>
+<h2 id="zanim-zaczniesz-raz">Zanim zaczniesz (raz)</h2>
+<ol>
+<li>Zainstaluj CloudTools i moduł permission-analyzer — <a href="onboarding.html">Polski</a>, punkt 1.</li>
+<li>Zaloguj się: <code>az login</code> (repozytoria Azure DevOps) i <code>gcloud auth application-default login</code> (odczyt z GCP: import, analiza, katalog ról).</li>
+<li>Poproś administratora o dostęp do repozytorium konfiguracji CloudTools i repozytoriów <code>-iam</code> (Read, Contribute, Create branch, Contribute to pull requests).</li>
+<li>Utwórz folder roboczy i uruchom GUI <strong>w tym folderze</strong> (foldery środowisk i wyniki analizy powstają w katalogu, w którym uruchomiono GUI):</li>
+</ol>
+<pre><code class="language-bash">mkdir permission-analyzer-workdir &amp;&amp; cd permission-analyzer-workdir
+cloudtools gui
+</code></pre>
+<p>Folder roboczy to Twoja lokalna kopia. Oryginalne repozytorium zmienia się wyłącznie przez PR.</p>
+<h2 id="nadawanie-uprawnień--krok-po-kroku">Nadawanie uprawnień — krok po kroku</h2>
+<p>W GUI wybierz <strong>permission-analyzer → „Nadaj uprawnienia”</strong>:</p>
+<ol>
+<li><strong>Projekt GCP</strong> — wpisz ID projektu, np. <code>pr-dev-wiftest-01</code>, i kliknij <strong>„Wybierz”</strong>. Pod polem zobaczysz środowisko, repozytorium <code>-iam</code>, folder roboczy, format kodu i pliki folderu („Wybierz i sprawdź repozytorium” sprawdza też, czy repozytorium istnieje). Niżej pojawiają się kroki jako przyciski 1–8; każdy krok ma formularz, <strong>polecenie terminala</strong> i przycisk <strong>„Uruchom”</strong> — wynik polecenia widać na bieżąco, a „Przerwij” zatrzymuje je.</li>
+<li><strong>Pobierz z repozytorium</strong> — zawsze na początku; folder roboczy dostaje aktualny stan repozytorium. Kod 3 = w folderze są zmiany lokalne (nie zostały nadpisane).</li>
+<li><strong>Nadaj</strong>:
+   - <strong>Konta (techniczne i osobowe)</strong> — jedno na linię, z rodzajem konta: <code>user:jan.kowalski@firma.pl</code>, <code>group:zespol@firma.pl</code>, <code>serviceAccount:sa-app@projekt.iam.gserviceaccount.com</code>;
+   - <strong>Dodatkowe role</strong> — identyfikatory ról, np. <code>roles/storage.admin</code>. Nazwę z konsoli GCP (np. „Storage Admin”) zamienisz na identyfikator w „Znajdź rolę”;
+   - <strong>„Dodaj kolejne konta i role”</strong> — inne konta z innymi rolami w tym samym zapisie (jeden PR);
+   - <strong>Uprawnienia warunkowe</strong> — kto może nadawać wybrane role innym (delegacja);
+   - <strong>Deny policies (blokady)</strong> — patrz niżej;
+   - <strong>„Podgląd kodu”</strong> — pokazuje dokładnie ten kod, który trafi do PR, niczego nie zapisując.</li>
+</ol>
+<p>Kliknij <strong>„Uruchom”</strong>.
+4. <strong>Odbierz</strong> — opcjonalnie; jeśli nic nie odbierasz, przejdź do następnego kroku.
+5. <strong>Wyjątki od blokad</strong> — wyjątki całego projektu (<code>project.json</code>), opcjonalnie.
+6. <strong>Sprawdź</strong> — walidacja folderu; błędy są opisane z nazwą pola.
+7. <strong>Podgląd zmian</strong> — lista plików i linii, które trafią do repozytorium (nic nie zapisuje).
+8. <strong>Wyślij PR</strong> — narzędzie tworzy gałąź i Pull Request; GUI prosi o potwierdzenie i wcześniej sprawdza gotowość modułu (brak → lista wymagań, jak Zarządzanie → Gotowość).
+9. <strong>Scal PR</strong> — zatwierdzający z grupy <code>sg-pa-platform-approvers</code> akceptuje PR; po scaleniu pipeline <code>-iam</code> nadaje uprawnienia w GCP.</p>
+<p>Krok <strong>„Terraform”</strong> odświeża pliki Terraform narzędzia i robi <code>terraform plan</code> Twoim kontem (tylko tryb lokalny, bez <code>backend.tf</code>).</p>
+<p><strong>Tryb pipeline</strong> (<code>execution.mode: pipeline</code>): „Wyślij PR” i inne działania zmieniające coś poza Twoim komputerem stają się <strong>wnioskiem</strong> — wpisz uzasadnienie i kliknij „Złóż wniosek (PR)” (<code>request create</code>); „Podgląd wniosku” pokazuje go bez zapisu. Zmiany w folderze roboczym (Nadaj, Odbierz) działają jak zwykle.</p>
+<p>Autor wniosku nie może sam zatwierdzić swojego PR.</p>
+<h2 id="odbieranie-uprawnień">Odbieranie uprawnień</h2>
+<p>Krok <strong>„Odbierz”</strong> ma ten sam układ co „Nadaj”:
+- <strong>Konta</strong> i <strong>Role do odebrania</strong>:
+  - konta i role razem — wybrane konta tracą wybrane role;
+  - same konta — konto traci wszystkie role w projekcie;
+  - same role — rola jest odbierana wszystkim kontom.
+- Działa także na uprawnieniach dodanych ręcznie w Waszym kodzie Terraform: narzędzie usuwa tylko tę jedną linię albo wartość, resztę pliku zostawia.
+- Przycisk <strong>„Podgląd kodu”</strong> pokazuje zmianę przed zapisem.
+- Gdy narzędzie nic nie znajdzie, wypisuje, czego szukało, i wszystkie przypisania w folderze (rola, konta, plik i linia).</p>
+<h2 id="blokady-deny-policies-i-wyjątki">Blokady (deny policies) i wyjątki</h2>
+<p>Blokada odbiera wybrane uprawnienia <strong>wszystkim</strong> w projekcie, nawet tym, którzy mają je w roli. Wyjątek zwalnia konto z jednej blokady.</p>
+<ul>
+<li><strong>Nowa blokada:</strong> wpisz „Nazwa blokady” i „Zablokowane uprawnienia”, np. <code>secretmanager.secrets.create</code>. Narzędzie samo zamieni format na <code>secretmanager.googleapis.com/secrets.create</code>.</li>
+<li><strong>Wyjątki dotyczą zawsze jednej blokady:</strong> tej dodawanej w tym samym zapisie albo wybranej przyciskiem <strong>„Wybierz”</strong> na liście blokad. Każda blokada może mieć innych użytkowników; nowa blokada nie dziedziczy wyjątków innych.</li>
+<li><strong>Blokada bez wyjątków:</strong> zostaw pole „Wyjątki od blokad” puste.</li>
+<li><strong>Wszystkie blokady naraz:</strong> wpisz <code>*</code> jako nazwę blokady (tylko dla wyjątków).</li>
+<li><strong>Format wyjątków:</strong> wpisuj jak konta (<code>user:</code>, <code>group:</code>, <code>serviceAccount:</code>); narzędzie zamieni je na format blokad. Możesz też wpisać od razu <code>principal://…</code> albo <code>principalSet://…</code>.</li>
+<li><strong>Odbieranie:</strong> w kroku „Odbierz” wybierz blokadę w „Blokada do zmiany” — wtedy zdejmiesz pojedyncze uprawnienia albo wyjątki tylko z niej. Pole „Blokady do usunięcia (w całości)” usuwa całą blokadę.</li>
+<li><strong>Lista blokad</strong> w sekcji Deny policies pokazuje każdą blokadę folderu roboczego z uprawnieniami i wyjątkami; „Wybierz” wpisuje jej nazwę do pola blokady.</li>
+</ul>
+<p>Konto pipeline (ustawione centralnie) ma wyjątek od wszystkich blokad, żeby mogło zarządzać uprawnieniami. Tego wyjątku nie usuwaj.</p>
+<h2 id="wdrożenie-propozycji-z-analizy">Wdrożenie propozycji z analizy</h2>
+<p>Raport codziennej analizy kończy się sekcją <strong>„Proponowane rozwiązanie”</strong>. Żeby ją wdrożyć: <strong>„Analiza”</strong> → projekt → krok <strong>„Zastosuj propozycję”</strong> → najpierw tryb <code>code</code> (kod do przejrzenia w <code>pa_proposal/&lt;env&gt;</code>, nic nie trafia do PR) → po przejrzeniu tryb <code>pr</code> z zaznaczonym „Przeanalizowałem propozycję” → potem <strong>„Nadaj uprawnienia”</strong> → Sprawdź, Podgląd zmian, Wyślij PR. Przypisania dodane ręcznie (poza repozytorium <code>-iam</code>) trzeba odebrać ręcznie — narzędzie je wypisuje.</p>
+<h2 id="gdy-po-zmianie-coś-przestało-działać">Gdy po zmianie coś przestało działać</h2>
+<p>Codzienna analiza pokazuje w propozycji sekcję <strong>„Odmowy”</strong> — także te, które pojawiły się po zmianie uprawnień. Szybki powrót: <strong>„Analiza”</strong> → projekt → krok <strong>„Przywróć po odmowach”</strong> → „Uruchom” (albo najpierw „Podgląd kodu”). Narzędzie nada najmniejszą rolę z brakującym uprawnieniem; dalej w „Nadaj uprawnienia” zwykłe Sprawdź, Podgląd zmian i Wyślij PR. Szczegóły: <a href="daily-analysis.html#szybki-powrót-po-odmowach">Polski</a>.</p>
+<h2 id="zasady">Zasady</h2>
+<ul>
+<li>Zmiany w repozytoriach <code>-iam</code> tylko przez PR z narzędzia albo przez Wasz zwykły proces PR — nigdy bezpośrednio w GCP.</li>
+<li>Role custom mają prefiks <code>cr_</code>.</li>
+<li>Narzędzie nie włącza API w projektach GCP.</li>
+<li>Bez haseł i tokenów (PAT): logowanie federacyjne (<code>az login</code>, Workload Identity Federation).</li>
+<li>Przed każdą zmianą: „Pobierz z repozytorium”, żeby pracować na aktualnym stanie.</li>
+</ul>
+<h2 id="częste-sytuacje">Częste sytuacje</h2>
+<table>
+<thead>
+<tr>
+<th>Komunikat albo sytuacja</th>
+<th>Co zrobić</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Formularz pamięta wpisy z poprzedniego kroku</td>
+<td>wartości są pamiętane dla projektu do przeładowania strony; usuń je w polach albo przeładuj stronę</td>
+</tr>
+<tr>
+<td>„Formularz Odbierz uprawnienia jest pusty”</td>
+<td>wpisz, co odebrać, albo przejdź do następnego kroku</td>
+</tr>
+<tr>
+<td>„Trwa inne uruchomienie”</td>
+<td>GUI uruchamia jedno polecenie naraz — poczekaj albo kliknij „Przerwij”</td>
+</tr>
+<tr>
+<td>Kod 4 w wyniku polecenia</td>
+<td>tryb pipeline (złóż wniosek) albo brak gotowości modułu — Zarządzanie → Gotowość</td>
+</tr>
+<tr>
+<td>„Nie znaleziono takich przypisań”</td>
+<td>porównaj pisownię z listą „Przypisania w folderze” pod komunikatem</td>
+</tr>
+<tr>
+<td>„Wyjątki od blokad: wybierz blokadę”</td>
+<td>wybierz blokadę przyciskiem „Wybierz” albo wpisz <code>*</code> dla wszystkich</td>
+</tr>
+<tr>
+<td>„Kto może nadawać role” bez ról</td>
+<td>uzupełnij „Role do nadawania” albo wyczyść „Kto może nadawać role”</td>
+</tr>
+<tr>
+<td>„Twoje zmiany z poprzedniego zapisu są już w folderze”</td>
+<td>przejdź do „Sprawdzenie”, „Podgląd zmian” i „Wyślij PR”</td>
+</tr>
+<tr>
+<td>PR pokazuje „brak zmian”</td>
+<td>folder ma to samo co repozytorium — zmiana jest już scalona albo nic nie zapisano</td>
+</tr>
+<tr>
+<td>Konflikt z cudzą zmianą po „Pobierz z repozytorium”</td>
+<td>Twoja wersja jest w <code>.permission-analyzer/backup/&lt;data&gt;/</code>; formularz zastosujesz ponownie na aktualnym stanie</td>
+</tr>
+<tr>
+<td>„ignored keys outside local_allowed”</td>
+<td>informacja: plik lokalny CloudTools (<code>local.json</code>) ustawia klucze zablokowane centralnie; usuń je z pliku lokalnego</td>
+</tr>
+</tbody>
+</table>
+<p>Ukryty folder <code>.permission-analyzer/</code> w folderze roboczym to stan narzędzia (kopia repozytorium do porównań, ostatni zapis). Nigdy nie trafia do PR.</p>
+<h2 id="gdzie-dalej">Gdzie dalej</h2>
+<ul>
+<li><a href="quickstart.html">Polski</a> — przykład krok po kroku, tryb labowy</li>
+<li>terraform-repositories.md — jak narzędzie zmienia Wasz kod Terraform</li>
+<li>env-folder.md — format JSON i blokady w szczegółach</li>
+<li>pipeline-mode.md — tryb pipeline, zatwierdzający, aktualizacja</li>
+<li><a href="requirements.html">Polski</a> — wymagane uprawnienia</li>
+</ul>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

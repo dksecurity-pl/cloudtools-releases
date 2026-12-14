@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudTools — start krok po kroku — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Dokumentacja · dksecurity.pl</span><nav><a href="../index.html">Wszystkie części</a><a href="../../#pl">Instalacja</a><a href="index.en.html">English</a></nav></header>
+<aside><h2>CloudTools — menedżer</h2><ul><li><a class="on" href="index.html">CloudTools — start krok po kroku</a></li><li><a href="config-template/README.html">Szablon repozytorium konfiguracji CloudTools</a></li><li><a href="configuration-examples.html">Konfiguracja CloudTools na przykładach</a></li><li><a href="pipelines.html">CloudTools w pipeline&#x27;ach (Azure DevOps i GitHub Actions)</a></li></ul></aside>
+<article>
+<h1 id="cloudtools--start-krok-po-kroku">CloudTools — start krok po kroku</h1>
+<p>🇬🇧 English: <a href="index.en.html">English</a></p>
+<p>CloudTools to jeden <strong>menedżer</strong> (polecenie <code>cloudtools</code> i GUI w przeglądarce, działające lokalnie na Twoim komputerze)
+oraz <strong>moduły</strong> instalowane z podpisanego katalogu dksecurity.pl. Każdy moduł działa po wgraniu licencji, która go
+obejmuje. Ustawienia całej organizacji są w jednym <strong>repozytorium konfiguracji</strong> (git), wspólnym dla wszystkich osób
+i pipeline'ów.</p>
+<table>
+<thead>
+<tr>
+<th>Moduł</th>
+<th>Do czego</th>
+<th>Przewodnik</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>platform-foundation</td>
+<td>landing zone w Azure (state Terraform, agenci pipeline'ów), firmowe moduły Terraform, reguły Sentinel</td>
+<td><a href="../platform-foundation/index.html">platform-foundation</a></td>
+</tr>
+<tr>
+<td>project-vending</td>
+<td>nowe workloady: repozytoria, tożsamości, uprawnienia i pipeline'y w Azure DevOps / GitHub</td>
+<td><a href="../project-vending/index.html">project-vending</a></td>
+</tr>
+<tr>
+<td>permission-analyzer</td>
+<td>uprawnienia Google Cloud: analiza logów, węższe role, zmiany jako Terraform w Pull Requestach</td>
+<td><a href="../permission-analyzer/index.html">permission-analyzer</a></td>
+</tr>
+</tbody>
+</table>
+<p>Moduły są niezależne — instalujesz tylko te, których potrzebujesz. Kolejność, gdy używasz kilku: platform-foundation →
+project-vending → permission-analyzer.</p>
+<h2 id="0-wymagania-wstępne">0. Wymagania wstępne</h2>
+<p><strong>Stanowisko (komputer osoby, która konfiguruje):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Co</th>
+<th>Wymaganie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>system</td>
+<td>Windows 10/11 (x64 albo ARM64), macOS (Apple Silicon), Linux x64</td>
+</tr>
+<tr>
+<td>sieć</td>
+<td>dostęp HTTPS do <code>dksecurity-pl.github.io</code> i <code>github.com</code> (paczki CloudTools) oraz <code>pypi.org</code> (biblioteki); bez internetu — lustro katalogu i indeksu (<code>catalog_url</code>, <code>index_url</code> w <a href="configuration-examples.html">przykładach konfiguracji</a>)</td>
+</tr>
+<tr>
+<td>git</td>
+<td>dostęp do repozytorium konfiguracji (Azure DevOps albo GitHub)</td>
+</tr>
+<tr>
+<td>narzędzia chmur</td>
+<td>zależnie od modułów: Azure CLI (<code>az</code>), Google Cloud CLI (<code>gcloud</code>), GitHub CLI (<code>gh</code>) — listę podaje przewodnik modułu</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Organizacja:</strong></p>
+<ul>
+<li>tenant Entra ID (Azure) albo organizacja Google Cloud — zależnie od modułów; ich identyfikatory wpisujesz w
+  <code>cloudtools.json</code> (<code>environments</code>), a licencja musi je obejmować;</li>
+<li>organizacja Azure DevOps albo GitHub — tu powstanie repozytorium konfiguracji (i w trybie pipeline — pipeline platformy);</li>
+<li>licencja CloudTools (plik <code>.license</code> od dksecurity.pl) — jedna na tenanty, organizacje GCP i moduły.</li>
+</ul>
+<p>Uprawnienia do kont, ról i API, których potrzebują moduły, CloudTools sprawdza sam (strona <strong>Gotowość</strong>) i daje gotowe
+skrypty dla administratorów — patrz krok 6.</p>
+<h2 id="1-instalacja-menedżera">1. Instalacja menedżera</h2>
+<p>Strona instalacji: <a href="https://dksecurity-pl.github.io/cloudtools-releases/">dksecurity-pl.github.io/cloudtools-releases</a>.</p>
+<pre><code class="language-powershell"># Windows (PowerShell)
+powershell -ExecutionPolicy Bypass -c &quot;irm https://dksecurity-pl.github.io/cloudtools-releases/install.ps1 | iex&quot;
+</code></pre>
+<pre><code class="language-bash"># macOS / Linux
+curl -LsSf https://dksecurity-pl.github.io/cloudtools-releases/install.sh | sh
+</code></pre>
+<p>Skrypt instaluje <code>uv</code> (jeśli go nie ma) i menedżera w profilu użytkownika, potem otwiera GUI. Później: <code>cloudtools gui</code>.
+W GUI w menu <strong>Zarządzanie → Start środowiska</strong> jest kreator, który prowadzi przez kroki 2–7 i pokazuje stan każdego z nich.
+To samo w terminalu: <code>cloudtools setup</code>.</p>
+<h2 id="2-repozytorium-konfiguracji">2. Repozytorium konfiguracji</h2>
+<ol>
+<li>Załóż repozytorium git (np. <code>cloudtools-config</code>) w Azure DevOps albo GitHub, z gałęzią <code>main</code>.</li>
+<li>Skopiuj szablony: <code>cloudtools.json</code> i <code>modules/&lt;moduł&gt;.json</code> dla modułów, które instalujesz — szablony z opisem
+   każdej opcji: <a href="config-template/README.html">szablon repozytorium konfiguracji</a> oraz przewodniki modułów.</li>
+<li>Wpisz swoje środowisko (<code>environments</code>: tenant Entra ID, organizacja GCP, organizacja Azure DevOps) i platformę kodu
+   (<code>scm.platform</code>: <code>azure-devops</code> albo <code>github</code>). Przykłady: <a href="configuration-examples.html">konfiguracja na przykładach</a>.</li>
+<li>Sprawdź i wypchnij: <code>cloudtools --config-dir . config validate</code>, commit, push.</li>
+<li>W GUI: <strong>Konfiguracja centralna</strong> → adres repozytorium (albo <code>cloudtools settings set config.url &lt;adres&gt;</code>).</li>
+</ol>
+<p>Kolejne zmiany konfiguracji — przez Pull Request do tego repozytorium.</p>
+<h2 id="3-licencja">3. Licencja</h2>
+<p>GUI → <strong>Licencja → Wgraj licencję</strong> (plik od dksecurity.pl). Dla całej organizacji lepiej: plik <code>cloudtools.license</code>
+w repozytorium konfiguracji — wtedy mają go wszyscy i pipeline'y (w pipeline'ach także sekret <code>CLOUDTOOLS_LICENSE</code>).</p>
+<h2 id="4-moduły">4. Moduły</h2>
+<p>GUI → <strong>Dodaj moduł</strong> (katalog: opis modułu i zmiany wersji) albo <code>cloudtools modules install &lt;moduł&gt;</code>. Moduł bez
+licencji instaluje się, ale jest zablokowany. Przypięte wersje dla całej firmy: <code>versions</code> w <code>cloudtools.json</code>.</p>
+<h2 id="5-tryb-pracy-modułów">5. Tryb pracy modułów</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>lab (<code>execution.mode: local</code>)</th>
+<th>pipeline (<code>execution.mode: pipeline</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>kto wykonuje zmiany</td>
+<td>Twoje konto, z tego komputera</td>
+<td>konta techniczne w pipeline'ie platformy (federacja, bez haseł)</td>
+</tr>
+<tr>
+<td>zatwierdzanie</td>
+<td>brak</td>
+<td>wniosek w Pull Requeście → sprawdzenie (plan) → zatwierdzenie → wykonanie (apply)</td>
+</tr>
+<tr>
+<td>dla kogo</td>
+<td>test, lab, jedna osoba</td>
+<td>zespół, produkcja</td>
+</tr>
+</tbody>
+</table>
+<p>Kreator, krok „Tryb pracy modułów”, przełącza tryb modułu: daje fragment JSON do Pull Requestu (albo zapisuje plik, gdy
+repozytorium konfiguracji jest lokalnym folderem). W terminalu: <code>cloudtools setup mode &lt;moduł&gt; lab|pipeline</code>.</p>
+<h2 id="6-konta-i-uprawnienia-gotowość">6. Konta i uprawnienia (Gotowość)</h2>
+<p>GUI → <strong>Gotowość</strong> (albo <code>cloudtools ready</code>) pokazuje każde wymaganie modułów: konta techniczne, role, API, federację,
+z obszarem administratora (Entra ID, Azure DevOps, Azure, GCP, GitHub).</p>
+<ul>
+<li><strong>Załóż</strong> — CloudTools wykonuje brakujący element Twoim kontem (po potwierdzeniu), gdy masz uprawnienia.</li>
+<li><strong>Skrypty dla administratorów</strong> — <code>cloudtools ready --script &lt;obszar&gt;</code> (bash) albo <code>--shell ps</code> (PowerShell): każdy
+  administrator uruchamia skrypt swojego obszaru. Skrypty tylko tworzą (istniejące elementy pomijają), bez haseł i kluczy.</li>
+</ul>
+<p>Wymaganie spełnione = zielone. Stan „nie wiadomo” zwykle znaczy, że nie jesteś zalogowany (<code>az login</code>, <code>gcloud auth login</code>).</p>
+<h2 id="7-pipeline-platformy-tylko-tryb-pipeline">7. Pipeline platformy (tylko tryb pipeline)</h2>
+<p>Jeden pipeline w repozytorium konfiguracji wykonuje wnioski wszystkich modułów. Plik kroków CloudTools:
+<code>cloudtools ci setup --platform azure-devops</code> albo <code>--platform github</code> (też w kreatorze, krok 5). Opis:
+<a href="pipelines.html">CloudTools w pipeline'ach</a>. Gotowość sprawdza definicję pipeline'u, środowiska, zatwierdzających
+i połączenia kont.</p>
+<h2 id="8-aktualizacje">8. Aktualizacje</h2>
+<p>GUI → <strong>Aktualizacje</strong>: menedżer i każdy moduł osobno, z paskiem postępu; poprzednia wersja modułu zostaje na dysku
+(<strong>Poprzednia wersja</strong>). W terminalu: <code>cloudtools self-update apply</code>, <code>cloudtools modules update --all</code>.</p>
+<h2 id="pomoc">Pomoc</h2>
+<p><code>cloudtools doctor</code> (diagnostyka), GUI → <strong>Diagnostyka</strong>. Kontakt: biuro@dksecurity.pl.</p>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

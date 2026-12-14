@@ -1,0 +1,31 @@
+{
+  "$schema": "./schemas/cloudtools.schema.json",
+  "schema_version": 1,
+  "language": "pl",
+  "environments": {
+    "prod": {
+      "label": "Produkcja",
+      "tenant_id": "00000000-0000-0000-0000-000000000000",
+      "gcp_org_id": "123456789012",
+      "ado_org_url": "https://dev.azure.com/ORGANIZACJA/"
+    }
+  },
+  "default_environment": "prod",
+  "scm": {
+    "platform": "azure-devops",
+    "url": "https://dev.azure.com/ORGANIZACJA/"
+  },
+  "channel": "stable",
+  "versions": {
+    "cloudtools": "1.6.*",
+    "permission-analyzer": "0.2.*"
+  },
+  "catalog_url": null,
+  "index_url": null,
+  "locked": [],
+  "local_allowed": null,
+  "enforce": false,
+  "allow_local_override": true,
+  "identities": {},
+  "ui_overrides": {}
+}

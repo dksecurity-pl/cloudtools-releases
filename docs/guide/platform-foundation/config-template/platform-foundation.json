@@ -1,0 +1,257 @@
+{
+  "$schema": "../schemas/platform-foundation.schema.json",
+  "schema_version": 1,
+  "local_allowed": null,
+  "organization": {
+    "ado_org_url": "",
+    "tenant_id": ""
+  },
+  "auth": {
+    "mode": "auto"
+  },
+  "github": {
+    "org": null,
+    "api_url": "https://api.github.com",
+    "auth": "auto",
+    "token_env": "GITHUB_TOKEN",
+    "app": {
+      "app_id": null,
+      "installation_id": null,
+      "private_key_path": null,
+      "private_key_secret": null
+    },
+    "repo_visibility": "private",
+    "teams": {
+      "source": "entra-sync",
+      "repo_types": [
+        "infra"
+      ],
+      "user_mapping_file": "github-users.yaml",
+      "permissions": {
+        "readonly": "pull",
+        "readwrite": "push",
+        "approvers": "pull"
+      },
+      "reviewers_role": "approvers"
+    },
+    "features": {
+      "environment_reviewers": true,
+      "main_ruleset": true,
+      "required_approvals": 1
+    },
+    "workflow": {
+      "repository": "dksecurity-pl/terraform-workflows",
+      "ref": "v1",
+      "gcp_path": ".github/workflows/deploy-landing-zone-gcp.yml",
+      "azure_path": ".github/workflows/deploy-landing-zone-azure.yml"
+    },
+    "gcp_workload_identity_provider": "",
+    "plan_secret_name": "PLAN_ENCRYPTION_KEY",
+    "manage_repositories": false,
+    "risk_accepted_by": "",
+    "risk_accepted_at": ""
+  },
+  "audit": {
+    "enabled": true,
+    "log_file": "cloud-tools-audit.log",
+    "inventory_file": "cloud-tools-inventory.md",
+    "landing_zone_log_folder": "cloud-tools-logs/landing-zone",
+    "push_to_records": true
+  },
+  "central": {
+    "config": null,
+    "config_path": "cloud-tools.yaml",
+    "config_ref": "main",
+    "allow_local_override": true,
+    "records": null,
+    "records_branch": "main",
+    "records_folder": "",
+    "keep_local": true,
+    "sentinel_rules": null,
+    "sentinel_rules_ref": ""
+  },
+  "terraform_modules": {
+    "version": "1.0.0",
+    "tag_prefix": "v",
+    "repository": null,
+    "repository_prefix": "terraform-azurerm-",
+    "modules": {},
+    "ci": false,
+    "auto_tag": false,
+    "ci_pool": "",
+    "moved_blocks": true,
+    "tags": {
+      "module_name_key": "module-name",
+      "module_version_key": "module-version",
+      "ignore": []
+    },
+    "environments": [
+      "prod",
+      "preprod",
+      "test",
+      "dev",
+      "lab"
+    ],
+    "regions": [],
+    "naming": {},
+    "resource_group_extra_names": [],
+    "network": {
+      "egress": "firewall",
+      "firewall_ip": "",
+      "dns_servers": [],
+      "flow_logs_storage_prefix": "saprodnw"
+    },
+    "log_analytics": {
+      "resource_id": "",
+      "workspace_id": "",
+      "location": ""
+    }
+  },
+  "landing_zone": {
+    "name": "",
+    "cloud": "azure",
+    "repository": null,
+    "environment": "prod",
+    "workload": "tfstate",
+    "location": "westeurope",
+    "subscription_id": "",
+    "tenant_id": "",
+    "identity": {
+      "mode": "user",
+      "client_id": "",
+      "app_name": "ado-lz-prod-tfstate",
+      "tenant_id": "",
+      "secret": "key-vault",
+      "key_vault_url": "",
+      "key_vault_secret": "",
+      "gcp_secret": ""
+    },
+    "operator_ip": "",
+    "log_analytics": "dedicated",
+    "import_stage0": true,
+    "module_versions": "latest",
+    "role_model": "contributor",
+    "locks": true,
+    "folder": "landing-zone",
+    "terraform_binary": "",
+    "names": {},
+    "network": {
+      "address_space": "10.20.0.0/23",
+      "subnet_agents": "",
+      "subnet_private_endpoints": "",
+      "subnet_security": "",
+      "private_dns": "own",
+      "blob_private_dns_zone_id": "",
+      "vault_private_dns_zone_id": "",
+      "flow_logs_storage_account_id": "",
+      "egress": "nat_gateway",
+      "extra_rules": []
+    },
+    "security": {
+      "activity_log": true,
+      "cmek": true,
+      "cmek_key_id": "",
+      "cmek_key_vault_id": "",
+      "sentinel": {
+        "enabled": true,
+        "rules": {}
+      },
+      "alerts": {
+        "enabled": true,
+        "channel": "acs",
+        "recipients": [],
+        "data_location": "Europe",
+        "sentinel_principal_id": ""
+      }
+    },
+    "storage_accounts": [],
+    "agents": {
+      "enabled": true,
+      "projects": [],
+      "maximum_concurrency": 2,
+      "vm_size": "Standard_D2ads_v5",
+      "images": [
+        "ubuntu-24.04"
+      ],
+      "devops_infrastructure_principal_id": "",
+      "standby": "",
+      "standby_preference": "MostCostEffective",
+      "standby_schedule": {
+        "scheme": "all-week",
+        "count": 1,
+        "start": "08:00",
+        "end": "18:00",
+        "time_zone": "UTC"
+      },
+      "agent_reuse_minutes": 0
+    },
+    "service_connection": "ado-lz-prod-tfstate",
+    "approval": "manual",
+    "approvers": [],
+    "github_runner": "ubuntu-latest",
+    "tags": {}
+  },
+  "landing_zones": [],
+  "state": {
+    "backend": "azurerm",
+    "azurerm": {
+      "storage_accounts": {}
+    },
+    "gcs": {
+      "buckets": {},
+      "folder_role": "roles/storage.objectUser"
+    },
+    "presets": {}
+  },
+  "execution": {
+    "mode": "local",
+    "allow_local": true,
+    "platform": {
+      "scm": "azure-devops",
+      "repository": "",
+      "branch": "main",
+      "requests_folder": "requests/platform-foundation",
+      "project": "CloudTools",
+      "pipeline": "cloudtools-platform",
+      "plan_environment": "platform-plan",
+      "apply_environment": "platform-apply",
+      "approvers_group": "sg-ct-platform-approvers",
+      "admins_group": "sg-ct-platform-admins",
+      "tenant_id": "",
+      "package": "",
+      "management_group": "",
+      "executors": {
+        "ado": {
+          "client_id": "",
+          "service_connection": "",
+          "plan_client_id": "",
+          "plan_service_connection": ""
+        },
+        "entra": {
+          "client_id": "",
+          "service_connection": "",
+          "plan_client_id": "",
+          "plan_service_connection": ""
+        },
+        "azure": {
+          "client_id": "",
+          "service_connection": "",
+          "plan_client_id": "",
+          "plan_service_connection": ""
+        },
+        "gcp": {
+          "service_account": "",
+          "plan_service_account": "",
+          "workload_identity_provider": "",
+          "service_connection": ""
+        },
+        "github": {
+          "client_id": "",
+          "service_connection": "",
+          "plan_client_id": "",
+          "plan_service_connection": ""
+        }
+      }
+    }
+  }
+}

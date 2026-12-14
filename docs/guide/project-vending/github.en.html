@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub as the repository platform (Phase 4) — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../index.en.html">All parts</a><a href="../../#en">Installation</a><a href="github.html">Polski</a></nav></header>
+<aside><h2>Project vending</h2><ul><li><a href="index.en.html">project-vending — step-by-step guide</a></li><li><a href="requirements.en.html">Requirements: what to know and prepare before using cloud-tools</a></li><li><a href="permissions.en.html">Required permissions</a></li><li><a href="identities.en.html">Accounts and permissions: who does what</a></li><li><a href="pipeline-mode.en.html">Pipeline mode: configuration and technical accounts step by step</a></li><li><a class="on" href="github.en.html">GitHub as the repository platform (Phase 4)</a></li></ul></aside>
+<article>
+<h1 id="github-as-the-repository-platform-phase-4">GitHub as the repository platform (Phase 4)</h1>
+<p>🇵🇱 Polski: <a href="github.html">Polski</a></p>
+<p>The same workload configuration, naming conventions and rules (create only, environment through a PR) as in Azure DevOps, but the repositories and workflows are created in GitHub. Decisions: ADR-0009, ADR-0010.</p>
+<h2 id="choosing-the-platform">Choosing the platform</h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>by default</td>
+<td><code>scm.platform: github</code> in <code>cloudtools.json</code> (default <code>azure-devops</code>)</td>
+</tr>
+<tr>
+<td>in a single run</td>
+<td><code>cloudtools project-vending apply pr-test-xyz-01 --scm github</code></td>
+</tr>
+<tr>
+<td>in the request file</td>
+<td><code>scm: github</code></td>
+</tr>
+<tr>
+<td>in the GUI</td>
+<td>the <em>Azure DevOps / GitHub</em> switch above the form</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-is-created">What is created</h2>
+<table>
+<thead>
+<tr>
+<th>Azure DevOps</th>
+<th>GitHub</th>
+<th>Task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>repository + skeleton</td>
+<td>repository in the organization (private or internal) + skeleton</td>
+<td>G10</td>
+</tr>
+<tr>
+<td>groups <code>sg-ado-…</code></td>
+<td>teams <code>&lt;repo&gt;-readonly / readwrite / approvers</code> (types from <code>github.teams.repo_types</code>, default <code>-infra</code>) and Entra ID groups <code>sg-gh-&lt;repo&gt;-&lt;role&gt;</code></td>
+<td>G11</td>
+</tr>
+<tr>
+<td>group members</td>
+<td>team members added from Entra ID groups (<code>entra-sync</code>)</td>
+<td>G14</td>
+</tr>
+<tr>
+<td>group permissions</td>
+<td>team permissions on the repository (<code>pull</code> / <code>push</code> / <code>pull</code>)</td>
+<td>G12</td>
+</tr>
+<tr>
+<td>project branch policies</td>
+<td>a ruleset on the default branch: only through a PR, no deletion or force push</td>
+<td>G13</td>
+</tr>
+<tr>
+<td>Entra ID groups <code>sg-wif-int-…</code></td>
+<td>the same</td>
+<td>T20</td>
+</tr>
+<tr>
+<td>app registration + service principal</td>
+<td>the same (no secrets)</td>
+<td>T21, T22</td>
+</tr>
+<tr>
+<td>service connection + federated credential <code>sc://…</code></td>
+<td>OIDC federated credentials <code>repo:&lt;org&gt;/&lt;repo&gt;:environment:&lt;env&gt;</code> and <code>…:&lt;env&gt;-plan</code></td>
+<td>G24</td>
+</tr>
+<tr>
+<td>role on the state container</td>
+<td>the same (<code>state.backend: gcs</code>: a folder in a GCS bucket, S24–S26, no app registration for GCP projects; ADR-0012)</td>
+<td>T25 / S24–S26</td>
+</tr>
+<tr>
+<td>plan → apply approval, pipeline authorizations</td>
+<td>Environments <code>&lt;env&gt;-plan</code> (no approvers) and <code>&lt;env&gt;</code> (approvers <code>approvers</code>, only <code>main</code>)</td>
+<td>G26</td>
+</tr>
+<tr>
+<td>variable group with <code>planEncryptionKey</code></td>
+<td>the <code>PLAN_ENCRYPTION_KEY</code> secret in both Environments (the same key)</td>
+<td>G27</td>
+</tr>
+<tr>
+<td>PR with <code>.azure-pipelines/deploy-&lt;env&gt;.yml</code></td>
+<td>PR with <code>.github/workflows/deploy-&lt;env&gt;.yml</code></td>
+<td>G29</td>
+</tr>
+<tr>
+<td>pipeline folder and definition after the merge</td>
+<td><strong>nothing</strong>: the workflow works right after the PR merge</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>There is no need to run the tool again after the PR merge.</p>
+<h2 id="teams-and-entra-id-groups">Teams and Entra ID groups</h2>
+<p>For each repository whose type is in <code>github.teams.repo_types</code> (default <code>[infra]</code>, like groups in Azure DevOps) three teams with permissions on the repository are created (G11, G12):</p>
+<table>
+<thead>
+<tr>
+<th>Team</th>
+<th>Permission (<code>github.teams.permissions</code>)</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;repo&gt;-readonly</code></td>
+<td><code>pull</code></td>
+<td>read</td>
+</tr>
+<tr>
+<td><code>&lt;repo&gt;-readwrite</code></td>
+<td><code>push</code></td>
+<td>changes through a PR</td>
+</tr>
+<tr>
+<td><code>&lt;repo&gt;-approvers</code></td>
+<td><code>pull</code></td>
+<td>approving apply in the <code>&lt;env&gt;</code> Environment (<code>github.teams.reviewers_role</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="where-members-come-from-githubteamssource">Where members come from: <code>github.teams.source</code></h3>
+<p>A setting in <code>modules/project-vending.json</code> (for the whole configuration, not a single workload). In the GUI: GitHub → Repository access → "Where do team members come from?".</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Team members</th>
+<th>Groups in Entra ID</th>
+<th>Requires</th>
+<th>How to add a person</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>entra-sync</code> (default)</td>
+<td>copied by cloud-tools from the Entra ID group</td>
+<td><code>sg-gh-&lt;team&gt;</code> (member source)</td>
+<td>any GitHub plan; an e-mail → login mapping file; a free seat in the organization for people outside it</td>
+<td>add to the group in Entra ID, enter the login (GitHub → Users), Synchronize</td>
+</tr>
+<tr>
+<td><code>github</code></td>
+<td>managed in GitHub</td>
+<td>not created</td>
+<td>any GitHub plan</td>
+<td>GUI: GitHub → Repository access → login next to the team → "Add"; terminal: <code>cloudtools project-vending github members add &lt;team&gt; &lt;login&gt;</code>; or in GitHub: team → Add a member</td>
+</tr>
+<tr>
+<td><code>entra-team-sync</code></td>
+<td>synchronized by GitHub (team sync)</td>
+<td><code>sg-gh-&lt;team&gt;</code> linked to the team</td>
+<td>GitHub Enterprise Cloud with team sync</td>
+<td>add to the group in Entra ID; GitHub syncs by itself</td>
+</tr>
+<tr>
+<td><code>entra-emu</code></td>
+<td>from external groups (SCIM)</td>
+<td><code>sg-gh-&lt;team&gt;</code> assigned to the GitHub EMU application</td>
+<td>Enterprise Managed Users</td>
+<td>add to the group in Entra ID</td>
+</tr>
+</tbody>
+</table>
+<p>Examples:</p>
+<pre><code class="language-yaml"># 1) Members from Entra ID, synchronized by cloud-tools (any GitHub plan)
+github:
+  teams:
+    source: entra-sync
+    repo_types: [infra]                  # which repositories get teams
+    user_mapping_file: github-users.yaml # Entra ID e-mail → GitHub login
+</code></pre>
+<pre><code class="language-yaml"># 2) Teams only in GitHub, without Entra ID (you add members in the GUI, the terminal or GitHub)
+github:
+  teams:
+    source: github
+    repo_types: [infra]
+</code></pre>
+<pre><code class="language-yaml"># 3) GitHub Enterprise Cloud: linking teams with Entra ID groups through team sync
+github:
+  teams:
+    source: entra-team-sync
+</code></pre>
+<p>Changing <code>source</code> affects new teams and how members are managed; existing teams and their members stay.</p>
+<h3 id="members-with-source-github">Members with <code>source: github</code></h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>GUI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cloudtools project-vending github members list [--team &lt;text&gt;]</code></td>
+<td>GitHub → Repository access (table)</td>
+</tr>
+<tr>
+<td><code>cloudtools project-vending github members add &lt;team&gt; &lt;login&gt;</code></td>
+<td>login next to the team → "Add"</td>
+</tr>
+<tr>
+<td><code>cloudtools project-vending github members remove &lt;team&gt; &lt;login&gt;</code></td>
+<td>✕ next to the person</td>
+</tr>
+</tbody>
+</table>
+<p>A person outside the organization gets an invitation and takes a seat in the GitHub plan.</p>
+<h3 id="entra-sync-synchronization-adr-0011"><code>entra-sync</code> synchronization (ADR-0011)</h3>
+<p>The Entra ID group name is the GitHub team name with the <code>sg-gh-</code> prefix (patterns <code>github_team</code> and <code>github_team_group</code> in <code>naming.yaml</code>), e.g. team <code>pr-all-xyz-01-infra-readonly</code> ↔ group <code>sg-gh-pr-all-xyz-01-infra-readonly</code>. The prefix distinguishes GitHub team groups from other groups in Entra ID (<code>sg-wif-int-…</code>, <code>sg-ado-…</code>).</p>
+<ol>
+<li><strong>Mapping file</strong> (<code>github.teams.user_mapping_file</code>, default <code>github-users.yaml</code> in the CloudTools configuration repository (next to <code>cloudtools.json</code>; a relative path is resolved from that repository); created by <code>cloud-tools init</code> or <code>cloudtools project-vending github init-users</code>):</li>
+</ol>
+<p><code>yaml
+   users:
+     jan.kowalski@firma.pl: jkowalski     # UPN or e-mail from Entra ID → GitHub login
+     anna.nowak@firma.pl: anowak</code></p>
+<p>Each person on a separate line, indented (2 spaces) and with a colon after the address. Writing <code>users: jan@firma.pl jkowalski</code> on one line is wrong: <code>cloudtools project-vending github users repair</code> or the button in the GUI fixes it. The simplest way is to add entries in the GUI (GitHub → Users) or with <code>cloudtools project-vending github users add</code>; the format is then always right.</p>
+<p>Entra ID does not know GitHub logins, so a mapping is needed. Matching by UPN or e-mail, case-insensitive. People without an entry are skipped and reported.
+2. <strong>You add members in Entra ID</strong> to the groups <code>sg-gh-&lt;repo&gt;-&lt;role&gt;</code> (also through nested groups).
+   Editing the file: <code>cloudtools project-vending github users add &lt;e-mail&gt; &lt;login&gt;</code>, <code>… remove &lt;e-mail&gt;</code>, <code>… list</code> or in the GUI: GitHub → Users.
+3. <strong>Synchronization</strong> (in the GUI: GitHub → Teams):
+   - during <code>cloudtools project-vending apply</code> for a target (task G14),
+   - on request: <code>cloudtools project-vending github sync-teams pr-test-xyz-01</code>, for selected teams: <code>cloudtools project-vending github sync-teams --team pr-all-xyz-01-infra-readonly</code> or for all: <code>cloudtools project-vending github sync-teams --all</code>,
+   - on a schedule: <code>cloudtools project-vending github sync-teams --all --yes</code> in a pipeline (e.g. hourly).
+4. <strong>Rules</strong>:
+   - missing people are added; a person outside the organization gets an invitation to the organization (membership after acceptance; running again does not send a second invitation),
+   - people in a team who are not in the group are <strong>only reported</strong>; only <code>--prune</code> removes them,
+   - an error for one person (e.g. a typo in the login) does not stop the others,
+   - adding a person from outside the organization takes a seat in the GitHub plan; when all seats are taken, GitHub refuses (the tool warns and suggests: Settings → Billing and plans → Add seats),
+   - <code>--dry-run</code> shows the differences without changes.</p>
+<p><code>cloudtools project-vending github sync-teams --all</code> covers organization teams with a role (<code>readonly</code>, <code>readwrite</code>, <code>approvers</code>) for which the Entra ID group <code>sg-gh-&lt;team&gt;</code> exists. Other teams are skipped.</p>
+<h2 id="features-depending-on-the-github-plan">Features depending on the GitHub plan</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Plan for private repositories</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>github.features.environment_reviewers</code></td>
+<td><code>true</code></td>
+<td>Team / Enterprise</td>
+</tr>
+<tr>
+<td><code>github.features.main_ruleset</code></td>
+<td><code>true</code></td>
+<td>Team / Enterprise</td>
+</tr>
+<tr>
+<td><code>github.features.required_approvals</code></td>
+<td><code>1</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><code>cloudtools project-vending preflight</code> reads the organization plan and warns when enabled features will not work (e.g. the Free plan with private repositories).</p>
+<h2 id="the-tools-sign-in-to-github">The tool's sign-in to GitHub</h2>
+<p><code>github.auth</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Where the token comes from</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>auto</code> (default)</td>
+<td><code>GITHUB_TOKEN</code> → GitHub App (if configured) → <code>gh auth login</code></td>
+<td>always fine</td>
+</tr>
+<tr>
+<td><code>gh-cli</code></td>
+<td>GitHub CLI (<code>gh auth login</code>)</td>
+<td>local runs</td>
+</tr>
+<tr>
+<td><code>token-env</code></td>
+<td>the variable <code>github.token_env</code> (default <code>GITHUB_TOKEN</code>)</td>
+<td>pipeline, e.g. a token from a GitHub App</td>
+</tr>
+<tr>
+<td><code>app</code></td>
+<td>GitHub App (<code>github.app.app_id</code>, <code>installation_id</code>, <code>private_key_path</code>)</td>
+<td>automation, request portal</td>
+</tr>
+</tbody>
+</table>
+<p>Required permissions (user: organization owner or equivalent; GitHub App): <em>Administration</em> (repositories, rulesets), <em>Contents</em>, <em>Pull requests</em>, <em>Environments</em>, <em>Secrets</em> (repository), <em>Members</em> (teams; for team sync: organization administration permissions).</p>
+<h2 id="workflow-and-reusable-workflow">Workflow and reusable workflow</h2>
+<ul>
+<li>The workflow in the repository: templates <code>templates/workflows/&lt;gcp|azure&gt;/&lt;type&gt;.yml.j2</code>, result <code>.github/workflows/deploy-&lt;env&gt;.yml</code>.</li>
+<li>It calls the reusable workflow from <code>github.workflow.repository</code> (<code>gcp_path</code> / <code>azure_path</code>, version <code>ref</code>).</li>
+<li>The reusable workflow is developed in the <code>dksecurity-pl/terraform-workflows</code> repository (tags <code>v1</code>, <code>v2</code>, …). A starter copy for new deployments, with commands: <code>bootstrap/github-terraform-workflows/</code> in project-vending.</li>
+</ul>
+<h2 id="no-secrets">No secrets</h2>
+<p>GitHub Actions signs in to Azure and GCP only through OIDC federation (ADR-0010):</p>
+<ul>
+<li>Azure: a federated credential on the app registration, <code>azure/login</code> and the <code>azurerm</code> backend with <code>use_oidc</code>, without a client secret and without storage account keys,</li>
+<li>GCP: Workload Identity Federation (<code>github.gcp_workload_identity_provider</code>, a provider for the issuer <code>https://token.actions.githubusercontent.com</code>) and service account impersonation, without a JSON key. Shared federation (one value in the configuration) or separate in each project (<code>per-project</code> and <code>--gcp-wip</code> at run time). The pool, provider and repository permissions on accounts are created by the <code>scripts/gcp-github-federation</code> script, which prints the value for the configuration,</li>
+<li><code>permissions: id-token: write</code> in the workflow.</li>
+</ul>
+<p><code>PLAN_ENCRYPTION_KEY</code> is not used for sign-in (it only encrypts the plan between jobs); it can be turned off: <code>github.plan_secret_name: null</code>.</p>
+<h2 id="example">Example</h2>
+<pre><code>gh auth login                                  # once
+cloudtools project-vending plan  pr-test-xyz-01 --repos iam,infra --scm github
+cloudtools project-vending apply pr-test-xyz-01 --repos iam,infra --scm github
+</code></pre>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

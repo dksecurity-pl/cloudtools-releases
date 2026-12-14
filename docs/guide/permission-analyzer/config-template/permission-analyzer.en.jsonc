@@ -1,0 +1,410 @@
+// modules/permission-analyzer.json — FULL TEMPLATE: every option with its default value and description.
+// Generated from code: python tools/gen_config_reference.py (descriptions: src/permission_analyzer/settings_docs.py).
+// JSON does not allow comments: copy permission-analyzer.json (without comments) to the configuration repository
+// or remove the lines starting with //. Only what you change is needed — everything else has defaults.
+// Layers and the allowlist: docs/configuration.en.md; options table: docs/configuration-reference.en.md.
+{
+  "$schema": "../schemas/permission-analyzer.schema.json",
+
+  // File schema version (currently 2). Do not change — CloudTools migrates older files itself.
+  "schema_version": 2,
+
+  // Paths (relative to this file) that the workstation local file (local.json → modules.permission-analyzer) may change. permission-analyzer allows no local changes by default: no key or [] = none. Added to local_allowed from cloudtools.json (modules.permission-analyzer.…).
+  // e.g. ["language", "iam_repositories", "analyzer.collect_days", "ai.max_tokens"]
+  "local_allowed": [],
+
+  // Who makes changes: your account (lab) or the platform pipeline with pa-* technical accounts.
+  "execution": {
+    // local: lab mode — PRs and log reads with your account (lab only); pipeline: changing commands (iam publish, analyze publish, analyze run) become requests (permission-analyzer request create) run by the platform pipeline with pa-* accounts; local iam plan/apply blocked.
+    // e.g. pipeline
+    "mode": "local",
+    // false in the central file disables lab mode for everyone (mode: local behaves as pipeline). Locally only when listed in local_allowed.
+    // e.g. false
+    "allow_local": true,
+    // Platform pipeline and pa-* accounts. Set centrally (modules/permission-analyzer.json).
+    "platform": {
+      // Repository of requests (requests/<year>/<id>.yaml) and the platform pipeline file. Empty = the CloudTools configuration repository (when from git).
+      // e.g. https://dev.azure.com/ORGANIZACJA/Cloud%20IAM/_git/permission-analyzer-config
+      "repository": "",
+      // Main branch of the requests repository (PR target; run after merge).
+      // e.g. main
+      "branch": "main",
+      // Requests folder in the repository (the pipeline reacts only to it).
+      // e.g. requests
+      "requests_folder": "requests/permission-analyzer",
+      // Where the platform pipeline runs: azure-devops (federated service connections) or github (GitHub Actions, OIDC).
+      // e.g. azure-devops
+      "scm": "azure-devops",
+      // Environment of the PR check (read-only accounts, no approvals).
+      // e.g. pa-platform-plan
+      "plan_environment": "pa-platform-plan",
+      // Environment of the run after merge: set approvals here (Approvals and checks / required reviewers) by the IAM team.
+      // e.g. pa-platform-apply
+      "apply_environment": "pa-platform-apply",
+      // Entra ID tenant of pa-ado (OIDC token exchange for an Azure DevOps token).
+      // e.g. 11111111-2222-3333-4444-555555555555
+      "tenant_id": "",
+      // Entra ID group approving request runs (apply_environment; the requester cannot approve). Created by the Entra ID admin; the Azure DevOps admin adds it to the project group [project]\pa-platform-approvers, which approves in Azure DevOps.
+      // e.g. sg-pa-platform-approvers
+      "approvers_group": "sg-pa-platform-approvers",
+      // Technical accounts — one per system, federation only, no secrets. The -plan accounts only read (PR check).
+      "executors": {
+        // pa-ado: PRs to the -iam and permission-analyzer-logs repositories in Azure DevOps.
+        "ado": {
+          // Application ID of the pa-ado app registration (Contribute, Create branch, Contribute to pull requests on those repositories).
+          // e.g. aaaaaaaa-0000-0000-0000-000000000001
+          "client_id": "",
+          // Application ID of pa-ado-plan (Read on those repositories).
+          // e.g. aaaaaaaa-0000-0000-0000-000000000002
+          "plan_client_id": "",
+          // Service connection (Azure Resource Manager, workload identity federation) of pa-ado.
+          // e.g. sc-pa-ado
+          "service_connection": "sc-pa-ado",
+          // Service connection of pa-ado-plan.
+          // e.g. sc-pa-ado-plan
+          "plan_service_connection": "sc-pa-ado-plan"
+        },
+        // pa-gcp: reads Data Access logs and the IAM policy of analysed projects (roles granted per project by discovery enable via analyzer.reader_members).
+        "gcp": {
+          // Workload Identity Federation provider trusted by GCP (Azure DevOps or GitHub Actions issuer).
+          // e.g. projects/123456789/locations/global/workloadIdentityPools/pa-platform/providers/ado
+          "workload_identity_provider": "",
+          // pa-gcp service account (impersonated via federation, no key).
+          // e.g. pa-gcp@pr-prod-cloudiam-01.iam.gserviceaccount.com
+          "service_account": "",
+          // pa-gcp-plan — needed only with GitHub (reads the GitHub App key for the PR check).
+          // e.g. pa-gcp-plan@pr-prod-cloudiam-01.iam.gserviceaccount.com
+          "plan_service_account": "",
+          // Azure DevOps: service connection issuing the OIDC token for GCP federation (no Azure roles).
+          // e.g. sc-pa-gcp
+          "service_connection": "sc-pa-gcp"
+        },
+        // pa-github: GitHub App for PRs in GitHub repositories; private key in Secret Manager (read by pa-gcp), token kept in memory.
+        "github": {
+          // GitHub App ID.
+          // e.g. "123456"
+          "app_id": "",
+          // GitHub App installation ID in the organization.
+          // e.g. "7890123"
+          "installation_id": "",
+          // Secret holding the GitHub App private key (GCP Secret Manager). The administrator uploads it; the tool knows only the name.
+          // e.g. projects/pr-prod-cloudiam-01/secrets/pa-github-key
+          "private_key_secret": ""
+        }
+      }
+    }
+  },
+
+  // GCP organization and identities. Usually central.
+  "gcp": {
+    // GCP organization number (digits only). Empty = the CloudTools environment's gcp_org_id.
+    // e.g. "123456789012"
+    "organization_id": null,
+    // Workforce Identity Federation pools (Entra ID) allowed in principal:// and principalSet://. Empty = any pool (warning PA101).
+    // e.g. [locations/global/workforcePools/entra]
+    "workforce_pools": [],
+    // Cloud Identity domains allowed in user: and group:. Empty = any domain.
+    // e.g. [dksecurity.pl]
+    "allowed_domains": []
+  },
+
+  // Safeguards checked by validation and baked into the modules.
+  "guardrails": {
+    // Roles that may never be granted (PA211…).
+    // e.g. [roles/owner]
+    "forbidden_roles": ["roles/owner"],
+    // Roles that may not be delegated (delegations/) or proposed by the analysis.
+    "never_grantable_roles": [
+      "roles/owner",
+      "roles/editor",
+      "roles/viewer",
+      "roles/resourcemanager.projectIamAdmin",
+      "roles/iam.securityAdmin",
+      "roles/iam.roleAdmin",
+      "roles/iam.denyAdmin",
+      "roles/orgpolicy.policyAdmin",
+      "roles/iam.serviceAccountTokenCreator",
+      "roles/iam.serviceAccountKeyAdmin"
+    ],
+    // Permissions (v1, * wildcard) a custom role may not contain (PA217); in the analysis: "restricted permissions", not proposed.
+    "custom_role_forbidden_permissions": [
+      "resourcemanager.projects.setIamPolicy",
+      "iam.roles.*",
+      "iam.serviceAccountKeys.create",
+      "iam.denypolicies.*",
+      "orgpolicy.policy.set"
+    ],
+    // Who a deny policy blocks when a rule has no denied_principals.
+    "deny_default_denied_principals": ["principalSet://goog/public:all"],
+    // Block exceptions in all projects (IAM v2 format, PA105), baked into the deny-policy module: platform group, network team, break-glass. Per project: iam exception add.
+    // e.g. [principalSet://goog/group/platforma@dksecurity.pl]
+    "deny_exception_principals": [],
+    // -iam repository pipeline account added to block exceptions ({project_id} = project ID). None by default: the tool does not guess accounts.
+    // e.g. "sa-{project_id}-iam@pr-prod-platform-01.iam.gserviceaccount.com"
+    "iam_pipeline_service_account": null,
+    // Role → list of environments where the role IS ALLOWED; elsewhere the check reports error PA211. Without this key the default {roles/editor: [lab, dev]} applies — removing the key does not lift the restriction; only {} (empty map) does. Set it in the central configuration (it applies in the pipeline).
+    // e.g. {roles/editor: [lab, dev, test]}
+    "role_env_restrictions": {"roles/editor": ["lab", "dev"]}
+  },
+
+  // Named sets: base role + blocks (+ delegable roles). Built-in: editor-guarded; profiles from files are added, the same name replaces. Choose with iam init --profile.
+  // item fields ("profiles": {"<name>": {…}}):
+  //   description: Profile description: {pl: ..., en: ...}.
+  //   base_role: Role granted to the --member accounts.
+  //   deny_policy_id: Block name (file deny-policies/<name>.json).
+  //   deny_permissions: Blocked permissions, v2 format (service.googleapis.com/resource.verb).
+  //   grantable_roles: Roles --delegate-to may grant. [] = no delegation.
+  "profiles": {
+    "editor-guarded": {
+      "description": {
+        "pl": "Editor na projekcie + blokady sieci, ról custom, kluczy SA i sinków logów + delegacja ról dostępu do danych",
+        "en": "Editor on the project + blocks on networking, custom roles, SA keys and log sinks + delegation of data-access roles"
+      },
+      "base_role": "roles/editor",
+      "deny_policy_id": "permission-analyzer-guardrails",
+      "deny_permissions": [
+        "compute.googleapis.com/networks.create",
+        "compute.googleapis.com/networks.delete",
+        "compute.googleapis.com/networks.addPeering",
+        "compute.googleapis.com/networks.removePeering",
+        "compute.googleapis.com/firewalls.create",
+        "compute.googleapis.com/firewalls.delete",
+        "compute.googleapis.com/firewalls.update",
+        "compute.googleapis.com/routes.create",
+        "compute.googleapis.com/routes.delete",
+        "iam.googleapis.com/roles.create",
+        "iam.googleapis.com/roles.update",
+        "iam.googleapis.com/roles.delete",
+        "iam.googleapis.com/serviceAccountKeys.create",
+        "logging.googleapis.com/sinks.delete",
+        "logging.googleapis.com/sinks.update"
+      ],
+      "grantable_roles": [
+        "roles/storage.objectViewer",
+        "roles/storage.objectUser",
+        "roles/secretmanager.secretAccessor",
+        "roles/pubsub.publisher",
+        "roles/pubsub.subscriber",
+        "roles/cloudsql.client",
+        "roles/cloudsql.instanceUser",
+        "roles/logging.logWriter",
+        "roles/monitoring.metricWriter"
+      ]
+    }
+  },
+
+  // Where main.tf gets modules from and how modules render builds them.
+  "terraform_modules": {
+    // Folder with your own templates (contains gcp/). None = built-in.
+    "templates_dir": null,
+    // Module repository URL prefix (with git::, without <user>@, PA103/PA106).
+    // e.g. "git::https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/"
+    "repository_base_url": "git::https://dev.azure.com/ORG/PROJECT/_git/",
+    // Module repository name prefix (terraform-<provider>- standard).
+    "repository_prefix": "terraform-google-",
+    // Shared module version (semver), tag = tag_prefix + version.
+    // e.g. 1.0.2
+    "version": "1.0.0",
+    // Tag prefix: v or empty.
+    "tag_prefix": "v",
+    // Required Terraform version in modules and providers.tf.
+    "terraform_version": ">= 1.6.0",
+    // Required google provider version.
+    "google_provider_version": ">= 6.0.0, < 8.0.0",
+    // CI generated in module repositories: azure-devops | github | none.
+    "ci": "azure-devops",
+    // Per-module settings (key = short name, e.g. deny-policy).
+    // item fields ("modules": {"<name>": {…}}):
+    //   repository: Another repository name (short or full terraform-…).
+    //   version: Own module version (e.g. only deny-policy fixed).
+    //   source: Full source address; replaces the derived one. Exceptional cases only.
+    "modules": {}
+  },
+
+  // Permission analysis (phases 3–4).
+  "analyzer": {
+    // external: another process enables Data Access logs (discovery enable writes a request); terraform: the audit-logs module in main.tf.
+    "audit_logs": "external",
+    // Analysis accounts that get read access during the analysis (discovery enable, per project). In pipeline mode pa-gcp (execution.platform.executors.gcp) must be here.
+    // e.g. [serviceAccount:pa-gcp@pr-prod-cloudiam-01.iam.gserviceaccount.com]
+    "reader_members": [],
+    // Roles granted to the analysis accounts.
+    "reader_roles": ["roles/logging.privateLogViewer", "roles/cloudasset.viewer", "roles/iam.securityReviewer"],
+    // Accounts skipped in collection and proposals (patterns with * and ?). One-off: --exclude.
+    // e.g. ["*@system.gserviceaccount.com", "sa-*-iam@*"]
+    "exclude_principals": [
+      "*@system.gserviceaccount.com",
+      "service-*@*.iam.gserviceaccount.com",
+      "*@cloudservices.gserviceaccount.com",
+      "*@cloudbuild.gserviceaccount.com"
+    ],
+    // Default log collection period in days (analyze collect --days).
+    // e.g. 30
+    "collect_days": 30,
+    // Log entry limit; beyond it the manifest is marked truncated.
+    // e.g. 50000
+    "collect_max_entries": 50000,
+    // Project billed for Cloud Logging API reads (limit 60 pages of 1000 entries per minute per project). None = the analysed project. Needs serviceusage.services.use (roles/serviceusage.serviceUsageConsumer) on it. For many projects a day: a dedicated platform project with a raised quota.
+    // e.g. "pr-prod-platform-01"
+    "quota_project": null,
+    // Max predefined roles per account in a proposal; if they do not fit, a custom role is recommended (analyze propose --max-roles).
+    // e.g. 100
+    "proposal_max_roles": 100,
+    // How many excess permissions in predefined roles are acceptable before a custom role is recommended.
+    // e.g. 50
+    "proposal_max_excess": 50,
+    // Target project environment when --target-project-id is not given.
+    // e.g. prod
+    "proposal_target_env": "prod",
+    // Compare with the project's current IAM policy (used / unused roles, inactive accounts). Needs resourcemanager.projects.getIamPolicy. One-off: --no-current-policy.
+    // e.g. false
+    "compare_current_policy": true,
+    // Check at which level roles are granted: resources in the project (Cloud Asset Inventory: cloudasset.assets.searchAllIamPolicies) and inherited from folders and the organization (getIamPolicy on folders and the organization). No access to a level — a note in the report, the rest works.
+    // e.g. true
+    "inspect_scope": true,
+    // Confidence thresholds in recorded days without gaps, default [7, 14, 30]: below the first preliminary, then low, medium, from the third certain. A used permission is certain at once; thresholds apply to unused roles and inactive accounts.
+    // e.g. [7, 14, 30]
+    "confidence_days": [7, 14, 30],
+    // GCP role catalog file (role → permissions). None = <analysis_repository.local_root>/catalog/gcp-roles.json, fetched automatically.
+    "catalog_path": null,
+    // After how many days the role catalog is fetched again.
+    // e.g. 30
+    "catalog_max_age_days": 30,
+    // Default iam adopt target: proposal (files in the analysis results, for review) or iam (environment folder for a PR in -iam). One-off: --to.
+    // e.g. iam
+    "adopt_to": "proposal",
+    // Default role file variant (iam adopt --variant, chosen in the GUI before the PR): predefined = proposal A (predefined roles), custom = proposal B (custom role), auto = the one the tool recommends per account.
+    // e.g. auto
+    "adopt_variant": "predefined",
+    // Prefix of custom role IDs created from proposals (e.g. cr_dawid).
+    // e.g. "cr_"
+    "custom_role_prefix": "cr_",
+    // Moving a proposal into the -iam folder (GUI: step 8, CLI: iam adopt --to iam). guarded: grey step outside the normal flow, needs an explicit consent (CLI: --confirm-iam); flow: an ordinary process step.
+    // e.g. flow
+    "iam_step": "guarded",
+    // Google modules source for the google-modules variant (Terraform Registry).
+    "google_modules_source": "terraform-google-modules/iam/google",
+    // Google modules version for the google-modules variant.
+    "google_modules_version": "~> 8.0",
+    // analyze run: finally a PR with the results to analysis_repository.url (when set). false = results stay local.
+    // e.g. true
+    "publish_results": true,
+    // Daily analysis of selected projects (analyze daily, platform pipeline schedule): permission snapshot since the previous one, daily and cumulative files in the results repository (docs/daily-analysis.en.md). Edit the list in the GUI (Analysis → Daily analysis) or with analyze schedule.
+    "daily": {
+      // Results repository; empty = off. Needs a main branch (a README is enough).
+      // e.g. "https://dev.azure.com/firma/Cloud%20IAM/_git/permission-analyzer-results"
+      "repository": null,
+      // Results repository branch.
+      "branch": "main",
+      // commit: one commit per run straight to the branch (analysis data, not permissions; the pa-ado account needs Contribute; when the branch is protected — a PR). pr: always a PR.
+      "write": "commit",
+      // Default snapshot time HH:MM in timezone (a project may have its own). The pipeline gets UTC cron entries for winter and summer — the snapshot runs at that time all year.
+      // e.g. "06:15"
+      "time": "06:15",
+      // Time zone of the snapshot times and the file name prefix.
+      "timezone": "Europe/Warsaw",
+      // Projects analysed daily: an ID or {project_id, time}. Removing a project stops its snapshots (files in the repository stay).
+      // e.g. ["pr-test-xyz-02", {"project_id": "pr-dev-abc-01", "time": "22:30"}]
+      "projects": [],
+      // Role proposal (proposal.md, with use counts) from the sum since recording started, on every snapshot; the report says whether it changed.
+      "propose": true,
+      // Longest period of one snapshot after a break (e.g. the project came back to the list, the pipeline did not run). Data Access logs are kept 30 days by default.
+      "max_catchup_days": 30,
+      // Daily file name prefix (strftime): %d-%m-%Y-%H-%M → 03-12-2026-06-15-summary.md.
+      "file_prefix_format": "%d-%m-%Y-%H-%M"
+    }
+  },
+
+  // Project -iam repositories (created by project-vending) and iam publish.
+  "iam_repositories": {
+    // -iam repository URL; variables {repo}, {prefix}, {env}, {name}, {project_id}.
+    // e.g. "https://dev.azure.com/ORGANIZACJA/Cloud%20IAM/_git/{repo}"
+    "url_pattern": null,
+    // Exceptions to url_pattern for selected projects: project ID or repository name pattern (*, ?) → -iam repository address (same variables). The first match wins. Locked locally by default — set centrally.
+    // e.g. {"pr-*-abcd*": "https://dev.azure.com/ORGANIZACJA/Team%20ABCD/_git/{repo}", "pr-all-legacy-iam": "https://github.com/dksecurity-pl/{repo}"}
+    "overrides": {},
+    // -iam repository name.
+    "repo_name": "{prefix}-all-{name}-iam",
+    // Regular expression splitting a project ID into prefix, env and name.
+    "project_pattern": "^(?P<prefix>[a-z]+)-(?P<env>lab|dev|test|preprod|prod)-(?P<name>[a-z0-9-]+)$",
+    // Environment folder in the -iam repository, e.g. {env} or environments/{env}. auto: the tool checks the folders from env_folder_candidates in the repository and takes the first that exists (if none does — the first on the list). A single repository with another layout: per_repository.
+    // e.g. "auto"
+    "env_folder": "auto",
+    // Folders checked in order when env_folder is auto. Variables as in repo_name.
+    // e.g. ["{env}", "environments/{env}"]
+    "env_folder_candidates": ["{env}", "environments/{env}"],
+    // Permission code format in the environment folder. permission-analyzer: JSON files (iam-bindings/ …) and the tool's modules. terraform: your own Terraform code with projects_iam modules (terraform-google-iam) — the tool adds bindings to its own pa_iam_project.tf (mode = additive), and for a role managed authoritatively adds one line to that role's list (docs/terraform-repositories.en.md). auto: project/project.json → permission-analyzer; module / resource blocks in *.tf → terraform; empty folder → permission-analyzer.
+    // e.g. "terraform"
+    "code_format": "auto",
+    // Exceptions for selected repositories: project ID or repository name pattern (*, ?) → env_folder and/or code_format. The first match wins.
+    // e.g. {"pr-all-wa-lakehouse-01-iam": {"env_folder": "environments/{env}", "code_format": "terraform"}}
+    // item fields ("per_repository": {"<name>": {…}}):
+    //   env_folder: Environment folder of this repository.
+    //   code_format: Code format of this repository.
+    "per_repository": {},
+    // backend.tf in the environment folder: none | gcs | azurerm. Required with TerraformTaskV4 (otherwise state stays on the agent).
+    // e.g. gcs
+    "state_backend": "none",
+    // PR target branch.
+    "base_branch": "main",
+    // PR branch prefix.
+    "branch_prefix": "permission-analyzer/",
+    // Required reviewers of every PR to the -iam repositories. Azure DevOps: a group as [Project]\name or a person's e-mail; GitHub: a login or organization/team. Without this a PR opened by pa-ado is on nobody's "Mine" list — only in the repository's Active tab. The account opening the PR (pa-ado or yours) must be able to read identities (Readers membership is enough).
+    // e.g. ["[Cloud IAM]\\sg-iam-approvers"]
+    "pr_reviewers": [],
+    // Pipeline mode: the request author (git config user.email) is added as an optional reviewer of the -iam PR, so the PR shows up in their "Mine".
+    "pr_add_requester": true,
+    // Working folder on disk (relative to the current directory).
+    "local_root": ".",
+    // Project folder on disk: {project_id}/{env}.
+    "local_folder": "{project_id}/{env}",
+    // Terraform files in the environment folder. own: config.tf, main.tf, providers.tf, backend.tf. cloud-tools: locals and modules in a single permission-analyzer.tf prefixed pa_ next to foreign code (e.g. main.tf from project-vending); providers.tf and backend.tf only when the foreign code does not declare them. auto: cloud-tools when the folder has .tf files not from permission-analyzer. A .tf file not from the tool is never overwritten. Pick the layout once per folder — changing it after apply changes state addresses.
+    // e.g. cloud-tools
+    "tf_layout": "auto",
+    // Format in which iam import --to iam writes bindings granted outside code: permission-analyzer (iam-bindings/imported-*.json), google-modules (imported.tf with the projects_iam module, mode = additive) or auto — like the environment code (Terraform only → google-modules). --format on the command overrides it.
+    // e.g. google-modules
+    "import_format": "auto"
+  },
+
+  // Analysis results repository permission-analyzer-logs.
+  "analysis_repository": {
+    // Repository URL (with a main branch).
+    // e.g. "https://dev.azure.com/ORGANIZACJA/Cloud%20IAM/_git/permission-analyzer-logs"
+    "url": null,
+    // Project folder in the repository.
+    "folder": "{project_id}/{env}",
+    // PR target branch.
+    "base_branch": "main",
+    // Results PR branch prefix.
+    "branch_prefix": "analysis/",
+    // Local results folder (manifests, proposals, role catalog).
+    "local_root": "permission-analyzer-logs"
+  },
+
+  // AI description of analysis results — on demand only (GUI: Analysis → AI description; analyze explain), never automatically. The proposal summary is sent, not raw logs.
+  "ai": {
+    // none (off) | vertex (Vertex AI in your GCP: Gemini or Claude, federation, no keys) | openai | anthropic | local (Ollama, LM Studio — OpenAI-compatible API).
+    // e.g. none
+    "provider": "none",
+    // Model, e.g. gemini-2.5-pro, claude-sonnet-4-5 (vertex), gpt-4.1 (openai), llama3.1 (local).
+    "model": null,
+    // vertex: GCP project with Vertex AI enabled (you enable the API); the account needs roles/aiplatform.user.
+    "vertex_project": null,
+    // vertex: region, e.g. global or europe-west4.
+    // e.g. global
+    "vertex_location": "global",
+    // local: API address, e.g. http://localhost:11434/v1 (Ollama), http://localhost:1234/v1 (LM Studio); openai: an address other than api.openai.com.
+    "endpoint": null,
+    // openai / anthropic: address of the API key secret in Azure Key Vault, e.g. https://kv-firma.vault.azure.net/secrets/pa-ai-key — read with az login (federation in the pipeline); needs “Key Vault Secrets User”. Empty — the PA_AI_API_KEY variable.
+    "api_key_secret": null,
+    // Replace account addresses with tokens (konto-1 …) before sending; the answer gets them back.
+    // e.g. true
+    "anonymize": true,
+    // Longest model answer (tokens).
+    // e.g. 4000
+    "max_tokens": 4000,
+    // Request timeout.
+    // e.g. 180
+    "timeout_seconds": 180
+  }
+}

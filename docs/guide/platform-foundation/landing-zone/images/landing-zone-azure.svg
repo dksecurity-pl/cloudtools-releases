@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="600" viewBox="0 0 980 600" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="980" height="600" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6472"/></marker>
+  </defs>
+  <style>
+    .sub{fill:#fbfcfe;stroke:#c48a00;stroke-width:1.8}
+    .rg{fill:#f4f7fb;stroke:#8aa0c2;stroke-width:1.2}
+    .net{fill:#eef3fb;stroke:#2f5fb3;stroke-width:1.5}
+    .snet{fill:#ffffff;stroke:#2f5fb3;stroke-width:1;stroke-dasharray:4 3}
+    .sa{fill:#e8f6ee;stroke:#1f8a4c;stroke-width:1.5}
+    .ext{fill:#f4f5f7;stroke:#8a93a3;stroke-width:1.4}
+    .opt{fill:#ffffff;stroke:#8a93a3;stroke-width:1.2;stroke-dasharray:5 3}
+    .t{font-size:13.5px;font-weight:600;fill:#1d2430}
+    .h{font-size:12px;font-weight:700;fill:#8a5a00;letter-spacing:.04em}
+    .s{font-size:11.5px;fill:#4b5563}
+    .l{stroke:#5b6472;stroke-width:1.4;fill:none}
+    .d{stroke:#1f8a4c;stroke-width:1.4;fill:none;stroke-dasharray:5 3}
+  </style>
+  <rect class="sub" x="20" y="20" width="660" height="560" rx="10"/>
+  <text class="h" x="36" y="42">SUBSCRIPTION sub-prod-terraform-001 (Terraform-MG)</text>
+
+  <rect class="rg" x="36" y="56" width="300" height="104" rx="8"/>
+  <text class="t" x="50" y="78">rg-…-cloudtools-lz-001</text>
+  <rect class="sa" x="50" y="88" width="272" height="60" rx="6"/>
+  <text class="t" x="62" y="108">sa…cloudtoolslz…  (bootstrap)</text>
+  <text class="s" x="62" y="124">container landing-zone: state of the</text>
+  <text class="s" x="62" y="139">landing zone itself; created by API (stage 0)</text>
+
+  <rect class="rg" x="352" y="56" width="312" height="104" rx="8"/>
+  <text class="t" x="366" y="78">rg-…-tfstate-001</text>
+  <rect class="sa" x="366" y="88" width="132" height="60" rx="6"/>
+  <text class="t" x="376" y="108">sa… (iam)</text>
+  <text class="s" x="376" y="124">containers</text>
+  <text class="s" x="376" y="139">&lt;target&gt;-iam</text>
+  <rect class="sa" x="512" y="88" width="138" height="60" rx="6"/>
+  <text class="t" x="522" y="108">sa… (infra, net…)</text>
+  <text class="s" x="522" y="124">per type / department</text>
+  <text class="s" x="522" y="139">(presets)</text>
+
+  <rect class="rg" x="36" y="176" width="628" height="270" rx="8"/>
+  <text class="t" x="50" y="198">rg-…-network-001</text>
+  <rect class="net" x="50" y="208" width="600" height="160" rx="8"/>
+  <text class="t" x="64" y="228">VNet (spoke) · NSG: inbound deny all · 0.0.0.0/0 → hub firewall or NAT Gateway</text>
+  <rect class="snet" x="64" y="240" width="280" height="116" rx="6"/>
+  <text class="t" x="76" y="260">snet-agents</text>
+  <text class="s" x="76" y="277">delegated to Managed DevOps Pools</text>
+  <text class="s" x="76" y="293">Managed DevOps Pool agents (default),</text>
+  <text class="s" x="76" y="309">fresh agent per job, scale to zero</text>
+  <text class="s" x="76" y="325">final phase: own isolated agents</text>
+  <text class="s" x="76" y="341">(VMSS / AKS) for regulated markets</text>
+  <rect class="snet" x="358" y="240" width="278" height="116" rx="6"/>
+  <text class="t" x="370" y="260">snet-private-endpoints</text>
+  <text class="s" x="370" y="277">private endpoints (blob) of all</text>
+  <text class="s" x="370" y="293">state storage accounts; NSG allows</text>
+  <text class="s" x="370" y="309">443 only from snet-agents</text>
+  <text class="s" x="370" y="325">extra subnets / NSG rules /</text>
+  <text class="s" x="370" y="341">VNets: configurable</text>
+  <rect class="opt" x="50" y="380" width="290" height="54" rx="6"/>
+  <text class="t" x="62" y="400">NAT Gateway (optional, lab)</text>
+  <text class="s" x="62" y="418">instead of the hub route</text>
+  <rect class="opt" x="358" y="380" width="292" height="54" rx="6"/>
+  <text class="t" x="370" y="400">Private DNS zones (optional, lab)</text>
+  <text class="s" x="370" y="418">default: central zones in the hub</text>
+
+  <rect class="rg" x="36" y="462" width="628" height="104" rx="8"/>
+  <text class="t" x="50" y="484">rg-…-cloudtools-monitoring-001  (optional)</text>
+  <rect class="opt" x="50" y="494" width="600" height="60" rx="6"/>
+  <text class="t" x="62" y="514">Log Analytics: customer workspace (default) or dedicated one</text>
+  <text class="s" x="62" y="531">storage logs (read / write / delete), activity log, VNet flow logs, role changes;</text>
+  <text class="s" x="62" y="546">later: own detections</text>
+
+  <rect class="ext" x="720" y="196" width="240" height="120" rx="10"/>
+  <text class="t" x="736" y="218">Hub (customer)</text>
+  <text class="s" x="736" y="238">firewall: egress to Azure DevOps,</text>
+  <text class="s" x="736" y="254">GitHub, registries (endpoint list)</text>
+  <text class="s" x="736" y="270">central private DNS zones</text>
+  <text class="s" x="736" y="286">(privatelink.blob.core.windows.net)</text>
+  <text class="s" x="736" y="302">hub → spoke peering: customer side</text>
+  <path class="l" d="M650 288 H718" marker-end="url(#a)"/>
+  <text class="s" x="662" y="280">peering</text>
+
+  <rect class="ext" x="720" y="352" width="240" height="96" rx="10"/>
+  <text class="t" x="736" y="374">Azure DevOps / GitHub</text>
+  <text class="s" x="736" y="394">repositories, pipelines, PRs;</text>
+  <text class="s" x="736" y="410">service connection / OIDC (WIF),</text>
+  <text class="s" x="736" y="426">no secrets</text>
+
+  <rect class="ext" x="720" y="56" width="240" height="104" rx="10"/>
+  <text class="t" x="736" y="78">cloud-tools (operator)</text>
+  <text class="s" x="736" y="98">stage 0: RG + bootstrap storage by API</text>
+  <text class="s" x="736" y="114">stage 1: first apply, temporary</text>
+  <text class="s" x="736" y="130">public access for the operator IP only</text>
+  <text class="s" x="736" y="146">stage 2+: PR → pipeline in the VNet</text>
+  <path class="d" d="M720 108 H682" marker-end="url(#a)"/>
+</svg>

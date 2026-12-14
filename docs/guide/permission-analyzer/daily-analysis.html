@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codzienna analiza wybranych projektów (analyze daily) — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Dokumentacja · dksecurity.pl</span><nav><a href="../index.html">Wszystkie części</a><a href="../../#pl">Instalacja</a><a href="daily-analysis.en.html">English</a></nav></header>
+<aside><h2>Permission analyzer</h2><ul><li><a href="index.html">permission-analyzer — przewodnik krok po kroku</a></li><li><a href="onboarding.html">Instalacja i pierwsze uruchomienie — krok po kroku</a></li><li><a href="requirements.html">Wymagane API i uprawnienia</a></li><li><a href="configuration-examples.html">permission-analyzer — konfiguracja na przykładach</a></li><li><a href="configuration.html">Konfiguracja: modules/permission-analyzer.json</a></li><li><a href="configuration-reference.html">Wszystkie opcje modules/permission-analyzer.json</a></li><li><a href="quickstart.html">Szybki start: Editor z blokadami w projekcie GCP (lab, Twoje konto)</a></li><li><a href="team-guide.html">permission-analyzer — instrukcja dla zespołu</a></li><li><a href="analysis.html">Analiza: zbieranie logów, limity i skala</a></li><li><a class="on" href="daily-analysis.html">Codzienna analiza wybranych projektów (analyze daily)</a></li><li><a href="ai.html">Opis AI (na żądanie)</a></li><li><a href="cli.html">Polecenia</a></li></ul></aside>
+<article>
+<h1 id="codzienna-analiza-wybranych-projektów-analyze-daily">Codzienna analiza wybranych projektów (<code>analyze daily</code>)</h1>
+<p>🇬🇧 English: <a href="daily-analysis.en.html">English</a></p>
+<p>Codzienny <strong>zrzut uprawnień</strong> projektów z Twojej listy — tylko tych, które wskażesz (np. gdzie zespół nie zna swoich uprawnień i gdzie logi Data Access zostały świadomie włączone). Każdy projekt ma godzinę zrzutu; usunięcie projektu z listy kończy zrzuty. Uruchamia to harmonogram pipeline'u platformy kontami pa-*.</p>
+<h2 id="lista-projektów-i-godziny">Lista projektów i godziny</h2>
+<p>GUI: <strong>Analiza → Codzienna analiza</strong> — repozytorium wyników, domyślna godzina, strefa czasowa i tabela projektów (własna godzina opcjonalnie). „Zapisz listę” zapisuje konfigurację, a w trybie pipeline także plik pipeline'u platformy z nowymi godzinami — jednym commitem albo PR (gdy gałąź jest chroniona: scal go).</p>
+<p>W terminalu:</p>
+<pre><code class="language-bash">cloudtools permission-analyzer analyze schedule set --repository https://dev.azure.com/firma/Cloud%20IAM/_git/permission-analyzer-results --time 06:15
+cloudtools permission-analyzer analyze schedule add --project-id pr-test-xyz-02                # godzina domyślna
+cloudtools permission-analyzer analyze schedule add --project-id pr-dev-abc-01 --time 22:30    # własna godzina
+cloudtools permission-analyzer analyze schedule add --project-id sandbox-app-123456         # ID spoza konwencji: folder sandbox-app-123456/
+cloudtools permission-analyzer analyze schedule remove --project-id pr-dev-abc-01             # koniec zrzutów
+cloudtools permission-analyzer analyze schedule list                                           # lista i wpisy cron
+</code></pre>
+<p>To samo w konfiguracji (centralnej albo lokalnej):</p>
+<pre><code class="language-yaml">analyzer:
+  daily:
+    repository: https://dev.azure.com/firma/Cloud%20IAM/_git/permission-analyzer-results
+    time: &quot;06:15&quot;                  # domyślna godzina (Europe/Warsaw)
+    projects:
+      - pr-test-xyz-02
+      - project_id: pr-dev-abc-01
+        time: &quot;22:30&quot;              # własna godzina
+</code></pre>
+<p>Godziny są w strefie <code>analyzer.daily.timezone</code> (domyślnie <code>Europe/Warsaw</code>). Pipeline'y Azure DevOps i GitHub znają tylko UTC, więc dla każdej godziny pipeline dostaje dwa wpisy cron (zima i lato); uruchomienie, które nie trafia w godzinę z listy, kończy się bez zmian. Dzięki temu zrzut jest o tej samej godzinie przez cały rok. Zmiana godzin wymaga zmiany wpisów <code>schedules</code> w pliku pipeline'u (<code>cloudtools ci setup</code>) — aktualne wpisy pokazuje <code>cloudtools permission-analyzer analyze schedule check</code>.</p>
+<h2 id="co-powstaje-w-repozytorium-wyników">Co powstaje w repozytorium wyników</h2>
+<p>Każdy zrzut obejmuje okres <strong>od poprzedniego zrzutu do teraz</strong> (pierwszy: ostatnia doba). Dodatkowe uruchomienie ręczne niczego nie liczy podwójnie — weźmie tylko czas od ostatniego zrzutu.</p>
+<pre><code class="language-text">permission-analyzer-results/
+├── pr-test-xyz-02/
+│   └── test/
+│       ├── 03-12-2026-06-15-manifest.json    # zrzut dnia: kto i czego użył, z liczbą użyć
+│       ├── 03-12-2026-06-15-summary.md
+│       ├── 04-12-2026-06-15-manifest.json
+│       ├── 04-12-2026-06-15-summary.md
+│       ├── manifest.json                     # SUMA od początku nagrywania (aktualizowana przy każdym zrzucie)
+│       ├── summary.md                        # to samo czytelnie: konta, uprawnienia, liczba użyć, okres
+│       ├── proposal.json
+│       └── proposal.md                       # propozycja ról z sumy, z liczbą użyć każdego uprawnienia
+└── reports/
+    └── 04-12-2026-06-15-report.md            # stan projektów z tego uruchomienia
+</code></pre>
+<ul>
+<li>Projekt o ID spoza konwencji nazw (<code>&lt;prefiks&gt;-&lt;środowisko&gt;-&lt;nazwa&gt;</code>, np. <code>sandbox-app-123456</code>) ma wyniki w folderze <code>&lt;projekt&gt;/</code> bez podfolderu środowiska — chyba że podasz <code>env</code> (<code>--env</code>, w YAML <code>{project_id, env}</code>); propozycja ról dotyczy wtedy tego samego projektu.</li>
+<li><strong>Pliki z datą</strong> — snapshot każdego dnia. Przedrostek: <code>analyzer.daily.file_prefix_format</code> (domyślnie <code>%d-%m-%Y-%H-%M</code>) w strefie <code>timezone</code>.</li>
+<li><strong>Pliki bez daty</strong> — suma od pierwszego zrzutu do ostatniego. Po tygodniu to podsumowanie tygodnia, po miesiącu — miesiąca; okres jest w nagłówku <code>summary.md</code>. Usunięcie projektu z listy zatrzymuje sumę; po powrocie na listę zrzut nadrabia przerwę (najwyżej <code>max_catchup_days</code>, domyślnie 30 — tyle domyślnie trzymane są logi Data Access).</li>
+<li><strong>Raport</strong> — przy każdym projekcie: okres zrzutu, liczba wpisów logów, konta, uprawnienia, od kiedy trwa nagrywanie, czy propozycja ról się zmieniła; „brak logów” i błędy (np. brak dostępu) wprost. Błąd jednego projektu nie zatrzymuje pozostałych; przebieg pipeline'u kończy się wtedy kodem 1.</li>
+</ul>
+<p>Repozytorium <code>permission-analyzer-logs</code> (analiza ręczna: <code>analyze run</code>, <code>analyze publish</code>) działa bez zmian.</p>
+<h2 id="jak-czytać-propozycję-od-0340">Jak czytać propozycję (od 0.34.0)</h2>
+<p><code>proposal.md</code> ma te same sekcje co wcześniej (użyte uprawnienia z liczbą użyć i odmów, obecne role, propozycje A i B, uprawnienia zastrzeżone, konta bez ruchu) oraz:</p>
+<ul>
+<li><strong>Pewność odebrania ról</strong> w nagłówku — zależy od liczby dni nagrywania bez luk (<code>analyzer.confidence_days</code>, domyślnie <code>[7, 14, 30]</code>):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Nagrane dni</th>
+<th>Pewność</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>poniżej 7</td>
+<td>wstępna</td>
+</tr>
+<tr>
+<td>7–13</td>
+<td>niska</td>
+</tr>
+<tr>
+<td>14–29</td>
+<td>średnia</td>
+</tr>
+<tr>
+<td>od 30</td>
+<td>pewna</td>
+</tr>
+</tbody>
+</table>
+<p>Uprawnienie użyte jest potrzebne od razu, od pierwszego wpisu w logach — progi dotyczą tylko ról nieużywanych i kont bez ruchu. Dni bez zrzutu (np. błąd przebiegu) to luki: nie liczą się do okresu, raport podaje ich liczbę.
+- <strong>Gdzie nadana</strong> — przy każdej roli na poziomie projektu (tabela „Obecne role” i konta bez ruchu): narzędzie porównuje politykę IAM projektu z repozytorium <code>-iam</code> (adres repozytorium z <code>iam_repositories</code>, Azure DevOps albo GitHub):
+  - <strong>w repozytorium -iam</strong> — przypisanie jest w kodzie (Terraform albo JSON); plik i linia w raporcie; odebranie przez PR („Zastosuj propozycję”);
+  - <strong>poza repozytorium -iam</strong> — przypisania nie ma w kodzie, czyli dodano je ręcznie (konsola, gcloud); odebrać trzeba ręcznie albo najpierw przenieść do kodu.
+- <strong>Poziom</strong> — przy każdej roli: <strong>zasób</strong> (np. <code>storage: buckets/b1</code>, klucz KMS, sekret, konto usługi), <strong>projekt</strong>, <strong>folder</strong> albo <strong>organizacja</strong> (dziedziczone), z warunkiem IAM, jeśli jest. W tabeli „Użyte uprawnienia” kolumna <strong>„Nadane przez”</strong> pokazuje dla każdego uprawnienia, które role i na jakim poziomie je dają (np. <code>roles/editor — projekt</code>, <code>roles/storage.objectViewer — zasób storage: buckets/b1</code>). „Nie znaleziono” znaczy: przez grupę, rolę custom albo poziom, którego nie dało się sprawdzić. Role nieużywane na zasobach i dziedziczone są w „Proponowanym rozwiązaniu” w osobnej liście „Odebrać na innych poziomach (ręcznie)” — dziedziczonych nie zmienia się w repozytorium <code>-iam</code> projektu.
+- <strong>Odmowy</strong> — dla każdego konta: uprawnienie, liczba odmów, pierwsza i ostatnia, czy pojawiła się <strong>po zmianie uprawnień projektu</strong> (udany <code>SetIamPolicy</code> przed pierwszą odmową) i najmniejsze role z tym uprawnieniem. Konta, które miały tylko odmowy, też są w propozycji.
+- <strong>Proponowane rozwiązanie</strong> na końcu:
+  - co nadać w projekcie docelowym (zalecany wariant A albo B);
+  - co odebrać w projekcie źródłowym, podzielone na „narzędzie zmieni w kodzie” i „do zmiany ręcznie”;
+  - odmowy po zmianie do przywrócenia, z gotowym poleceniem;
+  - uprawnienia zastrzeżone.</p>
+<h3 id="zastosowanie-propozycji-od-0350">Zastosowanie propozycji (od 0.35.0)</h3>
+<p>W GUI: <strong>„Nadaj uprawnienia”</strong> → projekt → <strong>„Pobierz z repozytorium”</strong> → krok <strong>„Zastosuj propozycję z analizy”</strong>:</p>
+<ol>
+<li><strong>„Wygeneruj kod propozycji”</strong> — kopia folderu środowiska w <code>&lt;projekt&gt;/pa_proposal/&lt;env&gt;/</code> (w pobranym repozytorium, obok folderu środowiska) ze zmienionymi plikami Terraform albo JSON oraz:
+   - <code>PA_PROPOSAL.md</code> — co się zmienia, pewność odebrania ról, przypisania do odebrania ręcznie;
+   - <code>PA_PROPOSAL.diff</code> — różnice względem folderu roboczego.</li>
+</ol>
+<p>Folder <code>pa_proposal</code> nigdy nie trafia do PR.
+2. <strong>„⚠ Przygotuj zmiany do PR”</strong> — po przejrzeniu kodu i zaznaczeniu „Przeanalizowałem propozycję” te same zmiany trafiają do folderu roboczego. Dalej: Sprawdzenie, Podgląd zmian, Wyślij PR i akceptacja zatwierdzającego.</p>
+<p>Co się zmienia:
+- <strong>projekt docelowy propozycji</strong> — nadanie ról z zalecanego wariantu (A albo B; pole „Wariant”), jak <code>iam adopt</code>;
+- <strong>projekt źródłowy</strong> — odebranie ról nieużywanych i ról kont bez ruchu, ale tylko przypisań, które są w repozytorium <code>-iam</code>; przypisania dodane ręcznie (poza repozytorium) narzędzie tylko wypisuje;
+- gdy projekt źródłowy i docelowy to ten sam projekt — także odebranie szerszych ról, których użyte uprawnienia w całości daje zalecany wariant (np. Editor zastąpiony przez <code>roles/storage.objectCreator</code>).</p>
+<p>Dla projektu docelowego (np. PROD z propozycji z DEV) wpisz w „Projekt źródłowy analizy” projekt DEV. Zmiany używają tego samego mechanizmu co „Dodaj” i „Odbierz uprawnienia” i nie cofają wcześniejszego, niewysłanego zapisu formularza.</p>
+<p>W terminalu:</p>
+<pre><code class="language-bash">cloudtools permission-analyzer analyze apply --project-id pr-test-xyz-02 [--from-project-id …] [--variant auto|predefined|custom]   # kod w pa_proposal/&lt;env&gt;
+cloudtools permission-analyzer analyze apply --project-id pr-test-xyz-02 --mode pr --confirm-reviewed                          # zmiany do PR
+</code></pre>
+<h3 id="szybki-powrót-po-odmowach">Szybki powrót po odmowach</h3>
+<p>Gdy po zmianie uprawnień konto dostaje odmowy, w GUI: <strong>„Nadaj uprawnienia”</strong> → projekt → <strong>„Pobierz z repozytorium”</strong> → krok <strong>„Przywróć po odmowach”</strong>. Narzędzie czyta propozycję z repozytorium wyników i nadaje najmniejszą rolę z brakującym uprawnieniem (pole „Rola zamiast najmniejszej” pozwala wskazać inną), tym samym mechanizmem co „Dodaj uprawnienia”. „Podgląd kodu” pokazuje zmianę przed zapisem. Dalej: Sprawdzenie, Podgląd zmian, Wyślij PR.</p>
+<p>W terminalu:</p>
+<pre><code class="language-bash">cloudtools permission-analyzer analyze fix --project-id pr-test-xyz-02 [--principal sa-app@…] [--permission storage.objects.list] [--role roles/…] [--all-denials] [--preview]
+</code></pre>
+<p>Domyślnie tylko odmowy, które pojawiły się po zmianie uprawnień; <code>--all-denials</code> albo <code>--permission</code> — także wcześniejsze. Uprawnień zastrzeżonych narzędzie nie przywraca (nadaje je zespół platformy). Szybki powrót dopisuje do folderu i nie cofa wcześniejszego, niewysłanego zapisu formularza.</p>
+<p>Adresy repozytoriów są w konfiguracji i mogą wskazywać dowolny Azure DevOps albo GitHub: wyniki — <code>analyzer.daily.repository</code>, repozytoria <code>-iam</code> — <code>iam_repositories</code>.</p>
+<p>Wymagania: Twoje konto potrzebuje <strong>Read</strong> w repozytorium wyników (<code>analyzer.daily.repository</code>). Podział „kod / poza kodem” czyta repozytorium <code>-iam</code> kontem przebiegu codziennej analizy (<code>pa-ado</code> ma do niego dostęp, bo tworzy w nim PR); gdy odczyt się nie uda, raport ma uwagę, a propozycja powstaje bez podziału.</p>
+<h2 id="uruchomienie-ręczne">Uruchomienie ręczne</h2>
+<p>Azure DevOps (bez czekania na godzinę, kontami pa-*): Pipelines → pipeline platformy → <strong>Run pipeline</strong> → zaznacz <strong>„Zrzut uprawnień teraz”</strong> → Run — zrzut wszystkich projektów z listy. GUI: Analiza → Codzienna analiza → „Uruchom teraz” („Bez zapisu” tylko liczy). Terminal: <code>permission-analyzer analyze daily [--project "pr-test-*"] [--dry-run]</code>. W trybie pipeline uruchomienie z zapisem jest wnioskiem (wykonuje je pipeline platformy).</p>
+<h2 id="włączenie-krok-po-kroku">Włączenie krok po kroku</h2>
+<ol>
+<li>Załóż repozytorium <code>permission-analyzer-results</code> z gałęzią <code>main</code> (wystarczy README).</li>
+<li>Nadaj uprawnienia z tabeli niżej.</li>
+<li>Ustaw repozytorium i godzinę, dodaj projekty (GUI albo <code>analyze schedule</code>).</li>
+<li>W trybie pipeline scal PR z konfiguracją i plikiem pipeline'u (jeśli powstał PR).</li>
+<li>Sprawdź: „Uruchom teraz” z „Bez zapisu”, potem następnego dnia — commit w <code>permission-analyzer-results</code> i raport.</li>
+</ol>
+<h2 id="nic-się-nie-pojawiło-w-repozytorium--co-sprawdzić">Nic się nie pojawiło w repozytorium — co sprawdzić</h2>
+<p>GUI: Analiza → Codzienna analiza → <strong>„Sprawdź, czy wszystko gotowe”</strong>; terminal: <code>permission-analyzer analyze schedule check</code>. Sprawdzenie pokazuje po kolei:</p>
+<ol>
+<li><strong>lista projektów</strong> i <strong>repozytorium wyników</strong> (czy istnieje gałąź <code>main</code>);</li>
+<li><strong>pakiet w pipeline'ie</strong> — pipeline platformy instaluje <code>execution.platform.package</code>; wersja starsza niż 0.24.0 nie zna <code>analyze daily --scheduled</code>. „Zapisz listę” dołącza pakiet bieżącej wersji (od 0.24.1), tak jak „Zapisz start”;</li>
+<li><strong>plik pipeline'u</strong> — czy na gałęzi głównej repozytorium wniosków są wpisy cron dla Twoich godzin (po zapisie przez PR: scal go);</li>
+<li><strong>ostatni przebieg pipeline'u</strong> z wynikiem i linkiem do logu;</li>
+<li>dla każdego projektu z listy: <strong>role konta analizy</strong> (<code>pa-gcp</code>) na projekcie i <strong>logi Data Access</strong>.</li>
+</ol>
+<p>Gdy „ostatni przebieg z harmonogramu” pokazuje, że harmonogram jeszcze nie uruchomił pipeline'u: w Azure DevOps pipeline platformy → „⋮” → „Scheduled runs” powinien pokazywać najbliższe godziny (w UTC); w Edit → „⋮” → Triggers nie może być zaznaczone „Override the YAML scheduled trigger”. Przebieg z harmonogramu ma etap <strong>analysis</strong>; jego log mówi, który projekt i dlaczego się nie udał. Azure DevOps uruchamia harmonogram według pliku na gałęzi głównej; pierwszy przebieg po zmianie bywa opóźniony o kilka minut. Najbliższe uruchomienia: Pipelines → pipeline platformy → menu „⋮” → „Scheduled runs”.</p>
+<p>Błąd w logu etapu analysis <strong>„The audience in ID Token [fb60f99c-…] does not match the expected audience”</strong>: provider federacji <code>pa-platform/ado-oidc</code> w GCP nie przyjmuje odbiorcy, którego używa Azure DevOps przy tokenach wydawanych przez Entra (<code>fb60f99c-7a34-4190-8149-302f77469936</code> — aplikacja AzureADTokenExchange). Skrypt 4 przed 0.24.4 ustawiał tylko <code>api://AzureADTokenExchange</code>. Naprawa (konto z <code>roles/iam.workloadIdentityPoolAdmin</code> w projekcie pa-gcp): ponownie skrypt 4 albo</p>
+<pre><code class="language-bash">gcloud iam workload-identity-pools providers update-oidc ado-oidc --location=global \
+  --workload-identity-pool=pa-platform --project=&lt;projekt pa-gcp&gt; \
+  --allowed-audiences=&quot;api://AzureADTokenExchange,fb60f99c-7a34-4190-8149-302f77469936&quot;
+</code></pre>
+<p>„Sprawdź” pokazuje to w wierszu „federacja pa-gcp (odbiorcy tokenu)”, a „Wykryj” w Start platformy — przy providerze.</p>
+<p>Błąd <strong>„branch main not found in permission-analyzer-results”</strong> (do 0.24.4) albo <strong>„repozytorium … nie istnieje albo to konto go nie widzi”</strong> (od 0.24.5), gdy gałąź <code>main</code> istnieje: konto <code>pa-ado</code> nie ma dostępu do repozytorium wyników. Azure DevOps → Project settings → Repositories → <code>permission-analyzer-results</code> → <strong>Security</strong> → wyszukaj <code>pa-ado</code> → ustaw <strong>Allow</strong> dla Read, Contribute, Create branch, Contribute to pull requests. Skrypt 2 nadaje te uprawnienia na poziomie projektu (dziedziczą je nowe repozytoria) — jeśli wiersz pokazuje „Not set”, uruchom skrypt 2 ponownie albo ustaw je ręcznie jak wyżej. Wynik zrzutu jest wtedy w logu etapu analysis.</p>
+<p>Przebieg się udał, a <code>main</code> repozytorium wyników jest pusty, w logu link <code>…/pullrequest/&lt;nr&gt;</code>: gałąź <code>main</code> chroni polityka (często ustawiona dla wszystkich repozytoriów projektu), więc commit został odrzucony i wyniki są w PR. Scal go, żeby zobaczyć pliki. Żeby nie scalać codziennie: Project settings → Repositories → <code>permission-analyzer-results</code> → Security → <code>pa-ado</code> → <strong>Bypass policies when pushing: Allow</strong> (tylko w tym repozytorium — to dane analizy, nie uprawnienia). Od 0.24.6 narzędzie zawsze najpierw próbuje commita, a PR otwiera dopiero po odmowie.</p>
+<p>Błąd projektu w raporcie <strong>„403: no serviceusage.services.use on the quota project …”</strong>: dotyczy konta GCP <code>pa-gcp</code> (nie <code>pa-ado</code>). Zapytania do API Google są rozliczane w projekcie rozliczającym; do 0.24.6 bez <code>analyzer.quota_project</code> był nim analizowany projekt, w którym <code>pa-gcp</code> nie ma <code>serviceUsageConsumer</code>. Od 0.24.7 w pipeline'ie domyślnie to projekt konta <code>pa-gcp</code>, a przy odmowie odczyt ponawia się bez projektu rozliczającego. Można też ustawić jeden projekt dla wszystkich: <code>analyzer.quota_project: &lt;projekt pa-gcp&gt;</code>.</p>
+<p>Rolę nadaje się kontu po <strong>pełnym adresie</strong> — w konsoli wpisz cały e-mail, np. <code>pa-gcp@pr-test-xyz-02.iam.gserviceaccount.com</code> (sama nazwa <code>pa-gcp@</code> daje błąd „must be associated with an active Google Account”). Adres jest w <code>execution.platform.executors.gcp.service_account</code> (Narzędzie → Tryb wykonania i konta techniczne → Start platformy → Zaawansowane). Nadawaj role <strong>na projektach z listy</strong>, nie na organizacji — rola na organizacji dałaby odczyt logów wszystkich projektów.</p>
+<h2 id="wymagane-uprawnienia">Wymagane uprawnienia</h2>
+<table>
+<thead>
+<tr>
+<th>Kto</th>
+<th>Gdzie</th>
+<th>Uprawnienie / rola</th>
+<th>Po co</th>
+<th>Gdy brak</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pa-gcp</code> (harmonogram) albo Twoje konto (ręcznie, tryb labowy)</td>
+<td>każdy projekt z listy</td>
+<td><code>roles/logging.privateLogViewer</code> (<code>logging.privateLogEntries.list</code>) i <code>roles/logging.viewer</code></td>
+<td>odczyt logów audytu (Data Access to logi prywatne)</td>
+<td>projekt z błędem w raporcie</td>
+</tr>
+<tr>
+<td>jw.</td>
+<td>każdy projekt z listy</td>
+<td><code>roles/iam.securityReviewer</code> (<code>resourcemanager.projects.getIamPolicy</code>)</td>
+<td>porównanie z obecną polityką w <code>proposal.md</code> (<code>analyzer.compare_current_policy</code>)</td>
+<td>uwaga w raporcie, propozycja bez tabeli obecnych ról</td>
+</tr>
+<tr>
+<td>jw.</td>
+<td>foldery i organizacja nad projektem</td>
+<td><code>roles/iam.securityReviewer</code> (<code>resourcemanager.folders.getIamPolicy</code>, <code>resourcemanager.organizations.getIamPolicy</code>) oraz <code>resourcemanager.projects.get</code> w projekcie (hierarchia)</td>
+<td>role dziedziczone w kolumnie „Poziom” (<code>analyzer.inspect_scope</code>)</td>
+<td>uwaga w raporcie, bez ról z tego poziomu</td>
+</tr>
+<tr>
+<td>jw.</td>
+<td>każdy projekt z listy</td>
+<td><code>roles/cloudasset.viewer</code> (<code>cloudasset.assets.searchAllIamPolicies</code>); API <code>cloudasset.googleapis.com</code> włączone w projekcie rozliczającym (narzędzie go nie włącza)</td>
+<td>role nadane na zasobach: bucket, klucz KMS, sekret, konto usługi … (<code>analyzer.inspect_scope</code>)</td>
+<td>uwaga w raporcie, bez ról na zasobach</td>
+</tr>
+<tr>
+<td>jw.</td>
+<td>projekt rozliczający: <code>analyzer.quota_project</code>, a gdy puste — w pipeline'ie projekt konta <code>pa-gcp</code> (od 0.24.7; tam skrypt 4 nadaje tę rolę), ręcznie — analizowany projekt</td>
+<td><code>roles/serviceusage.serviceUsageConsumer</code>; API <code>logging</code>, <code>iam</code> włączone</td>
+<td>limity i rozliczenie zapytań API; przy odmowie odczyt logów ponawia zapytanie bez projektu rozliczającego</td>
+<td>błąd 403 albo 429</td>
+</tr>
+<tr>
+<td><code>pa-ado</code> (harmonogram)</td>
+<td>projekt Azure DevOps repozytorium wyników</td>
+<td>członek <strong><code>[projekt]\Readers</code></strong> (View project-level information) — od 0.24.6 dodaje skrypt 2</td>
+<td>bez tego Azure DevOps nie pokazuje kontu repozytorium („nie istnieje albo konto go nie widzi”)</td>
+<td>błąd zapisu</td>
+</tr>
+<tr>
+<td><code>pa-ado</code> (harmonogram) albo Twoje konto</td>
+<td>repozytorium <code>permission-analyzer-results</code></td>
+<td><strong>Read</strong>, <strong>Contribute</strong>, <strong>Create branch</strong>, <strong>Contribute to pull requests</strong> (skrypt 2 — na poziomie projektu)</td>
+<td>zapis zrzutów i raportu</td>
+<td>błąd zapisu, brak commita</td>
+</tr>
+<tr>
+<td><code>pa-ado</code> (opcjonalnie)</td>
+<td>tylko repozytorium <code>permission-analyzer-results</code></td>
+<td><strong>Bypass policies when pushing</strong></td>
+<td>gdy <code>main</code> chroni polityka (np. dla wszystkich repozytoriów projektu) — commit zamiast codziennego PR do scalenia</td>
+<td>wyniki w PR (<code>permission-analyzer/daily-…</code>), na <code>main</code> po scaleniu</td>
+</tr>
+<tr>
+<td>jw.</td>
+<td>repozytorium konfiguracji (wniosków)</td>
+<td>odczyt</td>
+<td>konfiguracja centralna, lista projektów</td>
+<td>pipeline nie startuje</td>
+</tr>
+<tr>
+<td>Ty</td>
+<td>repozytorium konfiguracji</td>
+<td>Contribute (albo PR, gdy gałąź chroniona)</td>
+<td>zmiana listy i godzin z GUI / <code>analyze schedule</code></td>
+<td>zapis listy się nie uda</td>
+</tr>
+<tr>
+<td>projekt z listy</td>
+<td>—</td>
+<td>włączone logi Data Access (<code>DATA_READ</code>, <code>DATA_WRITE</code>, <code>ADMIN_READ</code>)</td>
+<td>bez nich nie ma czego analizować</td>
+<td>„brak logów” w raporcie</td>
+</tr>
+</tbody>
+</table>
+<p>Uprawnienia <code>pa-gcp</code> w analizowanych projektach nadaje się jak dotąd (<code>analyzer.reader_roles</code>, <code>discovery enable</code> → PR do <code>-iam</code>). Zestaw całości: <a href="requirements.html">Polski</a>.</p>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

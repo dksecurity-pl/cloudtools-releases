@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing zone: infrastruktura na state Terraform i agentów — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Dokumentacja · dksecurity.pl</span><nav><a href="../../index.html">Wszystkie części</a><a href="../../../#pl">Instalacja</a><a href="../landing-zone/README.en.html">English</a></nav></header>
+<aside><h2>Platform foundation</h2><ul><li><a href="../index.html">platform-foundation — przewodnik krok po kroku</a></li><li><a class="on" href="../landing-zone/README.html">Landing zone: infrastruktura na state Terraform i agentów</a></li><li><a href="../landing-zone/deployment.html">Landing zone: wdrożenie infrastruktury pod state Terraform</a></li><li><a href="../landing-zone/permissions.html">Landing zone: minimalne uprawnienia</a></li><li><a href="../landing-zone/management-groups.html">Management groups: gdzie umieścić subskrypcję state&#x27;u</a></li><li><a href="../landing-zone/network-endpoints.html">Landing zone: adresy, które musi przepuścić firewall</a></li><li><a href="../pipeline-mode.html">Tryb pipeline: wnioski platform-foundation</a></li><li><a href="../terraform-modules.html">Moduły Terraform generowane dla firmy</a></li></ul></aside>
+<article>
+<h1 id="landing-zone-infrastruktura-na-state-terraform-i-agentów">Landing zone: infrastruktura na state Terraform i agentów</h1>
+<p>🇬🇧 English: <a href="README.en.html">English</a></p>
+<blockquote>
+<p><strong>Status:</strong> w budowie (ADR-0018, ADR-0019). Wdrożenie etapów 0–2: <a href="deployment.html">Polski</a>. Ten dokument opisuje docelowe działanie; elementy powstają etapami (tabela „Etapy” na końcu). Do czasu ich wydania platform-foundation działa jak dotąd, na istniejącej infrastrukturze klienta.</p>
+</blockquote>
+<p>Landing zone platform-foundation to <strong>bezpieczna, odizolowana infrastruktura</strong>, na której działa całe zarządzanie infrastrukturą przez Terraform: agenci pipeline'ów (powołują i zmieniają infrastrukturę workloadów, wiele zadań równolegle) i storage accounty, w których te pipeline'y zapisują pliki stanu. Klient z własną infrastrukturą i modułami może jej użyć; klient bez niej dostaje całość od cloud-tools.</p>
+<h2 id="architektura-azure">Architektura (Azure)</h2>
+<p><img alt="Landing zone w Azure" src="images/landing-zone-azure.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>Grupa zasobów (domyślna nazwa)</th>
+<th>Zawartość</th>
+<th>Moduł</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rg-&lt;env&gt;-cloudtools-lz-001</code></td>
+<td>storage account bootstrap z kontenerem <code>landing-zone</code>: state samej landing zone (ADR-0019)</td>
+<td>etap 0: API; potem import do modułu storage</td>
+</tr>
+<tr>
+<td><code>rg-&lt;env&gt;-cloudtools-tfstate-001</code></td>
+<td>storage accounty na state workloadów, jeden na typ repozytorium albo dział (presety platform-foundation), kontenery <code>&lt;cel&gt;-&lt;typ&gt;</code>; plik na storage account (struktura)</td>
+<td>storage account + kontenery</td>
+</tr>
+<tr>
+<td><code>rg-&lt;env&gt;-cloudtools-network-001</code></td>
+<td>VNet (spoke), subnet agentów (delegowany do Managed DevOps Pools), subnet private endpointów, NSG, tablica tras, peering do hubu; opcjonalnie NAT Gateway i własne strefy DNS</td>
+<td>sieć, (opcjonalnie) strefy DNS</td>
+</tr>
+<tr>
+<td>ta sama co sieć albo osobna</td>
+<td>Managed DevOps Pool (z Dev Center i projektem Dev Center, wymagane przez usługę)</td>
+<td>agenci</td>
+</tr>
+<tr>
+<td><code>rg-&lt;env&gt;-cloudtools-monitoring-001</code> (opcja)</td>
+<td>dedykowany Log Analytics; domyślnie diagnostyka idzie do workspace'u klienta</td>
+<td>monitoring</td>
+</tr>
+</tbody>
+</table>
+<p>Subskrypcja: dedykowana, np. <code>sub-prod-terraform-001</code>, w management group <code>Terraform-MG</code> (<a href="management-groups.html">Polski</a>).</p>
+<h2 id="zasady-bezpieczeństwa">Zasady bezpieczeństwa</h2>
+<p><strong>Storage accounty state'u</strong></p>
+<ul>
+<li>dostęp publiczny wyłączony, tylko private endpoint (wyjątek: storage bootstrap w etapach 0–2, tylko adres IP operatora i na czas joba adres agenta, ADR-0019);</li>
+<li>tylko Entra ID: klucze współdzielone wyłączone (<code>shared_access_key_enabled = false</code>), <code>default_to_oauth_authentication</code>, backend Terraform z <code>use_azuread_auth = true</code>;</li>
+<li>TLS 1.2, szyfrowanie infrastruktury, wersjonowanie blobów, soft delete blobów i kontenerów (30 dni), change feed, replikacja GRS;</li>
+<li>blokada <code>CanNotDelete</code> na grupach zasobów state'u;</li>
+<li>uprawnienia na poziomie kontenera: pipeline workloadu ma <em>Storage Blob Data Contributor</em> tylko na swoim kontenerze (platform-foundation, T25); nikt nie ma ról danych na całym storage accountcie;</li>
+<li>diagnostyka (odczyt, zapis, usunięcie blobów) do Log Analytics; opcjonalnie Defender for Storage i klucz klienta (CMK).</li>
+</ul>
+<p><strong>Sieć</strong></p>
+<ul>
+<li>NSG: ruch przychodzący z internetu zablokowany; do private endpointów tylko HTTPS (443) z subnetu agentów;</li>
+<li>wyjście do internetu domyślnie przez hub klienta (trasa <code>0.0.0.0/0</code> do firewalla, peering spoke→hub tworzy landing zone, hub→spoke klient); opcjonalnie NAT Gateway (lab);</li>
+<li>firewall przepuszcza tylko adresy z <a href="network-endpoints.html">Polski</a>;</li>
+<li>własne reguły NSG, dodatkowe subnety i sieci: w konfiguracji (klient może mieć własne potrzeby zarządzania ruchem).</li>
+</ul>
+<p><strong>Tożsamość</strong></p>
+<ul>
+<li>pipeline'y logują się do Azure i GCP wyłącznie przez federację (WIF), bez sekretów (ADR-0010);</li>
+<li>moduły Terraform pobierane przez HTTPS z krótkotrwałym tokenem, bez kluczy SSH (ADR-0018);</li>
+<li>minimalne uprawnienia: <a href="permissions.html">Polski</a>.</li>
+</ul>
+<h2 id="agenci">Agenci</h2>
+<p><strong>Domyślnie: Managed DevOps Pools (Azure DevOps).</strong> Usługa Microsoftu: maszyny agentów są w subskrypcji Microsoftu, ale podłączone do subnetu klienta (subnet delegowany do <code>Microsoft.DevOpsInfrastructure/pools</code>, wyłącznie dla jednej puli). Ustawienia domyślne cloud-tools:</p>
+<table>
+<thead>
+<tr>
+<th>Ustawienie</th>
+<th>Wartość</th>
+<th>Dlaczego</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stan agenta</td>
+<td>nowy agent na każde zadanie (stateless)</td>
+<td>zalecane przez Microsoft jako ochrona przed atakami na łańcuch dostaw; brak resztek po poprzednich zadaniach</td>
+</tr>
+<tr>
+<td>agenci w gotowości (standby)</td>
+<td>wyłączone</td>
+<td>skala do zera; koszt: zimny start (według dokumentacji do 15 minut); można włączyć harmonogram</td>
+</tr>
+<tr>
+<td>maksymalna liczba agentów</td>
+<td>z konfiguracji</td>
+<td>równoległe zadania (powoływanie infrastruktury bywa długie)</td>
+</tr>
+<tr>
+<td>obraz</td>
+<td>obraz Azure Pipelines albo własny (Azure Compute Gallery)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Wymagania usługi: subnet w tym samym regionie co pula, bez zakresu <code>172.17.0.0/16</code>, rola <em>Reader</em> i <em>Network Contributor</em> (albo rola własna) dla <code>DevOpsInfrastructure</code> na VNet, bez blokady <em>Delete</em> na VNet, rejestracja <code>Microsoft.DevOpsInfrastructure</code> i <code>Microsoft.DevCenter</code>.</p>
+<p><strong>GitHub:</strong> runnery hostowane przez GitHub z siecią prywatną Azure działają od planu Team, ale tylko jako „larger runners” i w ograniczonej liście regionów (bez West Europe; jest m.in. North Europe, Germany West Central, Sweden Central). Alternatywa: Actions Runner Controller (ARC) na AKS. Wybór zapada w etapie agentów; obsługiwane mają być różne plany GitHub.</p>
+<h3 id="dev-center">Dev Center</h3>
+<p>Managed DevOps Pools wymaga zasobu <strong>Dev Center</strong> i <strong>projektu Dev Center</strong>; każda pula jest przypisana do projektu Dev Center. Dev Center to usługa Microsoftu do zarządzania środowiskami deweloperów (Microsoft Dev Box, Azure Deployment Environments); dla Managed DevOps Pools pełni tylko rolę kontenera organizacyjnego puli. Dokumentacja Microsoftu nie podaje innego powodu.</p>
+<p>Konsekwencje:</p>
+<ul>
+<li>dwa dodatkowe zasoby w landing zone (Dev Center i projekt), tworzone przez moduł agentów razem z pulą; nie tworzą maszyn ani sieci;</li>
+<li>jeden Dev Center i projekt wystarczą dla wielu pul; projekt nie musi być w tym samym regionie ani subskrypcji co pula;</li>
+<li>rejestracja dostawcy <code>Microsoft.DevCenter</code> i uprawnienie do tworzenia tych zasobów (<em>Contributor</em> albo rola własna, <a href="permissions.html">Polski</a>);</li>
+<li>Dev Box i Deployment Environments nie są używane ani włączane.</li>
+</ul>
+<p><strong>Faza końcowa: własne odseparowane agenty</strong> (VMSS albo AKS z KEDA / ARC) dla klientów z rynków regulowanych, którzy nie mogą używać Managed DevOps Pools.</p>
+<h2 id="pierwsze-uruchomienie">Pierwsze uruchomienie</h2>
+<p>Skrót ADR-0019:</p>
+<table>
+<thead>
+<tr>
+<th>Etap</th>
+<th>Kto i jak</th>
+<th>Co powstaje</th>
+<th>Gdzie jest state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>platform-foundation przez API (bez Terraform), operator</td>
+<td>grupa zasobów i storage bootstrap (dostęp publiczny tylko z IP operatora), kontener <code>landing-zone</code>, rola operatora na kontenerze</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Terraform u operatora</td>
+<td>sieć, private endpoint do storage'u bootstrap, agenci, storage accounty workloadów, tożsamość pipeline'u landing zone, (opcja) Log Analytics</td>
+<td>storage bootstrap (przez regułę IP)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>pipeline landing zone na agentach w VNet</td>
+<td>import grupy zasobów i storage'u bootstrap do modułów, wyłączenie dostępu publicznego</td>
+<td>storage bootstrap (przez private endpoint)</td>
+</tr>
+<tr>
+<td>dalej</td>
+<td>PR → pipeline</td>
+<td>każda zmiana</td>
+<td>jak wyżej</td>
+</tr>
+</tbody>
+</table>
+<h2 id="moduły">Moduły</h2>
+<table>
+<thead>
+<tr>
+<th>Konfiguracja</th>
+<th>Co robi platform-foundation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>modules: builtin</code> (domyślnie)</td>
+<td>tworzy repozytoria modułów (Azure DevOps albo GitHub, z adresu w konfiguracji), wgrywa moduły wygenerowane z szablonów <code>TerraformModules/azure</code>, oznacza je tagiem <code>v1.0.0</code>, tworzy repozytorium landing zone z wywołaniami modułów i pipeline'em</td>
+</tr>
+<tr>
+<td><code>modules: custom</code></td>
+<td>używa podanych linków (<code>git::https://…?ref=…</code>) do modułów klienta; tworzy tylko repozytorium landing zone</td>
+</tr>
+</tbody>
+</table>
+<p>Format adresu modułu i dostęp pipeline'u:</p>
+<table>
+<thead>
+<tr>
+<th>Repozytoria modułów</th>
+<th><code>source</code></th>
+<th>Dostęp z pipeline'u (bez stałych sekretów)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure DevOps</td>
+<td><code>git::https://dev.azure.com/&lt;org&gt;/&lt;projekt&gt;/_git/&lt;repo&gt;?ref=v1.0.0</code></td>
+<td>token zadania (<code>System.AccessToken</code>); repozytoria modułów zadeklarowane w pipeline'ie (<code>resources.repositories</code>), bo zakres autoryzacji zadań je ogranicza</td>
+</tr>
+<tr>
+<td>GitHub</td>
+<td><code>git::https://github.com/&lt;org&gt;/&lt;repo&gt;.git?ref=v1.0.0</code></td>
+<td>token aplikacji GitHub (krótkotrwały); <code>GITHUB_TOKEN</code> widzi tylko bieżące repozytorium</td>
+</tr>
+<tr>
+<td>pipeline na jednej platformie, moduły na drugiej</td>
+<td>jak wyżej</td>
+<td>token aplikacji drugiej platformy; świadoma decyzja, opisana przy konfiguracji</td>
+</tr>
+</tbody>
+</table>
+<h2 id="etapy">Etapy</h2>
+<table>
+<thead>
+<tr>
+<th>Etap</th>
+<th>Zakres</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>dokumentacja: ten opis, O projekcie, ADR-0018/0019, <a href="management-groups.html">management groups</a>, <a href="permissions.html">uprawnienia</a>, <a href="network-endpoints.html">adresy dla firewalla</a></td>
+<td>✅ 0.30.3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>moduły Terraform: grupa zasobów, sieć (VNet, subnet, Network Watcher, NAT Gateway, strefy DNS, peering), storage account, private endpoint, Log Analytics, Managed DevOps Pool, nazwy; generowane dla firmy (<a href="../terraform-modules.html">Polski</a>, ADR-0020); generator w GUI i opcja <code>network.egress</code></td>
+<td>✅ 0.31.0, 0.32.0 (test w sandboxie w etapie 7)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>konfiguracja <code>landing_zone</code> i kontrole w <code>doctor</code> (adresacja, nazwy, wymagane wartości)</td>
+<td>✅ 0.40.0 (management group i uprawnienia: ⏳)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>CLI <code>cloudtools platform-foundation lz check \| bootstrap \| plan \| apply \| publish \| status \| render \| save-defaults</code> (etapy 0–2; od 0.41.0 etap 1 uruchamia Terraform z kontrolą usuwania): storage bootstrap przez API, kod landing zone (sieć, private endpointy, storage accounty na state, Log Analytics, Managed DevOps Pool, importy), pipeline Azure DevOps albo GitHub (<a href="deployment.html">wdrożenie</a>)</td>
+<td>✅ 0.40.0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>zakładka GUI „Landing zone (state i agenci)”: wybór chmury, trzy etapy ze stanem i postępem, wymagane uprawnienia, konto techniczne (sekret wklejony / Key Vault / GCP Secret Manager)</td>
+<td>✅ 0.41.0</td>
+</tr>
+<tr>
+<td>5c</td>
+<td>etapy 0–4 (przejęcie zasobów, sieć i agenci z weryfikacją, storage na state, pipeline)</td>
+<td>✅ 0.44.0</td>
+</tr>
+<tr>
+<td>5d</td>
+<td>wdrożenie przez repozytorium: etapy 1–4 jako Pull Requesty, pipeline z federacją i zatwierdzeniem apply, panel postępu; kolejność 3 — state tylko przez private endpoint, 4 — storage na state projektów</td>
+<td>✅ 0.46.0–0.50.0</td>
+</tr>
+<tr>
+<td>5b</td>
+<td>landing zone w Google Cloud</td>
+<td>⏳</td>
+</tr>
+<tr>
+<td>5a</td>
+<td>tożsamość pipeline'u landing zone (app registration, federated credential, service connection / zmienne GitHub) tworzona przez platform-foundation</td>
+<td>⏳</td>
+</tr>
+<tr>
+<td>6</td>
+<td>integracja kontenerów state'u przez PR (<code>manual</code> → <code>auto</code>)</td>
+<td>⏳</td>
+</tr>
+<tr>
+<td>7</td>
+<td>test na sandboxie</td>
+<td>⏳</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Log Analytics: dedykowany workspace i własne detekcje</td>
+<td>⏳</td>
+</tr>
+<tr>
+<td>9</td>
+<td>własne odseparowane agenty (rynki regulowane)</td>
+<td>⏳</td>
+</tr>
+<tr>
+<td>10</td>
+<td>GCP, potem AWS</td>
+<td>⏳</td>
+</tr>
+</tbody>
+</table>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

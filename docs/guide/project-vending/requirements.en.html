@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Requirements: what to know and prepare before using cloud-tools — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../index.en.html">All parts</a><a href="../../#en">Installation</a><a href="requirements.html">Polski</a></nav></header>
+<aside><h2>Project vending</h2><ul><li><a href="index.en.html">project-vending — step-by-step guide</a></li><li><a class="on" href="requirements.en.html">Requirements: what to know and prepare before using cloud-tools</a></li><li><a href="permissions.en.html">Required permissions</a></li><li><a href="identities.en.html">Accounts and permissions: who does what</a></li><li><a href="pipeline-mode.en.html">Pipeline mode: configuration and technical accounts step by step</a></li><li><a href="github.en.html">GitHub as the repository platform (Phase 4)</a></li></ul></aside>
+<article>
+<h1 id="requirements-what-to-know-and-prepare-before-using-cloud-tools">Requirements: what to know and prepare before using cloud-tools</h1>
+<p>🇵🇱 Polski: <a href="requirements.html">Polski</a></p>
+<p>This document is for the customer (organization) that wants to use cloud-tools. It gathers in one place: accounts, subscriptions, licenses, permissions, deviations from usual security rules and <strong>what an administrator must do</strong>, because the tool won't do it itself. Details are in the linked documents.</p>
+<blockquote>
+<p>This file is maintained together with the tool: every version that adds a requirement, permission or deviation updates this page (CHANGELOG entry). Items marked <em>(landing zone)</em> apply to the planned landing zone (ADR-0018, ADR-0019); without it cloud-tools works on the customer's existing infrastructure.</p>
+</blockquote>
+<h2 id="1-checklist">1. Checklist</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Requirement</th>
+<th>Who</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>an Entra ID tenant; people running cloud-tools are <strong>members</strong> of it (not guests)</td>
+<td>Entra ID administrator</td>
+<td><a href="#2-accounts-and-organizations">2</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>an Azure DevOps organization <strong>connected to the same Entra ID tenant</strong> or a GitHub organization (plan known before the start)</td>
+<td>Azure DevOps administrator / GitHub organization owner</td>
+<td><a href="#2-accounts-and-organizations">2</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Entra ID roles for the people running the tool (creating applications, groups, federation)</td>
+<td>Entra ID administrator</td>
+<td><a href="#5-permissions">5</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Azure DevOps / GitHub roles (projects, groups, pipelines, agent pools)</td>
+<td>Azure DevOps administrator / GitHub owner</td>
+<td><a href="#5-permissions">5</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td>a dedicated subscription for state and agents in the <code>Terraform-MG</code> management group <em>(landing zone)</em></td>
+<td>Azure administrator</td>
+<td><a href="#3-subscriptions-and-structure">3</a></td>
+</tr>
+<tr>
+<td>6</td>
+<td>resource provider registration in that subscription <em>(landing zone)</em></td>
+<td>Azure administrator</td>
+<td><a href="#3-subscriptions-and-structure">3</a></td>
+</tr>
+<tr>
+<td>7</td>
+<td>network hub: peering, firewall rules, the <code>privatelink.blob.core.windows.net</code> DNS zone <em>(landing zone)</em></td>
+<td>network team</td>
+<td><a href="#6-network-landing-zone">6</a></td>
+</tr>
+<tr>
+<td>8</td>
+<td>approval of the deviations in section 4</td>
+<td>security</td>
+<td><a href="#4-deviations-to-be-approved-by-security">4</a></td>
+</tr>
+<tr>
+<td>9</td>
+<td>licenses and limits (Azure DevOps Basic, parallel jobs, core quota for agents)</td>
+<td>budget owner / administrator</td>
+<td><a href="#7-licenses-limits-and-costs">7</a></td>
+</tr>
+<tr>
+<td>10</td>
+<td>tools on the operator's computer</td>
+<td>operator</td>
+<td><a href="#8-operator-computer">8</a></td>
+</tr>
+<tr>
+<td>11</td>
+<td>for GCP: GCP organization, federation project, permissions</td>
+<td>GCP administrator</td>
+<td><a href="#5-permissions">5</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-accounts-and-organizations">2. Accounts and organizations</h2>
+<ul>
+<li><strong>Entra ID:</strong> one tenant for identities. People running cloud-tools must be members of that tenant and (for Managed DevOps Pools) of the agent subscription's tenant, if it's a different one.</li>
+<li><strong>Azure DevOps:</strong> the organization must be <strong>connected to Entra ID</strong> (Organization settings → Microsoft Entra). Without it neither Entra ID groups in <code>sg-ado-…</code> groups (<code>ado_groups.source: entra</code>, error VS860016) nor Managed DevOps Pools work.</li>
+<li><strong>GitHub:</strong> an organization; the plan decides what's possible. GitHub-hosted runners with Azure private networking work from the <strong>Team</strong> plan, but only as paid "larger runners" and in a limited region list (no West Europe). The Team plan has no <code>internal</code> repositories.</li>
+<li><strong>GCP</strong> (when workloads are in GCP): an organization, a federation project (Workload Identity Federation) prepared with the script from supporting-scripts.</li>
+</ul>
+<h2 id="3-subscriptions-and-structure">3. Subscriptions and structure</h2>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Requirement</th>
+<th>Document</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>landing zone subscription <em>(landing zone)</em></td>
+<td><strong>dedicated</strong> (e.g. <code>sub-prod-terraform-001</code>), state and agents only; so <em>Contributor</em> on it gives access to nothing else</td>
+<td>landing-zone/README.en.md</td>
+</tr>
+<tr>
+<td>management group <em>(landing zone)</em></td>
+<td>the subscription in <code>Terraform-MG</code>, next to the <code>Organization</code> branch (the rest of the company's roles and policies don't apply to it)</td>
+<td>landing-zone/management-groups.en.md</td>
+</tr>
+<tr>
+<td>resource providers <em>(landing zone)</em></td>
+<td>registered by an administrator: <code>Microsoft.Storage</code>, <code>Microsoft.Network</code>, <code>Microsoft.DevOpsInfrastructure</code>, <code>Microsoft.DevCenter</code>, <code>Microsoft.OperationalInsights</code>, <code>Microsoft.Insights</code></td>
+<td>landing-zone/permissions.en.md</td>
+</tr>
+<tr>
+<td>workload subscriptions / projects</td>
+<td>exist before <code>cloudtools project-vending apply</code> (cloud-tools doesn't create them; planned as an integration)</td>
+<td>input.en.md</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-deviations-to-be-approved-by-security">4. Deviations (to be approved by security)</h2>
+<p>Places where cloud-tools departs from "least privilege and no exceptions". Each is limited and described in an ADR.</p>
+<table>
+<thead>
+<tr>
+<th>Deviation</th>
+<th>Scope and duration</th>
+<th>Why</th>
+<th>Limitation</th>
+<th>Document</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>overwriting the state file on <code>restore</code> and breaking the lease (<code>break-lease</code>) <em>(landing zone)</em></td>
+<td>the <code>landing-zone.tfstate</code> blob, only through the <code>&lt;pipeline&gt;-state</code> pipeline after approval in the <code>&lt;landing-zone&gt;-state</code> environment</td>
+<td>state recovery after an outage or a bad apply; releasing the lock of an interrupted run</td>
+<td>blob versioning: the previous version stays and its ID is in the run log (undo: <code>restore</code> with that ID); approval always, also with <code>approval: auto</code>; state structure changes only by Pull Request (<code>import</code> / <code>moved</code> / <code>removed</code>)</td>
+<td>deployment.en.md</td>
+</tr>
+<tr>
+<td>public access to the bootstrap storage <em>(landing zone)</em></td>
+<td>one storage account, operator IP only, stages 0–1 of the first run</td>
+<td>before the network and agents exist Terraform has no other way to the state</td>
+<td>Entra ID authentication only, role on the container only; stage 2 disables the access, <code>doctor</code> reports an error if it stays</td>
+<td>ADR-0019</td>
+</tr>
+<tr>
+<td>removing apply approval <em>(approval: auto)</em></td>
+<td>only the "Approval" check / reviewer team added by cloud-tools, only when the configuration or request says <code>approval: auto</code> for that stream</td>
+<td>full automation of selected, proven streams (per landing zone, repository type, workload)</td>
+<td>default <code>manual</code>; approvals added outside cloud-tools stay; the PR plan and PR review stay; the report shows the change</td>
+<td>configuration.en.md (<code>pipelines.approval</code>, <code>landing_zone.approval</code>)</td>
+</tr>
+<tr>
+<td>module repository read by another project's build identity</td>
+<td>only Read on module repositories, when the landing zone pipeline is in a different project than the modules</td>
+<td>the pipeline job token (project scope) can't see another project's repositories — <code>terraform init</code> fails with TF401019</td>
+<td>only "View project-level information" in the module project and GenericRead on the listed repositories; identities "<project> Build Service" / "Project Collection Build Service"</td>
+<td>landing-zone/deployment.en.md</td>
+</tr>
+<tr>
+<td>exception from the "Storage accounts should disable public network access" policy <em>(landing zone)</em></td>
+<td>the bootstrap resource group, until the end of stage 2</td>
+<td>as above</td>
+<td>an exemption or Audit mode only for that time</td>
+<td>management-groups.en.md</td>
+</tr>
+<tr>
+<td><em>Contributor</em> on the landing zone subscription (default variant) <em>(landing zone)</em></td>
+<td>operator (stages 0–1), landing zone pipeline</td>
+<td>the subscription is dedicated; simpler than an action list</td>
+<td>variant 2: a custom role without storage keys (regulated markets)</td>
+<td>permissions.en.md</td>
+</tr>
+<tr>
+<td>customer-managed key (CMEK) of the state storage accounts <em>(landing zone)</em></td>
+<td>bootstrap storage and project state storage accounts, from stage 4</td>
+<td>security requirement: key control on the customer side</td>
+<td>a disabled or deleted key cuts off the state — purge protection, resource group lock, <code>prevent_destroy</code>, the <code>ALLOW_DESTROY</code> guard; <code>security.cmek: false</code> turns it off</td>
+<td>deployment.en.md</td>
+</tr>
+<tr>
+<td>role assignment by the tool</td>
+<td>selected roles only (<em>Storage Blob Data Contributor</em>, <em>Reader</em>, <em>Network Contributor</em>, <em>Key Vault Crypto Officer</em>, <em>Key Vault Crypto Service Encryption User</em>)</td>
+<td>the CMEK key (stage 4: the pipeline creates the key, the storage identity encrypts with it); roles on state containers, the agent service role on the VNet</td>
+<td>condition on the <em>Role Based Access Control Administrator</em> role; nobody can grant <em>Owner</em> / <em>Contributor</em></td>
+<td>permissions.en.md, <a href="permissions.en.html">English</a></td>
+</tr>
+<tr>
+<td>roles on the customer hub's resources <em>(landing zone)</em></td>
+<td>hub VNet (peering), DNS zone (record)</td>
+<td>spoke→hub peering and the private endpoint record</td>
+<td>custom roles with one or two actions</td>
+<td>permissions.en.md</td>
+</tr>
+<tr>
+<td>Managed DevOps Pools agents in a Microsoft subscription <em>(landing zone)</em></td>
+<td>agent pools</td>
+<td>managed service (no patching, scale to zero)</td>
+<td>machines connected to the customer subnet, a fresh machine per job; for regulated markets own agents in the final phase</td>
+<td>landing-zone/README.en.md</td>
+</tr>
+<tr>
+<td>GitHub App private key</td>
+<td>only when private modules are in GitHub and the pipeline needs access to them</td>
+<td><code>GITHUB_TOKEN</code> doesn't see other repositories</td>
+<td>the only secret in the solution; in Key Vault or organization secrets, short-lived tokens</td>
+<td>ADR-0018</td>
+</tr>
+<tr>
+<td>broad firewall entries (<code>*.blob.core.windows.net</code> for GitHub, <code>*.vsblob.visualstudio.com</code>, HTTP 80 to Ubuntu packages) <em>(landing zone)</em></td>
+<td>agent egress</td>
+<td>vendor requirements</td>
+<td>only from the agent subnet, through the firewall</td>
+<td>network-endpoints.en.md</td>
+</tr>
+<tr>
+<td>Entra ID setting "users can create security groups" or the <em>Groups Administrator</em> role</td>
+<td>people running the tool</td>
+<td>WIF and <code>sg-ado-…</code> groups</td>
+<td>or assign the role to the platform team only</td>
+<td><a href="permissions.en.html">English</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-permissions">5. Permissions</h2>
+<p><strong>Most important: some permissions must be granted by an administrator, once, before the first run.</strong> cloud-tools works with the permissions of the person running it (ADR-0008), never grants itself roles and doesn't grant deployment roles to pipelines (it lists them in "To grant outside cloud-tools").</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>What the administrator grants (once)</th>
+<th>To whom</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entra ID</td>
+<td><em>Application Developer</em> (applications), <em>Cloud Application Administrator</em> or application ownership (federation), <em>Groups Administrator</em> or a tenant setting (groups)</td>
+<td>people running cloud-tools</td>
+<td><a href="permissions.en.html#entra-id">English</a></td>
+</tr>
+<tr>
+<td>Azure DevOps</td>
+<td><em>Project Collection Administrators</em> (adding Entra ID groups to the organization), <em>Project Administrators</em> in the repository type projects, the <em>Creator</em> role in Service connections, Library, Environments; for agent pools: agent pool <em>Administrator</em> / <em>Creator</em> in projects, and organization-level pool <em>Administrator</em> when changing an existing pool; the landing zone pipeline technical account (creates the pool) must be an organization member (Basic access) and a project member — cloud-tools adds it and grants the <em>Administrator</em> role in the project agent pools if the person running it is a <em>Project Collection Administrator</em></td>
+<td>people running the tool; the identity deploying the pool</td>
+<td><a href="permissions.en.html">English</a>, landing-zone/permissions.en.md</td>
+</tr>
+<tr>
+<td>GitHub</td>
+<td>organization owner or a GitHub App with <em>Administration</em>, <em>Members</em>, <em>Contents</em>, <em>Pull requests</em> permissions</td>
+<td>people running the tool / the app</td>
+<td><a href="github.en.html">English</a></td>
+</tr>
+<tr>
+<td>Azure: workloads</td>
+<td><em>Role Based Access Control Administrator</em> with a condition (only <em>Storage Blob Data Contributor</em> / <em>Reader</em>) on state storage accounts and sign-in subscriptions; <em>Reader</em> for checks</td>
+<td>people running the tool</td>
+<td><a href="permissions.en.html">English</a></td>
+</tr>
+<tr>
+<td>Azure: pipeline deployment roles</td>
+<td>e.g. <em>Contributor</em> on the target subscription: <strong>not granted by cloud-tools</strong>; a Terraform permissions module or an administrator</td>
+<td>pipeline identities</td>
+<td><a href="permissions.en.html">English</a></td>
+</tr>
+<tr>
+<td>Azure: landing zone <em>(landing zone)</em></td>
+<td><strong>prerequisites (administrator):</strong> registered providers Microsoft.Storage, Network, OperationalInsights, Insights, DevOpsInfrastructure, DevCenter (cloud-tools only checks); with job function roles also the landing zone resource groups. <strong>Base role of the deploying account</strong> (stages 0–1, your account or the technical account), choose (<code>landing_zone.role_model</code>): <em>Contributor</em> on the subscription or job function roles on the groups: <em>Storage Account Contributor</em>, <em>Monitoring Contributor</em>, <em>Network Contributor</em>, <em>Log Analytics Contributor</em>, <em>DevCenter Owner</em>, <em>DevOps Infrastructure Contributor</em>. <strong>Additionally in both:</strong> <em>Role Based Access Control Administrator</em> with a condition (only <em>Storage Blob Data Contributor</em>, <em>Reader</em>, <em>Network Contributor</em>) and the custom role <em>Landing Zone Lock Operator</em> (<code>Microsoft.Authorization/locks/read</code>, <code>locks/write</code>) — or <code>landing_zone.locks: false</code>. <strong>Depending on settings:</strong> <em>Log Analytics Contributor</em> on an existing workspace, <em>Private DNS Zone Contributor</em> on the hub zone; <em>DevOpsInfrastructure</em>: <em>Reader</em> + <em>Network Contributor</em> on the VNet; landing zone pipeline (stages 1–5, technical account <code>identity.client_id</code>): the same roles through federation, including write on the stage 0 storage (temporary agent IP rule in stages 1–2). <code>az</code> commands: <code>cloudtools platform-foundation lz check</code>; check: <code>cloudtools platform-foundation lz preflight</code></td>
+<td>deploying account, landing zone pipeline, administrator</td>
+<td>landing-zone/deployment.en.md</td>
+</tr>
+<tr>
+<td>Landing zone repository and pipeline <em>(landing zone)</em></td>
+<td><code>cloudtools platform-foundation lz repo-setup</code> with your account: Azure DevOps — creating the repository, service connection (<em>Endpoint Creator</em>), pipeline and folder, environment, branch policy and pipeline authorizations (simplest: <em>Project Administrator</em> in the repository's project); Entra ID — <em>owner</em> of the technical account's app registration (to add the federated credential); GitHub — repository administrator (environments, variables). No secrets: the pipeline signs in through federation</td>
+<td>the person running it</td>
+<td>landing-zone/deployment.en.md</td>
+</tr>
+<tr>
+<td>Changing central configuration from the GUI / CLI</td>
+<td>"Save as default" with <code>central.config</code> opens a Pull Request to the configuration repository — <em>Contribute</em> and PR creation rights in that repository; merging per branch policies</td>
+<td>the person running it, configuration approvers</td>
+<td>configuration.en.md</td>
+</tr>
+<tr>
+<td>Landing zone technical account: secret</td>
+<td>secret from Azure Key Vault (<code>identity.secret: key-vault</code>): your account — <em>Key Vault Secrets User</em> on the Key Vault (or access policy <em>Get secret</em>), URL in <code>identity.key_vault_url</code>; from GCP Secret Manager (<code>gcp-secret-manager</code>): a GCP account (<code>gcloud auth application-default login</code>) — <em>roles/secretmanager.secretAccessor</em>; pasted: no extra permissions. The secret is never stored; cloud-tools creates no secrets</td>
+<td>the person running it</td>
+<td>landing-zone/deployment.en.md</td>
+</tr>
+<tr>
+<td>Change log in the repository</td>
+<td>with <code>central.records</code> and <code>audit.push_to_records: true</code> every change (all GUI tabs and CLI commands) goes to <code>audit/&lt;year&gt;/&lt;month&gt;/…</code> — the runner's account needs write access (<em>Contribute</em> in Azure DevOps / <em>write</em> in GitHub) to the records repository</td>
+<td>every user</td>
+<td>configuration.en.md</td>
+</tr>
+<tr>
+<td>customer hub <em>(landing zone)</em></td>
+<td>hub→spoke peering, the "hub peering" and "DNS zone record" roles</td>
+<td>operator, landing zone pipeline</td>
+<td>landing-zone/permissions.en.md</td>
+</tr>
+<tr>
+<td>Terraform module repositories (<code>cloudtools platform-foundation terraform-modules publish</code>, optional)</td>
+<td>Azure DevOps: <em>Create repository</em> in the modules project (new repositories), <em>Contribute</em>, <em>Create branch</em>, <em>Create tag</em>, <em>Contribute to pull requests</em>, <em>Edit policies</em> (Build validation policy) in the module repositories, <em>Edit build pipeline</em> for pipelines (folder <code>\terraform-modules</code>); the "<project> Build Service" identity: <em>Contribute</em> and <em>Create tag</em> in the module repositories (only with the <code>auto_tag: true</code> option — tag from CI after merging; by default the "Create tags" button creates the tag with your account); GitHub: an app or account with <em>Administration</em> (new repositories), <em>Contents</em> and <em>Pull requests</em> (write). Merging PRs in module repositories: approvers per the <code>main</code> branch policies</td>
+<td>people running the tool</td>
+<td>terraform-modules.en.md</td>
+</tr>
+<tr>
+<td>GCP</td>
+<td>roles in the federation project and workload projects (service accounts, account IAM, state bucket)</td>
+<td>people running the tool</td>
+<td><a href="permissions.en.html">English</a>, supporting-scripts</td>
+</tr>
+</tbody>
+</table>
+<p>Check before the start: <code>cloudtools project-vending preflight</code> and <code>cloud-tools doctor</code> (landing zone: <code>cloud-tools doctor landing_zone</code> and <code>cloudtools platform-foundation lz check</code>).</p>
+<h2 id="6-network-landing-zone">6. Network <em>(landing zone)</em></h2>
+<ul>
+<li><strong>Addressing:</strong> a range for the landing zone VNet that doesn't clash with the company network and hub; <strong>not <code>172.17.0.0/16</code></strong> (used internally by Managed DevOps Pools). The agent subnet must hold the maximum number of agents + 5 addresses reserved by Azure; it is used by one pool only.</li>
+<li><strong>Hub:</strong> internet egress through the hub firewall by default; the network team creates the hub→spoke peering and allows the endpoints from network-endpoints.en.md. In a lab: NAT Gateway instead of the hub.</li>
+<li><strong>DNS:</strong> by default the central <code>privatelink.blob.core.windows.net</code> zone in the hub, reachable from the landing zone VNet; in a lab: own zones.</li>
+<li><strong>NSG rules:</strong> the subnets only allow HTTPS/HTTP outbound from agents and HTTPS from agents to private endpoints; other traffic (e.g. agents to the company network) needs rules in <code>landing_zone.network.extra_rules</code> (GUI: "Additional network rules"), and with egress through the hub also rules on the hub firewall.</li>
+<li><strong>Locks:</strong> no <em>Delete</em> lock on the agent VNet (Managed DevOps Pools then can't update the pool).</li>
+</ul>
+<h2 id="7-licenses-limits-and-costs">7. Licenses, limits and costs</h2>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>What to know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure DevOps</td>
+<td>people with repository access need a <strong>Basic</strong> license (Stakeholder: view and approvals only); parallel jobs for own agents / Managed DevOps Pools per the Azure DevOps pricing (to be confirmed in the agents stage)</td>
+</tr>
+<tr>
+<td>Managed DevOps Pools <em>(landing zone)</em></td>
+<td>pay for the agent machines' running time; <strong>default quota: 5 cores per region</strong> (e.g. 2 agents with 2 cores each, default size Standard D2ads v5); more parallel jobs need a quota increase request (portal → Request adjustment; up to 24 hours, a separate process in some regions)</td>
+</tr>
+<tr>
+<td>Dev Center <em>(landing zone)</em></td>
+<td>required by Managed DevOps Pools as the pool's organizational container; creates no machines itself (see landing-zone/README.en.md)</td>
+</tr>
+<tr>
+<td>GitHub</td>
+<td>"larger runners" (private networking) billed per minute; Team plan or higher</td>
+</tr>
+<tr>
+<td>storage, network, Log Analytics <em>(landing zone)</em></td>
+<td>GRS storage, private endpoints, NAT Gateway (if chosen), log ingestion into Log Analytics</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-operator-computer">8. Operator computer</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Purpose</th>
+<th>Installation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>uv</code> + Python 3.12</td>
+<td>installing and running cloud-tools</td>
+<td>installation.en.md</td>
+</tr>
+<tr>
+<td>Git</td>
+<td>repositories</td>
+<td>installation.en.md</td>
+</tr>
+<tr>
+<td>Azure CLI (<code>az login</code>)</td>
+<td>signing in to Azure and Entra ID</td>
+<td>installation.en.md</td>
+</tr>
+<tr>
+<td>Terraform <em>(landing zone)</em></td>
+<td>stage 1 of the first run (at the operator)</td>
+<td>planned in stage 4</td>
+</tr>
+<tr>
+<td>Google Cloud CLI</td>
+<td>GCP and the federation scripts</td>
+<td>supporting-scripts</td>
+</tr>
+<tr>
+<td>GitHub CLI (optional)</td>
+<td>signing in to GitHub</td>
+<td><a href="github.en.html">English</a></td>
+</tr>
+</tbody>
+</table>
+<p>Operator network: access to Azure DevOps / GitHub, Entra ID, Azure Resource Manager; <em>(landing zone)</em> a fixed public IP address during stage 0 (the bootstrap storage IP rule; stages 1–5 run through the pipeline).</p>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

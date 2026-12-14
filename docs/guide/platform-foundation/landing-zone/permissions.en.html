@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing zone: minimal permissions — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../../index.en.html">All parts</a><a href="../../../#en">Installation</a><a href="../landing-zone/permissions.html">Polski</a></nav></header>
+<aside><h2>Platform foundation</h2><ul><li><a href="../index.en.html">platform-foundation — step-by-step guide</a></li><li><a href="../landing-zone/README.en.html">Landing zone: infrastructure for Terraform state and agents</a></li><li><a href="../landing-zone/deployment.en.html">Landing zone: deploying the Terraform state infrastructure</a></li><li><a class="on" href="../landing-zone/permissions.en.html">Landing zone: minimal permissions</a></li><li><a href="../landing-zone/management-groups.en.html">Management groups: where to place the state subscription</a></li><li><a href="../landing-zone/network-endpoints.en.html">Landing zone: endpoints the firewall must allow</a></li><li><a href="../pipeline-mode.en.html">Pipeline mode: platform-foundation requests</a></li><li><a href="../terraform-modules.en.html">Terraform modules generated for the organization</a></li></ul></aside>
+<article>
+<h1 id="landing-zone-minimal-permissions">Landing zone: minimal permissions</h1>
+<p>🇵🇱 Polski: <a href="permissions.html">Polski</a></p>
+<blockquote>
+<p>This file is maintained together with the modules: every module change that needs a new action updates this page. Stages: 0 — logs and the landing zone state (API), 1 — Terraform takes over the stage 0 resources, 2 — network and agents, 3 — state only through a private endpoint, 4 — security, 5 — storage accounts for project state. Which account performs which change (also outside the landing zone) and the mode without a personal account: ../identities.en.md. platform-foundation permissions for repositories, Entra ID and workloads: ../permissions.en.md.</p>
+</blockquote>
+<p>Rule: roles only in the landing zone subscription (e.g. <code>sub-prod-terraform-001</code>); outside it only two narrow roles on the customer's hub resources. Role assignment is limited by a condition to a few data and network roles, so nobody from the landing zone can grant themselves or others <em>Owner</em> or <em>Contributor</em>.</p>
+<h2 id="who-needs-what">Who needs what</h2>
+<table>
+<thead>
+<tr>
+<th>Identity</th>
+<th>When</th>
+<th>Scope</th>
+<th>Roles</th>
+<th>Granted by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Administrator</strong></td>
+<td>once, before the start</td>
+<td>management groups, subscription</td>
+<td><em>Owner</em> on the subscription (move to <code>Terraform-MG</code>, provider registration, granting B and C roles)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>B. Operator</strong> (the person running platform-foundation; lab mode)</td>
+<td>stage 0 and the fallback — with <code>identity.mode: user</code>; with <code>service-principal</code> stage 0 is done by account C with a secret</td>
+<td>landing zone subscription</td>
+<td>variant 1: <em>Contributor</em> + <em>Role Based Access Control Administrator</em> with a condition; variant 2: custom role <code>cloud-tools LZ deployer</code> + the same conditional RBAC</td>
+<td>A; after stage 0 A removes them (in <code>pipeline</code> mode, ADR-0021, the operator does not need them)</td>
+</tr>
+<tr>
+<td><strong>C. Landing zone pipeline</strong> (app registration + WIF service connection)</td>
+<td>stages 1–5 (and stage 0 with <code>identity.mode: service-principal</code>)</td>
+<td>landing zone subscription</td>
+<td>as B; plus <em>Storage Blob Data Contributor</em> on the <code>landing-zone</code> container</td>
+<td>A (platform-foundation prints the commands in "To grant outside cloud-tools")</td>
+</tr>
+<tr>
+<td><strong>D. <code>DevOpsInfrastructure</code></strong> (the Managed DevOps Pools service)</td>
+<td>stage 2</td>
+<td>landing zone VNet</td>
+<td><em>Reader</em> + <em>Network Contributor</em> (or a custom role with the actions below)</td>
+<td>B / C (within the RBAC condition)</td>
+</tr>
+<tr>
+<td><strong>E. Workload pipelines</strong></td>
+<td>every workload</td>
+<td>one container</td>
+<td><em>Storage Blob Data Contributor</em></td>
+<td>platform-foundation (T25) or the integration</td>
+</tr>
+<tr>
+<td><strong>F. Hub owner</strong> (customer)</td>
+<td>before stage 2</td>
+<td>hub</td>
+<td>hub→spoke peering; grants B and C the two roles below</td>
+<td>—</td>
+</tr>
+<tr>
+<td>B and C on hub resources</td>
+<td>stage 2 (<code>privatelink.vaultcore</code> zone — stage 4)</td>
+<td>hub VNet; <code>privatelink.blob.core.windows.net</code> zone</td>
+<td>custom role "hub peering"; custom role "DNS zone record" (or <em>Private DNS Zone Contributor</em> on the zone)</td>
+<td>F</td>
+</tr>
+<tr>
+<td>B and C on the customer workspace</td>
+<td>stage 0 (<code>log_analytics: existing</code>)</td>
+<td>Log Analytics workspace</td>
+<td><em>Log Analytics Contributor</em> (to be narrowed)</td>
+<td>workspace owner</td>
+</tr>
+</tbody>
+</table>
+<p>Built-in role IDs used in the conditions:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage Blob Data Contributor</td>
+<td><code>ba92f5b4-2d11-453d-a403-e96b0029c9fe</code></td>
+</tr>
+<tr>
+<td>Reader</td>
+<td><code>acdd72a7-3385-48ef-bd42-f606fba81ae7</code></td>
+</tr>
+<tr>
+<td>Network Contributor</td>
+<td><code>4d97b98b-1d4f-4787-a291-c67834d212e7</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-resource-provider-registration-once-administrator">A. Resource provider registration (once, administrator)</h2>
+<p>This way B and C don't need the <code>*/register/action</code> permission on the subscription.</p>
+<pre><code class="language-bash">for ns in Microsoft.Storage Microsoft.Network Microsoft.DevOpsInfrastructure Microsoft.DevCenter \
+          Microsoft.OperationalInsights Microsoft.Insights; do
+  az provider register --namespace &quot;$ns&quot; --subscription &quot;&lt;subscription ID&gt;&quot;
+done
+az provider show --namespace Microsoft.DevOpsInfrastructure --query registrationState -o tsv   # Registered
+</code></pre>
+<pre><code class="language-hcl">resource &quot;azurerm_resource_provider_registration&quot; &quot;lz&quot; {
+  for_each = toset([&quot;Microsoft.DevOpsInfrastructure&quot;, &quot;Microsoft.DevCenter&quot;]) # the others are usually registered already
+  name     = each.value
+}
+</code></pre>
+<h2 id="b--c-variant-1-contributor--conditional-rbac-default">B / C. Variant 1: Contributor + conditional RBAC (default)</h2>
+<p>The subscription is dedicated to the landing zone only, so <em>Contributor</em> on it gives access to nothing else. Role assignment is limited by a condition to the three roles from the table above (adding and removing assignments).</p>
+<pre><code class="language-bash">SUB=/subscriptions/&lt;subscription ID&gt;
+WHO=&lt;object ID of the operator or the pipeline service principal&gt;
+TYPE=User            # or ServicePrincipal for C
+
+az role assignment create --assignee-object-id &quot;$WHO&quot; --assignee-principal-type &quot;$TYPE&quot; \
+  --role &quot;Contributor&quot; --scope &quot;$SUB&quot;
+
+az role assignment create --assignee-object-id &quot;$WHO&quot; --assignee-principal-type &quot;$TYPE&quot; \
+  --role &quot;Role Based Access Control Administrator&quot; --scope &quot;$SUB&quot; \
+  --condition-version &quot;2.0&quot; --condition &quot;$(cat &lt;&lt;'EOF'
+(
+ (
+  !(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})
+ )
+ OR
+ (
+  @Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {ba92f5b4-2d11-453d-a403-e96b0029c9fe, acdd72a7-3385-48ef-bd42-f606fba81ae7, 4d97b98b-1d4f-4787-a291-c67834d212e7}
+ )
+)
+AND
+(
+ (
+  !(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'})
+ )
+ OR
+ (
+  @Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {ba92f5b4-2d11-453d-a403-e96b0029c9fe, acdd72a7-3385-48ef-bd42-f606fba81ae7, 4d97b98b-1d4f-4787-a291-c67834d212e7}
+ )
+)
+EOF
+)&quot;
+</code></pre>
+<pre><code class="language-hcl">locals {
+  lz_delegable_roles = &quot;ba92f5b4-2d11-453d-a403-e96b0029c9fe, acdd72a7-3385-48ef-bd42-f606fba81ae7, 4d97b98b-1d4f-4787-a291-c67834d212e7&quot;
+  lz_rbac_condition  = &lt;&lt;-EOT
+    (
+     (!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'}))
+     OR
+     (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${local.lz_delegable_roles}})
+    )
+    AND
+    (
+     (!(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'}))
+     OR
+     (@Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {${local.lz_delegable_roles}})
+    )
+  EOT
+}
+
+resource &quot;azurerm_role_assignment&quot; &quot;lz_contributor&quot; {
+  scope                = &quot;/subscriptions/${var.lz_subscription_id}&quot;
+  role_definition_name = &quot;Contributor&quot;
+  principal_id         = var.deployer_object_id
+}
+
+resource &quot;azurerm_role_assignment&quot; &quot;lz_rbac_admin&quot; {
+  scope                = &quot;/subscriptions/${var.lz_subscription_id}&quot;
+  role_definition_name = &quot;Role Based Access Control Administrator&quot;
+  principal_id         = var.deployer_object_id
+  condition_version    = &quot;2.0&quot;
+  condition            = local.lz_rbac_condition
+}
+</code></pre>
+<h2 id="b--c-variant-2-custom-role-regulated-markets">B / C. Variant 2: custom role (regulated markets)</h2>
+<p>Instead of <em>Contributor</em>: only the resource types the landing zone uses. No reading of storage keys. Role assignment as in variant 1 (conditional RBAC).</p>
+<p><code>cloudtools-lz-deployer.json</code>:</p>
+<pre><code class="language-json">{
+  &quot;Name&quot;: &quot;cloud-tools LZ deployer&quot;,
+  &quot;Description&quot;: &quot;platform-foundation landing zone: resource groups, network, state storage, Managed DevOps Pools, Log Analytics, diagnostics, locks. No storage keys.&quot;,
+  &quot;Actions&quot;: [
+    &quot;Microsoft.Resources/subscriptions/resourceGroups/*&quot;,
+    &quot;Microsoft.Resources/deployments/*&quot;,
+    &quot;Microsoft.Resources/subscriptions/read&quot;,
+    &quot;Microsoft.Storage/storageAccounts/*&quot;,
+    &quot;Microsoft.Network/virtualNetworks/*&quot;,
+    &quot;Microsoft.Network/networkSecurityGroups/*&quot;,
+    &quot;Microsoft.Network/routeTables/*&quot;,
+    &quot;Microsoft.Network/privateEndpoints/*&quot;,
+    &quot;Microsoft.Network/privateDnsZones/*&quot;,
+    &quot;Microsoft.Network/natGateways/*&quot;,
+    &quot;Microsoft.Network/publicIPAddresses/*&quot;,
+    &quot;Microsoft.Network/networkWatchers/*&quot;,
+    &quot;Microsoft.Network/locations/*&quot;,
+    &quot;Microsoft.DevOpsInfrastructure/*&quot;,
+    &quot;Microsoft.DevCenter/*&quot;,
+    &quot;Microsoft.OperationalInsights/workspaces/*&quot;,
+    &quot;Microsoft.Insights/diagnosticSettings/*&quot;,
+    &quot;Microsoft.Authorization/locks/*&quot;,
+    &quot;Microsoft.Authorization/*/read&quot;
+  ],
+  &quot;NotActions&quot;: [
+    &quot;Microsoft.Storage/storageAccounts/listKeys/action&quot;,
+    &quot;Microsoft.Storage/storageAccounts/regeneratekey/action&quot;,
+    &quot;Microsoft.Storage/storageAccounts/listAccountSas/action&quot;,
+    &quot;Microsoft.Storage/storageAccounts/listServiceSas/action&quot;
+  ],
+  &quot;DataActions&quot;: [],
+  &quot;AssignableScopes&quot;: [&quot;/subscriptions/&lt;subscription ID&gt;&quot;]
+}
+</code></pre>
+<pre><code class="language-bash">az role definition create --role-definition @cloudtools-lz-deployer.json
+az role assignment create --assignee-object-id &quot;$WHO&quot; --assignee-principal-type &quot;$TYPE&quot; \
+  --role &quot;cloud-tools LZ deployer&quot; --scope &quot;$SUB&quot;
+# + conditional RBAC as in variant 1
+</code></pre>
+<pre><code class="language-hcl">resource &quot;azurerm_role_definition&quot; &quot;lz_deployer&quot; {
+  name        = &quot;cloud-tools LZ deployer&quot;
+  scope       = &quot;/subscriptions/${var.lz_subscription_id}&quot;
+  description = &quot;platform-foundation landing zone, no storage keys&quot;
+
+  permissions {
+    actions = [
+      &quot;Microsoft.Resources/subscriptions/resourceGroups/*&quot;,
+      &quot;Microsoft.Resources/deployments/*&quot;,
+      &quot;Microsoft.Resources/subscriptions/read&quot;,
+      &quot;Microsoft.Storage/storageAccounts/*&quot;,
+      &quot;Microsoft.Network/virtualNetworks/*&quot;,
+      &quot;Microsoft.Network/networkSecurityGroups/*&quot;,
+      &quot;Microsoft.Network/routeTables/*&quot;,
+      &quot;Microsoft.Network/privateEndpoints/*&quot;,
+      &quot;Microsoft.Network/privateDnsZones/*&quot;,
+      &quot;Microsoft.Network/natGateways/*&quot;,
+      &quot;Microsoft.Network/publicIPAddresses/*&quot;,
+      &quot;Microsoft.Network/networkWatchers/*&quot;,
+      &quot;Microsoft.Network/locations/*&quot;,
+      &quot;Microsoft.DevOpsInfrastructure/*&quot;,
+      &quot;Microsoft.DevCenter/*&quot;,
+      &quot;Microsoft.OperationalInsights/workspaces/*&quot;,
+      &quot;Microsoft.Insights/diagnosticSettings/*&quot;,
+      &quot;Microsoft.Authorization/locks/*&quot;,
+      &quot;Microsoft.Authorization/*/read&quot;,
+    ]
+    not_actions = [
+      &quot;Microsoft.Storage/storageAccounts/listKeys/action&quot;,
+      &quot;Microsoft.Storage/storageAccounts/regeneratekey/action&quot;,
+      &quot;Microsoft.Storage/storageAccounts/listAccountSas/action&quot;,
+      &quot;Microsoft.Storage/storageAccounts/listServiceSas/action&quot;,
+    ]
+  }
+
+  assignable_scopes = [&quot;/subscriptions/${var.lz_subscription_id}&quot;]
+}
+
+resource &quot;azurerm_role_assignment&quot; &quot;lz_deployer&quot; {
+  scope              = &quot;/subscriptions/${var.lz_subscription_id}&quot;
+  role_definition_id = azurerm_role_definition.lz_deployer.role_definition_resource_id
+  principal_id       = var.deployer_object_id
+}
+</code></pre>
+<p>Checking the account: GUI, stage 0 → "Check account permissions" (<code>cloudtools platform-foundation lz permissions</code>) — present and missing roles for all stages and options, with the <em>Role Based Access Control Administrator</em> condition (e.g. Key Vault roles missing from a condition from before 0.64.0) and the role on the hub DNS zones. Stage 0 is checked for the account that deploys it (yours or the technical one) and stages 1–5 for the pipeline account — platform-foundation reads its roles from the assignments in Azure (<em>Reader</em> and reading service principals in Microsoft Graph are enough), so the result does not depend on your account having e.g. <em>Owner</em>. Colours: green — the stage can be deployed in full, yellow — without some options, red — cannot be deployed. The resource provider table lists all required providers and their registration.</p>
+<h2 id="stage-4-security">Stage 4: security</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Who</th>
+<th>Scope</th>
+<th>Permission</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>subscription activity log to Log Analytics (<code>landing_zone.security.activity_log</code>, diagnostic setting <code>ds-activity-&lt;env&gt;-&lt;workload&gt;</code>)</td>
+<td>C. landing zone pipeline</td>
+<td>landing zone subscription</td>
+<td><code>Microsoft.Insights/diagnosticSettings/write</code> — <em>Monitoring Contributor</em> or <em>Contributor</em> (variant 1); in variant 2 a custom role with <code>Microsoft.Insights/diagnosticSettings/*</code> assigned on the subscription</td>
+<td>Azure limit: 5 diagnostic settings per subscription (including settings outside platform-foundation); "Check permissions and names" in stage 4 shows whether there is room</td>
+</tr>
+<tr>
+<td>writing to an existing workspace (<code>log_analytics: existing</code>)</td>
+<td>C. landing zone pipeline</td>
+<td>Log Analytics workspace</td>
+<td><em>Log Analytics Contributor</em></td>
+<td>same as other diagnostic settings</td>
+</tr>
+</tbody>
+</table>
+<p>| landing zone Key Vault, CMEK identity, Key Vault private endpoint (<code>landing_zone.security.cmek</code>) | C. landing zone pipeline | group <code>rg-&lt;env&gt;-&lt;workload&gt;-security-001</code> | variant 1: <em>Contributor</em>; variant 2: <em>Key Vault Contributor</em>, <em>Managed Identity Contributor</em>, <em>Managed Identity Operator</em> (assigning the identity to storage accounts), <em>Network Contributor</em>, <em>Monitoring Contributor</em> | the group has a CanNotDelete lock (<code>landing_zone.locks</code>) — also the lock role |
+| security subnet (Key Vault private endpoint) | C. landing zone pipeline | network group | <em>Network Contributor</em> (<code>virtualNetworks/subnets/write</code>) | |
+| <strong>Key Vault Crypto Officer</strong> on the Key Vault for the pipeline account (creates the key and the rotation policy) and <strong>Key Vault Crypto Service Encryption User</strong> on the key for the storage identity | C. landing zone pipeline (grants it to itself and the identity) | Key Vault / key | <em>Role Based Access Control Administrator</em> with a condition — the condition now also contains these two roles (GUIDs <code>14b46e9e-c2b7-41b4-b07b-48a6ebf60603</code>, <code>e147488a-f6f5-4113-8e2d-b22465e65bf6</code>) | <strong>an existing assignment with a condition from before 0.64.0 must be updated</strong> (Portal → IAM → assignment → Condition → add both roles, or delete and create it with the command from "Required permissions") — otherwise stage 4 apply fails with 403 on the role |
+| zone <code>privatelink.vaultcore.azure.net</code> in the hub (<code>private_dns: central</code>) | C. landing zone pipeline | zone in the hub | <em>Private DNS Zone Contributor</em> | A record of the Key Vault private endpoint; the zone linked to the landing zone VNet (name resolution by agents) |
+| own keys (<code>security.cmek_key_id</code> — bootstrap, <code>storage_accounts[].cmek_key_id</code> — stage 5 storage accounts) | C. landing zone pipeline | each Key Vault of own keys | <em>Role Based Access Control Administrator</em> with a condition: only <em>Key Vault Crypto Service Encryption User</em> | the pipeline grants this role to the storage identity on the key; the key's vault: purge protection, trusted Azure services exception |
+| providers <code>Microsoft.KeyVault</code>, <code>Microsoft.ManagedIdentity</code> | administrator (once) | subscription | provider registration (A) | |</p>
+<p>| Microsoft Sentinel on the landing zone Log Analytics and detection rules (<code>landing_zone.security.sentinel</code>, only <code>log_analytics: dedicated</code>) | C. landing zone pipeline | group <code>rg-&lt;env&gt;-&lt;workload&gt;-monitoring-001</code> | variant 1: <em>Contributor</em>; variant 2: <em>Microsoft Sentinel Contributor</em> (<code>onboardingStates/write</code>, <code>alertRules/write</code>) | |
+| provider <code>Microsoft.SecurityInsights</code> | administrator (once) | subscription | provider registration (A) | only with Sentinel on |
+| rule catalog repository <code>sentinel-rules</code> (<code>central.sentinel_rules</code>) | account running platform-foundation | repository project | as for module repositories: creating the repository, branch, PR, tag, CI pipeline and Build validation policy | the landing zone reads <code>catalog.json</code> from the tag (repository read) |
+| email alerts (<code>landing_zone.security.alerts</code>): Logic App, API connections, automation rule, Azure Communication Services (<code>acs</code>) | C. landing zone pipeline | group <code>rg-&lt;env&gt;-&lt;workload&gt;-monitoring-001</code> | variant 1: <em>Contributor</em>; variant 2: <em>Logic App Contributor</em>, <em>Microsoft Sentinel Contributor</em>, with <code>acs</code> <em>Communication and Email Service Owner</em> | |
+| roles granted by the pipeline: <em>Communication and Email Service Owner</em> (Logic App identity on ACS), <em>Microsoft Sentinel Automation Contributor</em> (Azure Security Insights service on the playbook group) | C. landing zone pipeline | ACS / monitoring group | <em>Role Based Access Control Administrator</em> with a condition — the condition now also contains these two roles (<code>09976791-48a7-449e-bb21-39d1a415f350</code>, <code>f4c81013-99ee-4d62-a7ee-b3f1f648599a</code>) | <strong>an existing assignment must be updated</strong> (as for the Key Vault roles); in variant 2 the scope also covers the monitoring group |
+| object ID of the <em>Azure Security Insights</em> service | account running platform-foundation | Microsoft Graph | reading service principals (<em>Directory Readers</em> or the default directory read) | instead of reading: <code>alerts.sentinel_principal_id</code> |
+| providers <code>Microsoft.Logic</code>, <code>Microsoft.Web</code>, with <code>acs</code> <code>Microsoft.Communication</code> | administrator (once) | subscription | provider registration (A) | only with alerts |
+| authorizing the Office 365 connection (<code>office365</code>) | owner of the sending mailbox | API connection in the portal | sign-in with the sending mailbox | once; not for <code>acs</code> |</p>
+<p>Further parts of stage 4 (backup) add their permissions here in the versions that bring them.</p>
+<h2 id="c-landing-zone-pipeline-access-to-its-state">C. Landing zone pipeline access to its state</h2>
+<pre><code class="language-bash">az role assignment create --assignee-object-id &quot;&lt;object ID of service principal C&gt;&quot; \
+  --assignee-principal-type ServicePrincipal --role &quot;Storage Blob Data Contributor&quot; \
+  --scope &quot;/subscriptions/&lt;sub&gt;/resourceGroups/rg-prod-cloudtools-lz-001/providers/Microsoft.Storage/storageAccounts/&lt;sa bootstrap&gt;/blobServices/default/containers/landing-zone&quot;
+</code></pre>
+<pre><code class="language-hcl">resource &quot;azurerm_role_assignment&quot; &quot;lz_pipeline_state&quot; {
+  scope                = &quot;${azurerm_storage_account.bootstrap.id}/blobServices/default/containers/landing-zone&quot;
+  role_definition_name = &quot;Storage Blob Data Contributor&quot;
+  principal_id         = var.lz_pipeline_object_id
+}
+</code></pre>
+<h2 id="managed-devops-pools-azure-and-azure-devops">Managed DevOps Pools: Azure and Azure DevOps</h2>
+<p>The <strong>landing zone pipeline</strong> creates and changes the pool, so every permission in the table applies to the <strong>pipeline technical account</strong> (the service connection's app registration, <code>landing_zone.identity.client_id</code>), not to the person running cloud-tools. Per the Managed DevOps Pools prerequisites:</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Permission</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure, pool resource group</td>
+<td><em>DevOps Infrastructure Contributor</em> (the narrowest built-in role for creating pools) or <em>Contributor</em> / a custom role with <code>Microsoft.DevOpsInfrastructure/*</code></td>
+<td>in variant 2 this built-in role can replace <code>Microsoft.DevOpsInfrastructure/*</code></td>
+</tr>
+<tr>
+<td>Azure, Dev Center and project</td>
+<td><em>Contributor</em> or a custom role with <code>Microsoft.DevCenter/*</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Azure DevOps, organization</td>
+<td>the pipeline technical account is an <strong>organization user</strong> (Organization settings → Users, <em>Basic</em> access)</td>
+<td>without it: <code>PoolProvisioningFailed</code> "The logged in user … was not found in the Azure DevOps organization"</td>
+</tr>
+<tr>
+<td>Azure DevOps, each project where the pool should be available (<code>landing_zone.agents.projects</code>, by default the landing zone repository project)</td>
+<td>project membership (e.g. <em>Contributors</em>) + <em>Administrator</em> or <em>Creator</em> role in <strong>Project settings → Agent pools → Security</strong> (security of all project pools, not a single pool)</td>
+<td>without the role: <code>PoolProvisioningFailed</code> "Access denied. <account> needs Create permissions"; without membership the pool is "created" but doesn't appear in the project</td>
+</tr>
+<tr>
+<td>Azure DevOps, organization</td>
+<td><em>Administrator</em> role on the pool in <strong>Organization settings → Agent pools → &lt;pool&gt; → Security</strong></td>
+<td>needed when <strong>changing an existing pool</strong> (VM size, number of agents, images, standby) and adding projects; without it: "needs Manage permissions for pool". Granted by platform-foundation (from 0.62.5) once the pool exists (after stage 3)</td>
+</tr>
+</tbody>
+</table>
+<p>platform-foundation (from 0.52.0) adds the pipeline technical account to the organization and project and grants the <em>Administrator</em> role in the project agent pools in "Prepare repository and pipeline" and when creating a stage PR — only when missing; this needs your <em>Project Collection Administrator</em> permission. From 0.62.5 it also grants <em>Administrator</em> on the pool itself in the organization once the pool exists (after stage 3) — before the stage PR that changes it.
+| quota | 5 cores per region by default (e.g. 2 Standard D2ads v5 agents) | more: a quota increase request (portal → Request adjustment) |</p>
+<h2 id="azure-devops-what-platform-foundation-sets-up-and-which-permissions-the-person-running-it-needs">Azure DevOps: what platform-foundation sets up and which permissions the person running it needs</h2>
+<p>"Prepare repository and pipeline" and every stage PR create only what is missing in Azure DevOps. The table: what is created, whom platform-foundation grants a permission, and which role <strong>the person running platform-foundation</strong> needs for it.</p>
+<table>
+<thead>
+<tr>
+<th>What platform-foundation creates / grants</th>
+<th>For whom (scope)</th>
+<th>Permission of the person running it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>deployment code repository, first commit</td>
+<td>repository project</td>
+<td><em>Contributors</em> (Create repository)</td>
+</tr>
+<tr>
+<td>Azure Resource Manager service connection with federation (WIF), default <code>ado-lz-&lt;env&gt;-&lt;workload&gt;</code></td>
+<td>repository project</td>
+<td><em>Endpoint Creators</em> (or <em>Endpoint Administrators</em>) in the project</td>
+</tr>
+<tr>
+<td>federated credential named like the service connection in the technical account's app registration (<code>landing_zone.identity.client_id</code>)</td>
+<td>Entra ID</td>
+<td>owner of the app registration or <em>Application Administrator</em> / <em>Cloud Application Administrator</em></td>
+</tr>
+<tr>
+<td>pipeline technical account, when <code>landing_zone.identity.client_id</code> is empty: app registration and service principal <code>ado-lz-&lt;env&gt;-&lt;workload&gt;</code> (no secret), you as the owner; <em>Storage Blob Data Contributor</em> on the <code>landing-zone</code> container</td>
+<td>Entra ID; state container</td>
+<td><em>Application Developer</em> (or "Users can register applications" enabled); on the container — <em>Role Based Access Control Administrator</em> with the stage 0 condition. Subscription roles (Contributor, conditional RBAC Administrator, lock role) for this account are granted by an administrator — commands in "Required permissions"</td>
+</tr>
+<tr>
+<td>approval environment (<code>approval_environment</code>) and the "Approval" check (<code>landing_zone.approval: manual</code>, approvers <code>landing_zone.approvers</code>); with <code>auto</code> removal of the check added by platform-foundation</td>
+<td>environment in the repository project</td>
+<td>environment <em>Creator</em> (Pipelines → Environments → Security); to change checks — environment <em>Administrator</em></td>
+</tr>
+<tr>
+<td>pipeline definition in the <code>cloud-tools</code> folder</td>
+<td>repository project</td>
+<td><em>Build Administrators</em> or <em>Contributors</em> with Edit build pipeline</td>
+</tr>
+<tr>
+<td>Build validation policy on <code>main</code> (plan on PR)</td>
+<td>deployment code repository</td>
+<td><em>Edit policies</em> on the repository (default <em>Project Administrators</em>)</td>
+</tr>
+<tr>
+<td>pipeline authorizations (Permit): service connection, environment, agent pool, module repositories</td>
+<td>resources in the project</td>
+<td><em>Administrator</em> of each resource (service connection, environment, pool) or <em>Project Administrators</em></td>
+</tr>
+<tr>
+<td>pipeline technical account as an organization user (<em>Basic</em>), member of the project <em>Contributors</em>, <em>Administrator</em> role in the project agent pools</td>
+<td>organization and pool project(s)</td>
+<td><em>Project Collection Administrators</em></td>
+</tr>
+<tr>
+<td><strong>pipeline in a different project than the modules</strong> (e.g. <code>CloudTools</code> vs <code>TerraformModules</code>): the identities "&lt;project&gt; Build Service (&lt;organization&gt;)" and "Project Collection Build Service (&lt;organization&gt;)" get <em>View project-level information</em> in the module project and <em>Read</em> on the module repositories</td>
+<td>module project and repositories</td>
+<td><em>Project Administrators</em> in the module project (Manage permissions)</td>
+</tr>
+<tr>
+<td>state reads: PRs, pipeline runs, files on <code>main</code></td>
+<td>repository project</td>
+<td><em>Readers</em></td>
+</tr>
+<tr>
+<td>pipeline <code>&lt;pipeline&gt;-state</code> (emergency state operations) and environment <code>&lt;landing-zone&gt;-state</code> with approval <strong>always</strong> (also with <code>approval: auto</code>); authorizations as for the main pipeline</td>
+<td>repository project</td>
+<td>as for the main pipeline and environment (above); the technical account needs no new Azure roles — <em>Storage Blob Data Contributor</em> on the <code>landing-zone</code> container covers history, version restore and lease break</td>
+</tr>
+<tr>
+<td>running a state operation (<code>cloudtools platform-foundation lz state run</code>)</td>
+<td>pipeline <code>&lt;pipeline&gt;-state</code></td>
+<td><em>Queue builds</em> on the pipeline; run approval — approvers of the <code>&lt;landing-zone&gt;-state</code> environment</td>
+</tr>
+</tbody>
+</table>
+<p>Without a permission platform-foundation doesn't stop: the step gets a "note" status describing what is missing, and the report (and the <code>cloud-tools-logs/landing-zone/…</code> journal) shows every granted entry. Exceptions (removing its own check with <code>approval: auto</code>, module reads by another project's build identity) are described in requirements.en.md.</p>
+<h2 id="d-managed-devops-pools-on-the-vnet">D. Managed DevOps Pools on the VNet</h2>
+<p>Per the Microsoft documentation, the <code>DevOpsInfrastructure</code> service needs <em>Reader</em> and <em>Network Contributor</em> on the VNet or a custom role with the actions: <code>Microsoft.Network/virtualNetworks/*/read</code>, <code>…/subnets/join/action</code>, <code>…/subnets/serviceAssociationLinks/validate/action</code>, <code>…/write</code>, <code>…/delete</code>.</p>
+<pre><code class="language-bash">MDP_SP=$(az ad sp list --display-name DevOpsInfrastructure --query &quot;[0].id&quot; -o tsv)
+VNET=/subscriptions/&lt;sub&gt;/resourceGroups/rg-prod-cloudtools-network-001/providers/Microsoft.Network/virtualNetworks/&lt;vnet&gt;
+az role assignment create --assignee-object-id &quot;$MDP_SP&quot; --assignee-principal-type ServicePrincipal --role &quot;Reader&quot; --scope &quot;$VNET&quot;
+az role assignment create --assignee-object-id &quot;$MDP_SP&quot; --assignee-principal-type ServicePrincipal --role &quot;Network Contributor&quot; --scope &quot;$VNET&quot;
+</code></pre>
+<pre><code class="language-hcl">data &quot;azuread_service_principal&quot; &quot;devops_infrastructure&quot; {
+  display_name = &quot;DevOpsInfrastructure&quot;
+}
+
+resource &quot;azurerm_role_assignment&quot; &quot;mdp_vnet&quot; {
+  for_each             = toset([&quot;Reader&quot;, &quot;Network Contributor&quot;])
+  scope                = azurerm_virtual_network.lz.id
+  role_definition_name = each.value
+  principal_id         = data.azuread_service_principal.devops_infrastructure.object_id
+}
+</code></pre>
+<h2 id="f-customer-hub-resources">F. Customer hub resources</h2>
+<p><strong>Spoke→hub peering.</strong> Creating the peering in the landing zone VNet needs the <code>peer</code> action on the remote VNet (the hub). The peering in the other direction (hub→spoke) is created by the hub owner.</p>
+<pre><code class="language-json">{
+  &quot;Name&quot;: &quot;platform-foundation hub peering&quot;,
+  &quot;Description&quot;: &quot;Peering the landing zone VNet to the hub (no other hub changes)&quot;,
+  &quot;Actions&quot;: [&quot;Microsoft.Network/virtualNetworks/read&quot;, &quot;Microsoft.Network/virtualNetworks/peer/action&quot;],
+  &quot;NotActions&quot;: [], &quot;DataActions&quot;: [],
+  &quot;AssignableScopes&quot;: [&quot;/subscriptions/&lt;hub subscription ID&gt;&quot;]
+}
+</code></pre>
+<pre><code class="language-bash">az role definition create --role-definition @cloudtools-hub-peering.json
+az role assignment create --assignee-object-id &quot;$WHO&quot; --assignee-principal-type &quot;$TYPE&quot; \
+  --role &quot;platform-foundation hub peering&quot; --scope &quot;&lt;hub VNet ID&gt;&quot;
+# on the hub side (hub owner):
+az network vnet peering create -g &lt;hub rg&gt; --vnet-name &lt;hub vnet&gt; -n hub-to-cloudtools-lz \
+  --remote-vnet &quot;&lt;landing zone VNet ID&gt;&quot; --allow-vnet-access --allow-forwarded-traffic
+</code></pre>
+<pre><code class="language-hcl">resource &quot;azurerm_role_definition&quot; &quot;hub_peering&quot; {
+  name  = &quot;platform-foundation hub peering&quot;
+  scope = &quot;/subscriptions/${var.hub_subscription_id}&quot;
+  permissions {
+    actions = [&quot;Microsoft.Network/virtualNetworks/read&quot;, &quot;Microsoft.Network/virtualNetworks/peer/action&quot;]
+  }
+  assignable_scopes = [&quot;/subscriptions/${var.hub_subscription_id}&quot;]
+}
+
+resource &quot;azurerm_role_assignment&quot; &quot;hub_peering&quot; {
+  scope              = var.hub_vnet_id
+  role_definition_id = azurerm_role_definition.hub_peering.role_definition_resource_id
+  principal_id       = var.deployer_object_id
+}
+</code></pre>
+<p><strong>Private endpoint record in the central DNS zone.</strong> The private endpoint's DNS zone group joins the zone in the hub (<code>privateDnsZones/join/action</code>). Narrow: the custom role below on the zone itself; broader: <em>Private DNS Zone Contributor</em> on the zone. To be confirmed in the sandbox whether the <code>join</code> action alone is enough.</p>
+<pre><code class="language-json">{
+  &quot;Name&quot;: &quot;platform-foundation private DNS record&quot;,
+  &quot;Description&quot;: &quot;Landing zone private endpoint records in the central zone&quot;,
+  &quot;Actions&quot;: [&quot;Microsoft.Network/privateDnsZones/read&quot;, &quot;Microsoft.Network/privateDnsZones/join/action&quot;],
+  &quot;NotActions&quot;: [], &quot;DataActions&quot;: [],
+  &quot;AssignableScopes&quot;: [&quot;/subscriptions/&lt;hub subscription ID&gt;&quot;]
+}
+</code></pre>
+<pre><code class="language-bash">az role definition create --role-definition @cloudtools-private-dns.json
+az role assignment create --assignee-object-id &quot;$WHO&quot; --assignee-principal-type &quot;$TYPE&quot; \
+  --role &quot;platform-foundation private DNS record&quot; \
+  --scope &quot;/subscriptions/&lt;hub&gt;/resourceGroups/&lt;rg-dns&gt;/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net&quot;
+</code></pre>
+<pre><code class="language-hcl">resource &quot;azurerm_role_definition&quot; &quot;private_dns&quot; {
+  name  = &quot;platform-foundation private DNS record&quot;
+  scope = &quot;/subscriptions/${var.hub_subscription_id}&quot;
+  permissions {
+    actions = [&quot;Microsoft.Network/privateDnsZones/read&quot;, &quot;Microsoft.Network/privateDnsZones/join/action&quot;]
+  }
+  assignable_scopes = [&quot;/subscriptions/${var.hub_subscription_id}&quot;]
+}
+
+resource &quot;azurerm_role_assignment&quot; &quot;private_dns&quot; {
+  scope              = var.blob_private_dns_zone_id
+  role_definition_id = azurerm_role_definition.private_dns.role_definition_resource_id
+  principal_id       = var.deployer_object_id
+}
+</code></pre>
+<h2 id="after-stage-2">After stage 2</h2>
+<ul>
+<li>A removes B's roles from the landing zone subscription (the tool never deletes anything; the report reminds about it):
+  <code>az role assignment delete --assignee "&lt;operator object ID&gt;" --scope "/subscriptions/&lt;subscription ID&gt;"</code></li>
+<li>From then on only C makes changes (pipeline, approved PR).</li>
+</ul>
+<h2 id="microsoft-documentation">Microsoft documentation</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/azure/role-based-access-control/delegate-role-assignments-overview">Delegating role assignment with conditions</a>, <a href="https://learn.microsoft.com/azure/role-based-access-control/delegate-role-assignments-examples">condition examples</a></li>
+<li><a href="https://learn.microsoft.com/azure/devops/managed-devops-pools/configure-networking">Managed DevOps Pools: networking (VNet permissions)</a></li>
+<li><a href="https://learn.microsoft.com/azure/developer/terraform/store-state-in-azure-storage">Terraform state in Azure Storage</a></li>
+</ul>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

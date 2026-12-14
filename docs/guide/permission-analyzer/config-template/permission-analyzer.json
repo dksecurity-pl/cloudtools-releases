@@ -1,0 +1,215 @@
+{
+  "$schema": "../schemas/permission-analyzer.schema.json",
+  "schema_version": 2,
+  "local_allowed": [],
+  "execution": {
+    "mode": "local",
+    "allow_local": true,
+    "platform": {
+      "repository": "",
+      "branch": "main",
+      "requests_folder": "requests/permission-analyzer",
+      "scm": "azure-devops",
+      "plan_environment": "pa-platform-plan",
+      "apply_environment": "pa-platform-apply",
+      "tenant_id": "",
+      "approvers_group": "sg-pa-platform-approvers",
+      "executors": {
+        "ado": {
+          "client_id": "",
+          "plan_client_id": "",
+          "service_connection": "sc-pa-ado",
+          "plan_service_connection": "sc-pa-ado-plan"
+        },
+        "gcp": {
+          "workload_identity_provider": "",
+          "service_account": "",
+          "plan_service_account": "",
+          "service_connection": "sc-pa-gcp"
+        },
+        "github": {
+          "app_id": "",
+          "installation_id": "",
+          "private_key_secret": ""
+        }
+      }
+    }
+  },
+  "gcp": {
+    "organization_id": null,
+    "workforce_pools": [],
+    "allowed_domains": []
+  },
+  "guardrails": {
+    "forbidden_roles": [
+      "roles/owner"
+    ],
+    "never_grantable_roles": [
+      "roles/owner",
+      "roles/editor",
+      "roles/viewer",
+      "roles/resourcemanager.projectIamAdmin",
+      "roles/iam.securityAdmin",
+      "roles/iam.roleAdmin",
+      "roles/iam.denyAdmin",
+      "roles/orgpolicy.policyAdmin",
+      "roles/iam.serviceAccountTokenCreator",
+      "roles/iam.serviceAccountKeyAdmin"
+    ],
+    "custom_role_forbidden_permissions": [
+      "resourcemanager.projects.setIamPolicy",
+      "iam.roles.*",
+      "iam.serviceAccountKeys.create",
+      "iam.denypolicies.*",
+      "orgpolicy.policy.set"
+    ],
+    "deny_default_denied_principals": [
+      "principalSet://goog/public:all"
+    ],
+    "deny_exception_principals": [],
+    "iam_pipeline_service_account": null,
+    "role_env_restrictions": {
+      "roles/editor": [
+        "lab",
+        "dev"
+      ]
+    }
+  },
+  "profiles": {
+    "editor-guarded": {
+      "description": {
+        "pl": "Editor na projekcie + blokady sieci, ról custom, kluczy SA i sinków logów + delegacja ról dostępu do danych",
+        "en": "Editor on the project + blocks on networking, custom roles, SA keys and log sinks + delegation of data-access roles"
+      },
+      "base_role": "roles/editor",
+      "deny_policy_id": "permission-analyzer-guardrails",
+      "deny_permissions": [
+        "compute.googleapis.com/networks.create",
+        "compute.googleapis.com/networks.delete",
+        "compute.googleapis.com/networks.addPeering",
+        "compute.googleapis.com/networks.removePeering",
+        "compute.googleapis.com/firewalls.create",
+        "compute.googleapis.com/firewalls.delete",
+        "compute.googleapis.com/firewalls.update",
+        "compute.googleapis.com/routes.create",
+        "compute.googleapis.com/routes.delete",
+        "iam.googleapis.com/roles.create",
+        "iam.googleapis.com/roles.update",
+        "iam.googleapis.com/roles.delete",
+        "iam.googleapis.com/serviceAccountKeys.create",
+        "logging.googleapis.com/sinks.delete",
+        "logging.googleapis.com/sinks.update"
+      ],
+      "grantable_roles": [
+        "roles/storage.objectViewer",
+        "roles/storage.objectUser",
+        "roles/secretmanager.secretAccessor",
+        "roles/pubsub.publisher",
+        "roles/pubsub.subscriber",
+        "roles/cloudsql.client",
+        "roles/cloudsql.instanceUser",
+        "roles/logging.logWriter",
+        "roles/monitoring.metricWriter"
+      ]
+    }
+  },
+  "terraform_modules": {
+    "templates_dir": null,
+    "repository_base_url": "git::https://dev.azure.com/ORG/PROJECT/_git/",
+    "repository_prefix": "terraform-google-",
+    "version": "1.0.0",
+    "tag_prefix": "v",
+    "terraform_version": ">= 1.6.0",
+    "google_provider_version": ">= 6.0.0, < 8.0.0",
+    "ci": "azure-devops",
+    "modules": {}
+  },
+  "analyzer": {
+    "audit_logs": "external",
+    "reader_members": [],
+    "reader_roles": [
+      "roles/logging.privateLogViewer",
+      "roles/cloudasset.viewer",
+      "roles/iam.securityReviewer"
+    ],
+    "exclude_principals": [
+      "*@system.gserviceaccount.com",
+      "service-*@*.iam.gserviceaccount.com",
+      "*@cloudservices.gserviceaccount.com",
+      "*@cloudbuild.gserviceaccount.com"
+    ],
+    "collect_days": 30,
+    "collect_max_entries": 50000,
+    "quota_project": null,
+    "proposal_max_roles": 100,
+    "proposal_max_excess": 50,
+    "proposal_target_env": "prod",
+    "compare_current_policy": true,
+    "inspect_scope": true,
+    "confidence_days": [
+      7,
+      14,
+      30
+    ],
+    "catalog_path": null,
+    "catalog_max_age_days": 30,
+    "adopt_to": "proposal",
+    "adopt_variant": "predefined",
+    "custom_role_prefix": "cr_",
+    "iam_step": "guarded",
+    "google_modules_source": "terraform-google-modules/iam/google",
+    "google_modules_version": "~> 8.0",
+    "publish_results": true,
+    "daily": {
+      "repository": null,
+      "branch": "main",
+      "write": "commit",
+      "time": "06:15",
+      "timezone": "Europe/Warsaw",
+      "projects": [],
+      "propose": true,
+      "max_catchup_days": 30,
+      "file_prefix_format": "%d-%m-%Y-%H-%M"
+    }
+  },
+  "iam_repositories": {
+    "url_pattern": null,
+    "overrides": {},
+    "repo_name": "{prefix}-all-{name}-iam",
+    "project_pattern": "^(?P<prefix>[a-z]+)-(?P<env>lab|dev|test|preprod|prod)-(?P<name>[a-z0-9-]+)$",
+    "env_folder": "auto",
+    "env_folder_candidates": [
+      "{env}",
+      "environments/{env}"
+    ],
+    "code_format": "auto",
+    "per_repository": {},
+    "state_backend": "none",
+    "base_branch": "main",
+    "branch_prefix": "permission-analyzer/",
+    "pr_reviewers": [],
+    "pr_add_requester": true,
+    "local_root": ".",
+    "local_folder": "{project_id}/{env}",
+    "tf_layout": "auto",
+    "import_format": "auto"
+  },
+  "analysis_repository": {
+    "url": null,
+    "folder": "{project_id}/{env}",
+    "base_branch": "main",
+    "branch_prefix": "analysis/",
+    "local_root": "permission-analyzer-logs"
+  },
+  "ai": {
+    "provider": "none",
+    "model": null,
+    "vertex_project": null,
+    "vertex_location": "global",
+    "endpoint": null,
+    "api_key_secret": null,
+    "anonymize": true,
+    "max_tokens": 4000,
+    "timeout_seconds": 180
+  }
+}

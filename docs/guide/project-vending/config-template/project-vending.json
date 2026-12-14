@@ -1,0 +1,204 @@
+{
+  "$schema": "../schemas/project-vending.schema.json",
+  "schema_version": 1,
+  "local_allowed": null,
+  "organization": {
+    "ado_org_url": "",
+    "tenant_id": ""
+  },
+  "repo_types": {},
+  "service_connection": {
+    "subscription_id": null,
+    "subscription_name": null,
+    "subscription_source": "target",
+    "grant_reader": false
+  },
+  "gcp": {
+    "region": "europe-central2",
+    "workload_identity_provider": ""
+  },
+  "azure": {
+    "location": null,
+    "subscription_id": null
+  },
+  "pipelines": {
+    "sources": {},
+    "dry_run": false,
+    "agent_queue": "Azure Pipelines",
+    "pool_name": null,
+    "gcp_auth": "oidc",
+    "environment_per_project": false,
+    "approval": "manual",
+    "approvers": [],
+    "variants": []
+  },
+  "repositories": {
+    "default_branch": "main"
+  },
+  "app_registrations": {
+    "secretless": true,
+    "add_caller_as_owner": false
+  },
+  "entra_groups": {
+    "add_caller_as_owner": true,
+    "prefix": "sg-wif-int",
+    "default_suffixes": [
+      "readers",
+      "admins"
+    ],
+    "app": "app-gcp-wif-example-internal",
+    "app_role": null,
+    "workforce_pool": "example-internal",
+    "external": {
+      "prefix": "sg-wif-ext",
+      "default_suffixes": [],
+      "app": "app-gcp-wif-example-external",
+      "app_role": null,
+      "workforce_pool": "example-external"
+    }
+  },
+  "ado_groups": {
+    "source": "entra",
+    "repo_types": [
+      "infra"
+    ],
+    "roles": {}
+  },
+  "tasks": {},
+  "variable_group": {
+    "secret_variables": [
+      "planEncryptionKey"
+    ]
+  },
+  "output": {
+    "manifest_dir": "./cloud-tools-output"
+  },
+  "auth": {
+    "mode": "auto"
+  },
+  "github": {
+    "org": null,
+    "api_url": "https://api.github.com",
+    "auth": "auto",
+    "token_env": "GITHUB_TOKEN",
+    "app": {
+      "app_id": null,
+      "installation_id": null,
+      "private_key_path": null,
+      "private_key_secret": null
+    },
+    "repo_visibility": "private",
+    "teams": {
+      "source": "entra-sync",
+      "repo_types": [
+        "infra"
+      ],
+      "user_mapping_file": "github-users.yaml",
+      "permissions": {
+        "readonly": "pull",
+        "readwrite": "push",
+        "approvers": "pull"
+      },
+      "reviewers_role": "approvers"
+    },
+    "features": {
+      "environment_reviewers": true,
+      "main_ruleset": true,
+      "required_approvals": 1
+    },
+    "workflow": {
+      "repository": "dksecurity-pl/terraform-workflows",
+      "ref": "v1",
+      "gcp_path": ".github/workflows/deploy-landing-zone-gcp.yml",
+      "azure_path": ".github/workflows/deploy-landing-zone-azure.yml"
+    },
+    "gcp_workload_identity_provider": "",
+    "plan_secret_name": "PLAN_ENCRYPTION_KEY",
+    "manage_repositories": false,
+    "risk_accepted_by": "",
+    "risk_accepted_at": ""
+  },
+  "audit": {
+    "enabled": true,
+    "log_file": "cloud-tools-audit.log",
+    "inventory_file": "cloud-tools-inventory.md",
+    "landing_zone_log_folder": "cloud-tools-logs/landing-zone",
+    "push_to_records": true
+  },
+  "central": {
+    "config": null,
+    "config_path": "cloud-tools.yaml",
+    "config_ref": "main",
+    "allow_local_override": true,
+    "records": null,
+    "records_branch": "main",
+    "records_folder": "",
+    "keep_local": true,
+    "sentinel_rules": null,
+    "sentinel_rules_ref": ""
+  },
+  "state": {
+    "backend": "azurerm",
+    "azurerm": {
+      "storage_accounts": {}
+    },
+    "gcs": {
+      "buckets": {},
+      "folder_role": "roles/storage.objectUser"
+    },
+    "presets": {}
+  },
+  "execution": {
+    "mode": "local",
+    "allow_local": true,
+    "platform": {
+      "scm": "azure-devops",
+      "repository": "",
+      "branch": "main",
+      "requests_folder": "requests/project-vending",
+      "project": "CloudTools",
+      "pipeline": "cloudtools-platform",
+      "plan_environment": "platform-plan",
+      "apply_environment": "platform-apply",
+      "approvers_group": "sg-ct-platform-approvers",
+      "admins_group": "sg-ct-platform-admins",
+      "tenant_id": "",
+      "package": "",
+      "management_group": "",
+      "executors": {
+        "ado": {
+          "client_id": "",
+          "service_connection": "",
+          "plan_client_id": "",
+          "plan_service_connection": ""
+        },
+        "entra": {
+          "client_id": "",
+          "service_connection": "",
+          "plan_client_id": "",
+          "plan_service_connection": ""
+        },
+        "azure": {
+          "client_id": "",
+          "service_connection": "",
+          "plan_client_id": "",
+          "plan_service_connection": ""
+        },
+        "gcp": {
+          "service_account": "",
+          "plan_service_account": "",
+          "workload_identity_provider": "",
+          "service_connection": ""
+        },
+        "github": {
+          "client_id": "",
+          "service_connection": "",
+          "plan_client_id": "",
+          "plan_service_connection": ""
+        }
+      }
+    }
+  },
+  "templates_dir": null,
+  "profiles": {}
+}

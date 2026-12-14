@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalacja i pierwsze uruchomienie — krok po kroku — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Dokumentacja · dksecurity.pl</span><nav><a href="../index.html">Wszystkie części</a><a href="../../#pl">Instalacja</a><a href="onboarding.en.html">English</a></nav></header>
+<aside><h2>Permission analyzer</h2><ul><li><a href="index.html">permission-analyzer — przewodnik krok po kroku</a></li><li><a class="on" href="onboarding.html">Instalacja i pierwsze uruchomienie — krok po kroku</a></li><li><a href="requirements.html">Wymagane API i uprawnienia</a></li><li><a href="configuration-examples.html">permission-analyzer — konfiguracja na przykładach</a></li><li><a href="configuration.html">Konfiguracja: modules/permission-analyzer.json</a></li><li><a href="configuration-reference.html">Wszystkie opcje modules/permission-analyzer.json</a></li><li><a href="quickstart.html">Szybki start: Editor z blokadami w projekcie GCP (lab, Twoje konto)</a></li><li><a href="team-guide.html">permission-analyzer — instrukcja dla zespołu</a></li><li><a href="analysis.html">Analiza: zbieranie logów, limity i skala</a></li><li><a href="daily-analysis.html">Codzienna analiza wybranych projektów (analyze daily)</a></li><li><a href="ai.html">Opis AI (na żądanie)</a></li><li><a href="cli.html">Polecenia</a></li></ul></aside>
+<article>
+<h1 id="instalacja-i-pierwsze-uruchomienie--krok-po-kroku">Instalacja i pierwsze uruchomienie — krok po kroku</h1>
+<p>🇬🇧 English: <a href="onboarding.en.html">English</a></p>
+<p>W przykładach: <code>ORGANIZACJA</code> — organizacja Azure DevOps, <code>PROJEKT</code> — projekt Azure DevOps z repozytoriami, <code>firma.pl</code> — domena, <code>pr-tools-01</code> — projekt GCP narzędzia, <code>pr-dev-xyz-01</code> — analizowany projekt GCP. Podstaw własne wartości.</p>
+<h2 id="0-który-tryb-wybrać">0. Który tryb wybrać</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Tryb labowy (<code>execution.mode: local</code>)</th>
+<th>Tryb produkcyjny — pipeline (<code>execution.mode: pipeline</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dla kogo</td>
+<td>test, lab, jedna osoba</td>
+<td>zespół, środowiska produkcyjne</td>
+</tr>
+<tr>
+<td>Kto zmienia uprawnienia i czyta logi</td>
+<td>Twoje konto (<code>az</code>, <code>gcloud</code>)</td>
+<td>konta techniczne <code>pa-*</code> w pipeline'ie platformy, przez federację — bez haseł i kluczy</td>
+</tr>
+<tr>
+<td>Zatwierdzanie</td>
+<td>brak — Ty decydujesz</td>
+<td>wniosek (PR) + zatwierdzenie grupy zatwierdzających, potem PR do <code>-iam</code></td>
+</tr>
+<tr>
+<td>Przygotowanie</td>
+<td>kilkanaście minut: instalacja, role dla Twojego konta</td>
+<td>raz na organizację: repozytoria, skrypty administratorów (konta, federacja, uprawnienia), konfiguracja centralna</td>
+</tr>
+</tbody>
+</table>
+<p>Najpierw zwykle robi się tryb labowy (punkt 3), a potem start platformy (punkt 4). Kolejne osoby w trybie produkcyjnym robią tylko punkt 5.</p>
+<h2 id="1-narzędzia-na-komputerze">1. Narzędzia na komputerze</h2>
+<table>
+<thead>
+<tr>
+<th>Narzędzie</th>
+<th>Po co</th>
+<th>Instalacja</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python 3.11+ i <a href="https://docs.astral.sh/uv/">uv</a></td>
+<td>permission-analyzer</td>
+<td><code>curl -LsSf https://astral.sh/uv/install.sh \| sh</code> (Windows: <code>winget install astral-sh.uv</code>)</td>
+</tr>
+<tr>
+<td>git</td>
+<td>repozytoria</td>
+<td>systemowy menedżer pakietów</td>
+</tr>
+<tr>
+<td>Azure CLI (<code>az</code>)</td>
+<td>Azure DevOps: odczyt i PR do repozytoriów, skrypty startu</td>
+<td><code>brew install azure-cli</code> / <code>winget install Microsoft.AzureCLI</code></td>
+</tr>
+<tr>
+<td>Google Cloud CLI (<code>gcloud</code>)</td>
+<td>tryb labowy: logi i polityka IAM; skrypty 4–5</td>
+<td><a href="https://cloud.google.com/sdk/docs/install">cloud.google.com/sdk</a></td>
+</tr>
+<tr>
+<td>Terraform</td>
+<td>tryb labowy: <code>iam plan</code> / <code>iam apply</code> lokalnie (opcjonalnie)</td>
+<td><a href="https://developer.hashicorp.com/terraform/install">developer.hashicorp.com/terraform</a></td>
+</tr>
+<tr>
+<td>bash i <code>jq</code></td>
+<td>skrypty startu platformy</td>
+<td>Azure Cloud Shell i Google Cloud Shell mają oba</td>
+</tr>
+</tbody>
+</table>
+<p>Repozytoria na GitHubie zamiast Azure DevOps: dodatkowo <code>gh</code> (GitHub CLI) i <code>gh auth login</code>.</p>
+<h2 id="2-instalacja">2. Instalacja</h2>
+<p>permission-analyzer jest modułem CloudTools. Najpierw CloudTools (instrukcja na stronie wydań:
+<code>https://dksecurity-pl.github.io/cloudtools-releases/</code>), potem moduł:</p>
+<pre><code class="language-bash">cloudtools modules install permission-analyzer --channel beta
+cloudtools settings set config.url https://dev.azure.com/ORGANIZACJA/PROJEKT/_git/cloudtools-config
+cloudtools permission-analyzer --help
+</code></pre>
+<p>Aktualizacje: <code>cloudtools modules update permission-analyzer</code> (albo GUI CloudTools). Licencja: licencja CloudTools
+z modułem <code>permission-analyzer</code>.</p>
+<h2 id="3-tryb-labowy--krok-po-kroku">3. Tryb labowy — krok po kroku</h2>
+<h3 id="31-repozytoria">3.1 Repozytoria</h3>
+<table>
+<thead>
+<tr>
+<th>Repozytorium</th>
+<th>Po co</th>
+<th>Wymagane</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;prefiks&gt;-all-&lt;nazwa&gt;-iam</code> (zakłada cloud-tools)</td>
+<td>kod uprawnień projektu (Terraform albo JSON), PR z narzędzia</td>
+<td>tak</td>
+</tr>
+<tr>
+<td><code>permission-analyzer-results</code></td>
+<td>wyniki codziennej analizy uprawnień</td>
+<td>do analizy</td>
+</tr>
+<tr>
+<td><code>permission-analyzer-logs</code></td>
+<td>wyniki analizy ręcznej (<code>analyze run</code>)</td>
+<td>opcjonalnie</td>
+</tr>
+</tbody>
+</table>
+<p>Nowe repozytoria wyników załóż z gałęzią <code>main</code> (wystarczy README):</p>
+<pre><code class="language-bash">az repos create --organization https://dev.azure.com/ORGANIZACJA --project PROJEKT --name permission-analyzer-results
+# potem w każdym: Initialize (README) w portalu albo git push pierwszego commita na main
+</code></pre>
+<p>Twoje konto potrzebuje w tych repozytoriach: <strong>Read, Contribute, Create branch, Contribute to pull requests</strong> (Project settings → Repositories → repozytorium → Security).</p>
+<h3 id="32-role-gcp-dla-twojego-konta">3.2 Role GCP dla Twojego konta</h3>
+<p>Minimum dla jednego projektu (nadaje administrator projektu albo organizacji):</p>
+<pre><code class="language-bash">ME=user:jan.kowalski@firma.pl
+P=pr-dev-xyz-01                    # analizowany projekt
+Q=pr-tools-01                      # projekt rozliczający zapytań API (może być ten sam)
+
+gcloud projects add-iam-policy-binding $P --member=$ME --role=roles/iam.securityReviewer --condition=None   # obecne role, polityka IAM
+gcloud projects add-iam-policy-binding $P --member=$ME --role=roles/logging.viewer --condition=None         # logi audytu
+gcloud projects add-iam-policy-binding $P --member=$ME --role=roles/logging.privateLogViewer --condition=None # logi Data Access
+gcloud projects add-iam-policy-binding $Q --member=$ME --role=roles/serviceusage.serviceUsageConsumer --condition=None
+</code></pre>
+<p>Opcjonalnie — pełny obraz (role dziedziczone, role na zasobach) na organizacji:</p>
+<pre><code class="language-bash">ORG_ID=123456789012
+for R in roles/iam.securityReviewer roles/cloudasset.viewer roles/browser roles/accesscontextmanager.policyReader; do
+  gcloud organizations add-iam-policy-binding $ORG_ID --member=$ME --role=$R --condition=None
+done
+</code></pre>
+<p>Co do czego jest potrzebne i co się stanie bez danej roli: <a href="requirements.html#uprawnienia-analizy--co-do-czego-i-jak-nadać">Polski</a>. Do analizy uprawnień w projekcie muszą być <strong>włączone logi Data Access</strong> (GUI: Analiza uprawnień → krok „Logi Data Access” przygotuje opis dla zespołu od logów). API w projekcie rozliczającym włącza proces tworzenia projektów — narzędzie ich nie włącza.</p>
+<h3 id="33-folder-roboczy-i-konfiguracja">3.3 Folder roboczy i konfiguracja</h3>
+<pre><code class="language-bash">mkdir permission-analyzer-workdir &amp;&amp; cd permission-analyzer-workdir
+</code></pre>
+<p>Konfiguracja modułu to <code>modules/permission-analyzer.json</code> w repozytorium konfiguracji CloudTools (zmiana: Pull
+Request; dawny <code>permission-analyzer.yaml</code> przeniesie <code>cloudtools config import --module permission-analyzer --from
+permission-analyzer.yaml</code>, przykład: <code>examples/cloudtools-config/</code>). Co najmniej:</p>
+<pre><code class="language-json">{
+  &quot;schema_version&quot;: 2,
+  &quot;execution&quot;: {&quot;mode&quot;: &quot;local&quot;},
+  &quot;gcp&quot;: {&quot;allowed_domains&quot;: [&quot;firma.pl&quot;]},
+  &quot;iam_repositories&quot;: {&quot;url_pattern&quot;: &quot;https://dev.azure.com/ORGANIZACJA/PROJEKT/_git/{repo}&quot;},
+  &quot;analyzer&quot;: {&quot;quota_project&quot;: &quot;pr-tools-01&quot;,
+               &quot;daily&quot;: {&quot;repository&quot;: &quot;https://dev.azure.com/ORGANIZACJA/PROJEKT/_git/permission-analyzer-results&quot;}}
+}
+</code></pre>
+<p>Organizacja GCP i tenant — w środowisku <code>cloudtools.json</code>. Opis kluczy: <a href="configuration.html">Polski</a>;
+co faktycznie obowiązuje: <code>cloudtools permission-analyzer config show</code>.</p>
+<h3 id="34-logowanie">3.4 Logowanie</h3>
+<pre><code class="language-bash">az login                                         # Azure DevOps
+gcloud auth login                                # gcloud
+gcloud auth application-default login            # konto dla permission-analyzer (ADC)
+gcloud auth application-default set-quota-project pr-tools-01
+</code></pre>
+<h3 id="35-sprawdzenie-i-pierwsze-uruchomienie">3.5 Sprawdzenie i pierwsze uruchomienie</h3>
+<pre><code class="language-bash">cloudtools doctor        # poprawność konfiguracji
+permission-analyzer gui           # otwiera przeglądarkę
+</code></pre>
+<p>Dostęp do repozytorium <code>-iam</code> sprawdzi krok „Pobierz z repozytorium”, a dostęp codziennej analizy do GCP i repozytorium wyników — GUI: Analiza → Codzienna analiza → „Sprawdź, czy wszystko gotowe” (<code>analyze schedule check</code>).</p>
+<p>W GUI: <strong>Nadaj uprawnienia</strong> → projekt → Pobierz z repozytorium → Dodaj uprawnienia → Sprawdzenie → Podgląd zmian → Wyślij PR. Instrukcja dla zespołu: <a href="team-guide.html">Polski</a>.</p>
+<h2 id="4-tryb-produkcyjny--start-platformy-raz-na-organizację">4. Tryb produkcyjny — start platformy (raz na organizację)</h2>
+<h3 id="41-dane-do-zebrania">4.1 Dane do zebrania</h3>
+<table>
+<thead>
+<tr>
+<th>Co</th>
+<th>Przykład</th>
+<th>Gdzie w konfiguracji</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tenant Entra ID</td>
+<td><code>00000000-0000-0000-0000-000000000000</code></td>
+<td><code>execution.platform.tenant_id</code></td>
+</tr>
+<tr>
+<td>organizacja i projekt Azure DevOps</td>
+<td><code>ORGANIZACJA</code> / <code>PROJEKT</code></td>
+<td>adresy repozytoriów</td>
+</tr>
+<tr>
+<td>projekt GCP narzędzia (konto <code>pa-gcp</code>, rozliczanie zapytań)</td>
+<td><code>pr-tools-01</code></td>
+<td>skrypt 4, <code>analyzer.quota_project</code></td>
+</tr>
+<tr>
+<td>grupa zatwierdzających (Entra ID)</td>
+<td><code>sg-pa-platform-approvers</code></td>
+<td><code>execution.platform.approvers_group</code></td>
+</tr>
+<tr>
+<td>organizacja GCP</td>
+<td><code>123456789012</code></td>
+<td>skrypt 5</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-repozytoria">4.2 Repozytoria</h3>
+<table>
+<thead>
+<tr>
+<th>Repozytorium</th>
+<th>Zawartość</th>
+<th>Kto zakłada</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cloudtools-config</code></td>
+<td>konfiguracja CloudTools (<code>cloudtools.json</code>, <code>modules/permission-analyzer.json</code>), wnioski (<code>requests/permission-analyzer/</code>), plik pipeline'u platformy</td>
+<td>Ty (z gałęzią <code>main</code>)</td>
+</tr>
+<tr>
+<td><code>permission-analyzer-results</code></td>
+<td>wyniki codziennej analizy</td>
+<td>Ty</td>
+</tr>
+<tr>
+<td><code>permission-analyzer-logs</code></td>
+<td>wyniki analizy ręcznej</td>
+<td>Ty (opcjonalnie)</td>
+</tr>
+<tr>
+<td><code>…-iam</code> projektów</td>
+<td>kod uprawnień projektów</td>
+<td>cloud-tools</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">ORG=https://dev.azure.com/ORGANIZACJA; PRJ=PROJEKT
+for R in cloudtools-config permission-analyzer-results; do
+  az repos create --organization $ORG --project $PRJ --name $R
+done
+# pozostałe: pierwszy commit na main (README)
+</code></pre>
+<h3 id="43-konfiguracja-cloudtools-i-tryb-pipeline">4.3 Konfiguracja CloudTools i tryb pipeline</h3>
+<ol>
+<li>Zainstaluj CloudTools i moduł (<code>cloudtools modules install permission-analyzer</code>) i wskaż repozytorium konfiguracji:
+   <code>cloudtools settings set config.url https://dev.azure.com/ORGANIZACJA/PROJEKT/_git/cloudtools-config</code>.</li>
+<li>Konfiguracja modułu to <code>modules/permission-analyzer.json</code> w tym repozytorium (dawny <code>permission-analyzer.yaml</code>
+   przeniesie <code>cloudtools config import --module permission-analyzer --from permission-analyzer.yaml</code>), środowisko
+   (tenant, organizacja GCP) — <code>cloudtools.json</code>. Zmiany konfiguracji: Pull Request do repozytorium konfiguracji.</li>
+<li>Tryb pipeline: <code>cloudtools permission-analyzer platform mode pipeline</code> daje fragment <code>execution.mode</code> do PR.</li>
+</ol>
+<h3 id="44-gotowość--konta-i-uprawnienia">4.4 Gotowość — konta i uprawnienia</h3>
+<pre><code class="language-bash">cloudtools ready permission-analyzer                 # konta pa-*, role, API, federacja — co jest, czego brakuje
+cloudtools ready --script entra --out entra.sh       # administrator Entra ID: konta pa-ado, pa-ado-plan
+cloudtools ready --script azure-devops --out ado.sh  # administrator Azure DevOps: Basic, uprawnienia Git
+cloudtools ready --script gcp --out gcp.sh           # administrator GCP: pa-gcp, role, federacja (API tylko sprawdza)
+</code></pre>
+<p>Skrypty tylko tworzą (istniejące pomijają), nie tworzą haseł ani kluczy i można je uruchomić ponownie; łączą wymagania
+wszystkich zainstalowanych modułów CloudTools. Uprawnienia: <a href="requirements.html#administratorzy--gotowość-raz-skrypty-z-cloudtools-ready---script-obszar">Polski</a>.
+Konta, które już istnieją, rejestruje „Załóż” w GUI (Zarządzanie → Gotowość) — trafiają do <code>identities</code> w
+<code>cloudtools.json</code>.</p>
+<h3 id="45-pipeline-platformy">4.5 Pipeline platformy</h3>
+<p>Plik kroków daje <code>cloudtools ci setup --platform azure-devops --module permission-analyzer</code>; pipeline platformy
+(wnioski przy PR i po scaleniu, harmonogram codziennej analizy) i to, co zakłada administrator Azure DevOps (service
+connections z federacją, środowiska z zatwierdzającymi, ochrona gałęzi): pipeline-mode.md.</p>
+<h3 id="46-odczyt-logów-przez-pa-gcp-i-analiza">4.6 Odczyt logów przez <code>pa-gcp</code> i analiza</h3>
+<ul>
+<li>Logi w każdym projekcie: <code>cloudtools permission-analyzer discovery enable</code> → PR do <code>-iam</code> (albo role na organizacji
+  poleceniami z <a href="requirements.html#te-same-role-poleceniami-gcloud">Polski</a>).</li>
+<li>Codzienna analiza: <code>cloudtools permission-analyzer analyze schedule add|set</code> (<a href="daily-analysis.html">Polski</a>);
+  <code>analyze schedule check</code> pokazuje wpisy cron dla pipeline'u. AI: <a href="ai.html">Polski</a>.</li>
+</ul>
+<h3 id="47-sprawdzenie">4.7 Sprawdzenie</h3>
+<ol>
+<li><code>cloudtools ready permission-analyzer</code> bez braków; <code>cloudtools permission-analyzer platform status</code> — tryb, konta.</li>
+<li>Pierwszy wniosek: <code>cloudtools permission-analyzer request create --reason "…" -- iam publish &lt;folder&gt;</code> → PR →
+   sprawdzenie w pipeline'ie → scalenie i zatwierdzenie środowiska → PR w <code>-iam</code> → scalenie → <code>terraform apply</code>
+   w pipeline'ie <code>-iam</code>.</li>
+</ol>
+<p>Szczegóły trybu pipeline: pipeline-mode.md.</p>
+<h2 id="5-kolejni-użytkownicy-tryb-produkcyjny">5. Kolejni użytkownicy (tryb produkcyjny)</h2>
+<p>Kolejna osoba nie zakłada kont i nie uruchamia skryptów:</p>
+<ol>
+<li>Instalacja: punkt 2c (pakiet organizacji) albo 2a.</li>
+<li>Logowanie: <code>az login</code>.</li>
+<li>Dostęp (nadaje administrator Azure DevOps):</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Kto</th>
+<th>Gdzie</th>
+<th>Uprawnienia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>każdy użytkownik</td>
+<td><code>permission-analyzer-config</code></td>
+<td>Read, Contribute, Create branch, Contribute to pull requests — składanie wniosków (PR); scalanie chroni polityka gałęzi</td>
+</tr>
+<tr>
+<td>każdy użytkownik</td>
+<td><code>permission-analyzer-results</code></td>
+<td>Read — wyniki analizy, „Przywróć po odmowach”, „Zastosuj propozycję”</td>
+</tr>
+<tr>
+<td>zatwierdzający</td>
+<td>grupa <code>execution.platform.approvers_group</code> (Entra ID)</td>
+<td>zatwierdzanie wykonania wniosków (środowisko <code>pa-platform-apply</code>) i PR w repozytoriach <code>-iam</code></td>
+</tr>
+</tbody>
+</table>
+<p>W trybie pipeline użytkownik <strong>nie potrzebuje</strong> dostępu do GCP ani zapisu w repozytoriach <code>-iam</code> — robią to konta <code>pa-*</code>.</p>
+<ol start="4">
+<li>Praca:</li>
+</ol>
+<pre><code class="language-bash">mkdir permission-analyzer-workdir &amp;&amp; cd permission-analyzer-workdir
+permission-analyzer gui
+</code></pre>
+<p>Własne ustawienia (język, repozytoria <code>-iam</code>, zakres analizy) wpisz do <code>./permission-analyzer.yaml</code> — wzór: <code>examples/config/allowlist/local.permission-analyzer.yaml</code>. Działa tylko to, co organizacja dopuściła w <code>central.local_allowed</code>; resztę narzędzie pominie z ostrzeżeniem (<code>permission-analyzer config show</code> pokazuje, co obowiązuje).</p>
+<p>Pasek pod nagłówkiem pokazuje tryb. W trybie pipeline działania zmieniające mają przycisk „Złóż wniosek (PR)”. Sprawdzenie instalacji: <code>permission-analyzer platform status</code>. Instrukcja pracy: <a href="team-guide.html">Polski</a>.</p>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

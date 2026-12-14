@@ -1,0 +1,458 @@
+// modules/platform-foundation.json — FULL TEMPLATE: every module option with its default value and description.
+// Generated from code: python tools/gen_config_template.py (in the cloudtools-project-vending repository).
+// JSON does not allow comments: copy platform-foundation.json (without comments) to the configuration repository
+// or remove the lines starting with //. Only what you change is needed — everything else has defaults.
+// The tenant and the Azure DevOps organization come from the environment in cloudtools.json (environments).
+{
+  "$schema": "../schemas/platform-foundation.schema.json",
+
+  // File schema version. Do not change.
+  "schema_version": 1,
+
+  // Paths (relative to this file) that the workstation local file (local.json → modules.platform-foundation) may change, e.g. ["auth", "pipelines.dry_run"]. null = everything except the keys locked in cloudtools.json; [] = nothing.
+  "local_allowed": null,
+
+  // Azure DevOps organization and tenant — empty = from the CloudTools environment (cloudtools.json).
+  "organization": {
+    // Azure DevOps organization (projects, repositories, pipelines) (values: URL)
+    "ado_org_url": "",
+    // Entra ID tenant: sign-in, groups, app registrations (values: GUID)
+    "tenant_id": ""
+  },
+
+  // Sign-in to Azure / Azure DevOps / GCP (mode).
+  "auth": {
+    // Azure sign-in: auto = az login session, then the browser; cli = Azure CLI only; browser; device = device code; default = DefaultAzureCredential (values: auto, cli, browser, device, default)
+    "mode": "auto"
+  },
+
+  // GitHub — when workload repositories are on GitHub.
+  "github": {
+    // GitHub organization of new repositories; required for scm: github (values: organization name)
+    "org": null,
+    // GitHub API (GitHub Enterprise Server: your own address) (values: URL)
+    "api_url": "https://api.github.com",
+    // sign-in: gh-cli = gh auth login; token-env = environment variable; app = GitHub App; auto = variable → App → gh (values: auto, gh-cli, token-env, app)
+    "auth": "auto",
+    // variable with the token for token-env / auto (values: variable name)
+    "token_env": "GITHUB_TOKEN",
+    "app": {
+      // GitHub App ID (auth: app) (values: number)
+      "app_id": null,
+      // GitHub App installation ID in the organization (values: number)
+      "installation_id": null,
+      // GitHub App private key (.pem) (values: path)
+      "private_key_path": null,
+      // pipeline mode: a reference to the GitHub App key (the administrator uploads the value, cloud-tools never takes it); private_key_path only in lab mode (values: https://<vault>.vault.azure.net/secrets/<name>, projects/<p>/secrets/<name>)
+      "private_key_secret": null
+    },
+    // visibility of new repositories (internal: Enterprise only) (values: private, internal)
+    "repo_visibility": "private",
+    "teams": {
+      // where team members come from (github.md) (values: entra-sync, github, entra-team-sync, entra-emu)
+      "source": "entra-sync",
+      // repository types with teams <repo>-readonly / readwrite / approvers (values: list of types)
+      "repo_types": ["infra"],
+      // file e-mail / UPN → GitHub login (entra-sync) (values: path)
+      "user_mapping_file": "github-users.yaml",
+      // team permission on the repository (values: role → pull, triage, push, maintain, admin)
+      "permissions": {"readonly": "pull", "readwrite": "push", "approvers": "pull"},
+      // team required to approve deployments in the <env> Environment (values: role from permissions)
+      "reviewers_role": "approvers"
+    },
+    "features": {
+      // required approvers in the Environment (private repositories: Team / Enterprise plan) (values: true, false)
+      "environment_reviewers": true,
+      // ruleset of the default branch: PR only, no force push (private repositories: Team / Enterprise) (values: true, false)
+      "main_ruleset": true,
+      // required PR approvals in the ruleset (values: number)
+      "required_approvals": 1
+    },
+    "workflow": {
+      // reusable workflow repository (layer 2) (values: <org>/<repo>)
+      "repository": "dksecurity-pl/terraform-workflows",
+      // reusable workflow version (values: tag / branch)
+      "ref": "v1",
+      // workflow for GCP projects (values: path)
+      "gcp_path": ".github/workflows/deploy-landing-zone-gcp.yml",
+      // workflow for Azure subscriptions (values: path)
+      "azure_path": ".github/workflows/deploy-landing-zone-azure.yml"
+    },
+    // WIF provider in GCP for GitHub Actions; per-project: a separate one in each project, given with --gcp-wip. Its attribute condition must accept the workload repositories (checked by preflight); G25 grants the repository roles/iam.workloadIdentityUser on the pipeline account (values: full provider name or per-project)
+    "gcp_workload_identity_provider": "",
+    // secret that encrypts the plan between jobs (not used for sign-in) (values: name or null)
+    "plan_secret_name": "PLAN_ENCRYPTION_KEY",
+    // pipeline mode: false — the administrator prepares repositories, teams, rulesets, Environments and secrets in GitHub (cloud-tools checks and prints commands); true — cloud-tools manages them through a GitHub App with the key in Key Vault / Secret Manager (the only static secret, needs a risk acceptance). No effect in lab mode (your gh sign-in) (values: true, false)
+    "manage_repositories": false,
+    // who accepted the GitHub App key risk (GUI: Execution mode and technical accounts) (values: UPN)
+    "risk_accepted_by": "",
+    // when (values: ISO date)
+    "risk_accepted_at": ""
+  },
+
+  // Change log (what was created and when).
+  "audit": {
+    // change log (who, when, what) (values: true, false)
+    "enabled": true,
+    // change log file (values: path (relative to the configuration file))
+    "log_file": "cloud-tools-audit.log",
+    // object registry: a Markdown table of every object created by cloud-tools (time, target, platform, type, task, object, name, ID, notes e.g. the full name of a shortened GCP account, who); viewing: cloudtools project-vending inventory --grep <text> (values: path or "" (disabled))
+    "inventory_file": "cloud-tools-inventory.md",
+    // landing zone event log: <folder>/<environment-workload>/<YYYY-MM-DD>/ — every action (stage 0, repository and pipeline, stage Pull Request) as <HHMMSS>-<action>.md with objects and permissions on the cloud side (Azure / GCP, Entra ID) and the repository side (Azure DevOps / GitHub), plus events.jsonl; resources from terraform apply are in the pipeline run (the log records the PR and link); empty = off (values: path (relative: from the configuration folder / current) or empty)
+    "landing_zone_log_folder": "cloud-tools-logs/landing-zone",
+    // every change log entry (all tabs: workload, Azure DevOps, GitHub, Tool, Terraform) also goes to the central.records repository: a separate file audit/<year>/<month>/<time>-<gui/cli>-<who>-<object>.log; a repository error doesn't stop the work (values: true, false)
+    "push_to_records": true
+  },
+
+  // Request records and settings of the former central configuration (in CloudTools the configuration repository is the central configuration).
+  "central": {
+    // repository with the central cloud-tools.yaml for the whole organization (description). When set, the tool reads the configuration from there by default (the "central" layer); a local file only with --config / --config-source local. The CLOUD_TOOLS_CENTRAL_CONFIG variable overrides the URL (testing) (values: Azure DevOps or GitHub repository URL)
+    "config": null,
+    // the configuration file in the central repository (values: path in the repository)
+    "config_path": "cloud-tools.yaml",
+    // version of the central file (values: branch or refs/tags/…)
+    "config_ref": "main",
+    // set in the central file: false = the organization enforces the central configuration, a local file (--config, --config-source local) is rejected. It is an organizational standard, not a security boundary: the boundary is the permissions on the repositories and the cloud (values: true, false)
+    "allow_local_override": true,
+    // records repository: on every plan / apply a direct commit (no PR) with the report, manifest and log: runs/<target>/<time>-<mode>-<who>/report.md, manifest.json and logs/<year>/<month>/<time>-<target>-<mode>-<who>.log. A separate repository with access only for tool users (write) and the platform / audit team (read). A write failure does not stop the work (the result stays local, a warning) (values: Azure DevOps or GitHub repository URL)
+    "records": null,
+    // the records repository branch (must exist) (values: branch)
+    "records_branch": "main",
+    // folder prefix in the records repository (e.g. per tool environment) (values: folder)
+    "records_folder": "",
+    // also save to the local disk (output.manifest_dir); false = only the records repository (locally a temporary file for the session) (values: true, false)
+    "keep_local": true,
+    // Microsoft Sentinel rule catalog (landing zone, stage 4): one YAML file per rule, CI, version = tag; created by cloudtools platform-foundation lz sentinel publish-catalog (values: repository URL)
+    "sentinel_rules": null,
+    // rule catalog version used by the landing zone (values: tag)
+    "sentinel_rules_ref": ""
+  },
+
+  // Company Terraform modules: repositories, versions, naming conventions.
+  "terraform_modules": {
+    // default module version: the repository tag and the module-version tag on resources; for a single module: modules.<key>.version (values: X.Y.Z or vX.Y.Z (the same))
+    "version": "1.0.0",
+    // version tag format in the module repository: v1.0.0 or 1.0.0 (also in the ?ref= of calls) (values: v, "")
+    "tag_prefix": "v",
+    // default place of the module repositories (module URL = this URL + repository name); nested module source addresses (--source repository), README examples and the cloudtools platform-foundation terraform-modules publish target are built from it (values: Azure DevOps project or GitHub organization URL)
+    "repository": null,
+    // prefix of the module repository names (values: text)
+    "repository_prefix": "terraform-azurerm-",
+    // item fields:
+    //   repository: the repository of one module when it lives somewhere else than the default; key = template folder (e.g. storage-account, log-analytics), for the NAT subnet network-subnet-natgateway
+    //   version: own version of one module (modules can have different versions; a nested module is called in its own version)
+    //   moved: own mapping of one module's moved blocks when the previous modules had different resource addresses; replaces the built-in ones; to must be a resource or module of this module (checked when generating); in the GUI: Modules table → Moved blocks
+    "modules": {},
+    // a CI check in every module repository: azure-pipelines.yml (Azure DevOps) or .github/workflows/terraform-module.yml (GitHub) with terraform fmt, validate, tflint, checkov; in Azure DevOps modules publish creates the pipeline and a Build validation policy on main (values: true, false)
+    "ci": false,
+    // true = the module CI also creates the version tag after merging to main when it is missing (an existing one is never moved; needs *Contribute* and *Create tag* for "<project> Build Service"); false = the tag is created by the "Create tags" button / cloudtools platform-foundation terraform-modules tag (values: true, false)
+    "auto_tag": false,
+    // the pool the module CI runs on (e.g. the landing zone pool when Microsoft-hosted agents are not allowed) (values: Azure DevOps agent pool name)
+    "ci_pool": "",
+    // built-in moved blocks with resource addresses of the team's previous modules (migration without recreating resources; list: terraform-modules.en.md); false for an organization without earlier modules; own mapping: modules.<key>.moved (values: true, false)
+    "moved_blocks": true,
+    "tags": {
+      // tag with the module name on every resource (values: tag key)
+      "module_name_key": "module-name",
+      // tag with the module version on every resource (values: tag key)
+      "module_version_key": "module-version",
+      // controlled list of tags Terraform doesn't change (added e.g. by Azure Policy); written into lifecycle.ignore_changes of every module (values: key list)
+      "ignore": []
+    },
+    // environments in names ({envs} in patterns) (values: list)
+    "environments": ["prod", "preprod", "test", "dev", "lab"],
+    // allowed regions (location validation in modules) (values: region list)
+    "regions": [],
+    "naming": {},
+    // resource group names allowed outside the pattern (values: name list)
+    "resource_group_extra_names": [],
+    "network": {
+      // internet egress in the subnet module, chosen when generating (not by the module's user): firewall = the 0.0.0.0/0 route to the central firewall built in; nat_gateway = NAT Gateway (a lab without a hub, adds the nat-gateway module); both = two modules: network-subnet (firewall) and network-subnet-natgateway; control access to the second with repository permissions (values: firewall, nat_gateway, both)
+      "egress": "firewall",
+      // central firewall: the 0.0.0.0/0 route in the subnet module, built in, can't be changed (values: IP address)
+      "firewall_ip": "",
+      // default DNS servers in the network-vnet module (values: IP list)
+      "dns_servers": [],
+      // prefix of the flow log storage account (sa + prod + nw: the network is production) (values: 2–16 characters a-z0-9)
+      "flow_logs_storage_prefix": "saprodnw"
+    },
+    "log_analytics": {
+      // workspace for the mandatory diagnostics in storage-account and network-watcher (default of log_analytics_workspace_id); empty = the modules require the ID in every call (values: workspace ID)
+      "resource_id": "",
+      // workspace GUID for Traffic Analytics (network-vnet) (values: GUID)
+      "workspace_id": "",
+      // workspace region for Traffic Analytics (values: region)
+      "location": ""
+    }
+  },
+
+  // Main landing zone: Terraform state (storage account), pipeline agents, Sentinel, naming.
+  "landing_zone": {
+    // landing zone identifier: empty in the main one (landing_zone), required in every landing_zones item; an additional one gets its own default names with a suffix: repository landing-zone-azure-<name>, service connection sc-landing-zone-<name>, approval environment landing-zone-<name>, folder landing-zone-<name> (values: <environment>-<workload>)
+    "name": "",
+    // landing zone cloud; Azure only for now (values: azure, gcp (in preparation))
+    "cloud": "azure",
+    // the deployment code repository (stage 2): calls the modules with this landing zone's values, has its own state and pipeline; the platform (Azure DevOps / GitHub) follows from the URL (values: full repository URL)
+    "repository": null,
+    // the <env> segment in resource names (rg-prod-…) (values: an environment from terraform_modules.environments)
+    "environment": "prod",
+    // the <workload> segment in names — what the resources are for (rg-prod-tfstate-network-001) (values: a-z0-9)
+    "workload": "tfstate",
+    // region of the landing zone resources (values: region (from terraform_modules.regions when set))
+    "location": "westeurope",
+    // the landing zone subscription; empty = landing zone not configured (values: GUID)
+    "subscription_id": "",
+    // the Entra ID tenant of the landing zone subscription when it differs from organization.tenant_id (Microsoft Graph and Azure Resource Manager for this landing zone go to that tenant, Azure DevOps still to the organization tenant); empty = the organization tenant. Lab mode only (first az login --tenant <ID>); in pipeline mode a separate configuration per tenant — multi-tenant.en.md (values: GUID)
+    "tenant_id": "",
+    "identity": {
+      // the account deploying stage 0: your account (auth.mode) or a technical account (app registration) with a secret; stages 1–5 always the pipeline through federation, no secrets. Without client_id always user — the account created by cloud-tools has no secret (values: user, service-principal)
+      "mode": "user",
+      // Application (client) ID of the technical account (stage 0 with a secret, the pipeline through federation). Empty = cloud-tools creates the pipeline account (app_name): app registration and service principal without a secret, you as the owner, federation to the service connection, the Storage Blob Data Contributor role on the state container; subscription roles are granted by an administrator ("Required permissions" list) (values: GUID)
+      "client_id": "",
+      // name of the app registration created by cloud-tools when client_id is empty (ado-… convention, like the workloads' ado-<target>-<type>) (values: name)
+      "app_name": "ado-lz-prod-tfstate",
+      // tenant of the technical account (values: GUID)
+      "tenant_id": "",
+      // where the technical account's secret comes from: pasted (GUI; terminal: AZURE_CLIENT_SECRET or a prompt), Azure Key Vault (your account needs *Key Vault Secrets User*), GCP Secret Manager (*roles/secretmanager.secretAccessor*); the secret is never stored (values: prompt, key-vault, gcp-secret-manager)
+      "secret": "key-vault",
+      // Key Vault holding the secret (secret: key-vault) (values: Key Vault URL)
+      "key_vault_url": "",
+      // secret name in Key Vault (values: secret name)
+      "key_vault_secret": "",
+      // secret in GCP Secret Manager (secret: gcp-secret-manager) (values: projects/<p>/secrets/<s>[/versions/<v>])
+      "gcp_secret": ""
+    },
+    // required only in stage 0: the only address with access to the bootstrap storage (GUI: "Detect"); stages 1–5 run through the pipeline and don't need it; stage 3 turns public access off (values: public IP address)
+    "operator_ip": "",
+    // dedicated = a new workspace created in stage 0 (logs from the start); existing = workspace from terraform_modules.log_analytics.resource_id (values: dedicated, existing)
+    "log_analytics": "dedicated",
+    // stage 1: Terraform takes over (imports) the stage 0 resource groups and Log Analytics; false = they stay outside Terraform (the code refers to them by ID) (values: true, false)
+    "import_stage0": true,
+    // module versions in the landing zone code: latest = the newest tag from each module's repository, resolved when the PR is created (the code keeps a concrete tag); config = terraform_modules.version / modules.<module>.version (values: latest, config)
+    "module_versions": "latest",
+    // base role of the deploying account: *Contributor* on the subscription or built-in job function roles on resource groups (an administrator creates the groups, stage 1 code imports them); in both, additionally *Role Based Access Control Administrator* with a condition and a custom role for locks; list and az commands: cloudtools platform-foundation lz check, GUI → Required permissions (values: contributor, job-functions)
+    "role_model": "contributor",
+    // CanNotDelete locks on the lz, tfstate (and monitoring) resource groups; they require Microsoft.Authorization/locks/write, which Contributor doesn't have — custom role "Landing Zone Lock Operator" (locks/read, locks/write; definition: cloudtools platform-foundation lz check, docs/landing-zone/deployment.en.md); false = an administrator sets the locks (values: true, false)
+    "locks": true,
+    // code folder of stages 1–3 (subfolders etap-1, etap-2, etap-3; lz plan / lz apply); when a stage's code changed, a new dated subfolder is created (the state is shared, in the bootstrap storage) (values: path)
+    "folder": "landing-zone",
+    // Terraform or OpenTofu for stage 1 (values: program or path)
+    "terraform_binary": "",
+    // overrides of convention names (storage account names get a 4-character MD5 suffix of the subscription and resource group by default, as they must be globally unique; lz preflight / "Check permissions and names" checks availability) (keys: rg_lz, rg_tfstate, rg_network, rg_agents, rg_monitoring, vnet, subnet_agents, subnet_pe, bootstrap_storage, bootstrap_pe, law, mdp, dev_center, dev_center_project, nat_gateway, public_ip); checked against the terraform_modules.naming patterns (values: key → name map)
+    "names": {},
+    "network": {
+      // landing zone VNet address range (not 172.17.0.0/16); /23 leaves room for the Key Vault subnet, agent image builds and more pools (values: CIDR (at least /25; /23 recommended))
+      "address_space": "10.20.0.0/23",
+      // agent subnet, delegated to Managed DevOps Pools (values: CIDR within address_space)
+      "subnet_agents": "",
+      // private endpoint subnet for the state storage accounts (values: CIDR within address_space)
+      "subnet_private_endpoints": "",
+      // stage 4: Key Vault private endpoint subnet (HTTPS only from the agents subnet); required when the range is smaller than /24 (values: CIDR within address_space, /27–/28)
+      "subnet_security": "",
+      // own = an own privatelink.blob.core.windows.net zone in the landing zone (private-dns-zones module, linked to the VNet); central = the zone in the hub (ID in blob_private_dns_zone_id) (values: own, central)
+      "private_dns": "own",
+      // the hub privatelink blob zone where private endpoints register records (values: DNS zone ID)
+      "blob_private_dns_zone_id": "",
+      // stage 4: the hub privatelink.vaultcore.azure.net zone (Key Vault private endpoint record) (values: DNS zone ID)
+      "vault_private_dns_zone_id": "",
+      // an existing VNet flow log storage; empty = the landing zone creates Network Watcher and a flow log storage (values: storage account ID)
+      "flow_logs_storage_account_id": "",
+      // outbound traffic of this landing zone; empty = terraform_modules.network.egress; NAT Gateway by default; the chosen subnet module must have a tag (checked at the stage 2 PR); firewall needs terraform_modules.network.firewall_ip (values: "", nat_gateway, firewall)
+      "egress": "nat_gateway",
+      // additional subnet NSG rules next to the built-in ones (agents: HTTPS/HTTP outbound; private endpoints: HTTPS from agents; everything else blocked); an empty source of an outbound rule = the subnet, an empty destination = * (outbound) or the subnet (inbound); an inbound rule needs source; changed through the stage PR (values: rule list: name, subnet (agents | private_endpoints), direction (Outbound | Inbound), access (Allow | Deny), protocol (Tcp | Udp | Icmp | *), ports (443, 8000-8100, 22,443, *), source, destination (address, CIDR or service tag; several comma-separated), priority (0 = automatic from 1100), description)
+      "extra_rules": []
+    },
+    "security": {
+      // stage 4: a subscription diagnostic setting sending the activity log (Administrative, Security, Policy, Alert, Recommendation, ServiceHealth, ResourceHealth, Autoscale) to the landing zone Log Analytics — the source for detection rules; named ds-activity-<env>-<workload>. A subscription allows 5 diagnostic settings (values: true, false)
+      "activity_log": true,
+      // stage 4: landing zone Key Vault (private endpoint in the security subnet, RBAC, purge protection, no public access) with an RSA 3072 key rotated every 12 months; the bootstrap storage (landing zone state) and the project state storage accounts are encrypted with this key (CMEK) through the id-<env>-<workload>-cmek-001 identity (values: true, false)
+      "cmek": true,
+      // own key from another Key Vault in the same tenant; the vault needs purge protection and the trusted Azure services exception (values: versionless key URI)
+      "cmek_key_id": "",
+      // Key Vault of the own key — *Key Vault Crypto Service Encryption User* for the storage identity on the key (values: Key Vault ID)
+      "cmek_key_vault_id": "",
+      "sentinel": {
+        // stage 4: Microsoft Sentinel on the landing zone Log Analytics and rules from the sentinel-rules catalog — only with log_analytics: dedicated (values: true, false)
+        "enabled": true,
+        // rule selection: only differences from the catalog defaults; an unchecked rule stays in Sentinel disabled (values: <ID>: {enabled, alert, parameters})
+        // item fields:
+        //   enabled: rule enabled; false after deployment = the rule disabled in Sentinel (not deleted)
+        //   alert: an email to the recipients on an incident from the rule (landing_zone.security.alerts)
+        //   parameters: overrides the rule parameters (e.g. a threshold)
+        //   recipients: other recipients of this rule's alert
+        "rules": {}
+      },
+      "alerts": {
+        // stage 4: email alerts from Sentinel incidents (rules with alert: true) — Logic App, automation rule (values: true, false)
+        "enabled": true,
+        // acs: Azure Communication Services with an Azure domain (no secrets, no manual steps); office365: company mailbox, connection authorized once in the portal (values: acs, office365)
+        "channel": "acs",
+        // default recipients — stored in the landing zone repository, team mailboxes recommended (values: email addresses)
+        "recipients": [],
+        // where Azure Communication Services stores data (values: ACS data location)
+        "data_location": "Europe",
+        // the *Azure Security Insights* service principal in the tenant (role on the playbook group) (values: object ID)
+        "sentinel_principal_id": ""
+      }
+    },
+    // storage accounts where projects keep their tfstate files; with CMEK each has its own key — generated in the landing zone Key Vault by default (cmek-<name>), or an own key (cmek_key_id — versionless URI, cmek_key_vault_id) — Terraform creates them in stage 1 with the storage-account module (private, with diagnostics), so they are managed as code; usually one, several e.g. per department; containers optional (a project's container is usually created with the project) (values: list of {name, containers, cmek_key_id, cmek_key_vault_id})
+    "storage_accounts": [],
+    "agents": {
+      // Managed DevOps Pool (Dev Center + project + pool) in the agent subnet; only when the deployment code repository is in Azure DevOps (values: true, false)
+      "enabled": true,
+      // projects with access to the pool; the pipeline technical account gets the Administrator role in their agent pools (values: Azure DevOps project list)
+      "projects": [],
+      // maximum number of concurrent agents (values: number)
+      "maximum_concurrency": 2,
+      // agent machine size; without a value in the file the deployed one applies (code on main) — the same for maximum_concurrency, images, standby, standby_preference, standby_schedule, agent_reuse_minutes (values: VM size)
+      "vm_size": "Standard_D2ads_v5",
+      // agent images (values: image aliases)
+      "images": ["ubuntu-24.04"],
+      // the DevOpsInfrastructure service principal in the tenant (Reader + Network Contributor on the VNet); empty = an administrator grants the roles (doctor: WARN) (values: object ID)
+      "devops_infrastructure_principal_id": "",
+      // standby agents: empty = the pool scales to zero (each job waits a few minutes for a new machine, no cost at rest); Automatic = Azure keeps machines ready based on 3 weeks of usage history (a queue percentile for each hour — with rare runs it comes out as 0 ready machines and the start still takes a few minutes; fast start, billed for ready time); Manual = a fixed number of ready machines per standby_schedule; needs the managed-devops-pool module with the standby variable (values: "", Automatic, Manual)
+      "standby": "",
+      // with standby: Automatic: how many machines to keep ready (cost ↔ speed) (values: MostCostEffective, MoreCostEffective, Balanced, MorePerformance, BestPerformance (the portal "Cost ↔ Performance" slider))
+      "standby_preference": "MostCostEffective",
+      "standby_schedule": {
+        // with standby: Manual: ready machines all week around the clock or on weekdays (Mon–Fri) between start and end (values: all-week, weekdays)
+        "scheme": "all-week",
+        // number of ready machines in the schedule; with a fresh agent per job at least 2, so plan and apply don't wait (values: 1 … maximum_concurrency)
+        "count": 1,
+        // weekdays: from (values: HH:MM)
+        "start": "08:00",
+        // weekdays: until (values: HH:MM)
+        "end": "18:00",
+        // schedule time zone (values: Windows time zone name)
+        "time_zone": "UTC"
+      },
+      // 0 = a fresh agent per job (recommended); > 0 = the same agent runs the next jobs and waits this many minutes after the last one (portal "Same agent can be reused", max agent lifetime 7 days) — next jobs don't wait for a new machine, but files and state stay between jobs; needs the managed-devops-pool module with the agent_reuse variable (likewise standby: Manual — the days_data variable) (values: 0 … 10080)
+      "agent_reuse_minutes": 0
+    },
+    // Azure DevOps: service connection (federation) of the landing zone pipeline (stages 1–5); federated credential name = the same (ado-… convention, like the workloads' ado-<target>-<type>); an explicit name wins (values: name)
+    "service_connection": "ado-lz-prod-tfstate",
+    // approving this landing zone's changes: manual — a person merges the stage PR and approves apply (environment approval_environment); auto — the stage PR merges itself after a successful plan (Azure DevOps: auto-complete; GitHub: you merge) and apply starts without approval; the ALLOW_DESTROY guard still stops a plan that removes resources. Each landing zone separately (landing_zones[].approval) (values: manual, auto)
+    "approval": "manual",
+    // apply approvers in the landing-zone environment ("Approval" check, added only when the environment has no approval) (values: list of UPNs / Azure DevOps groups)
+    "approvers": [],
+    // GitHub: runs-on of the stage 2 workflow (a runner with VNet access) (values: runner label)
+    "github_runner": "ubuntu-latest",
+    // tags on all landing zone resources (values: map)
+    "tags": {}
+  },
+
+  // Additional landing zones (list; each in the landing_zone format).
+  "landing_zones": [],
+
+  // Terraform state backend of projects: storage accounts (azurerm) and buckets (gcs), presets.
+  "state": {
+    // where the state is: a container in a storage account or a folder in a GCS bucket; --state-backend, switch in the GUI (values: azurerm, gcs)
+    "backend": "azurerm",
+    "azurerm": {
+      // item fields:
+      //   name: storage account for the state of the repository type <key> (containers <target>-<type>), next to state.gcs.buckets.<key>; --storage-account
+      //   subscription_id: subscription where the storage account is (faster, no permission to search needed)
+      //   resource_group: resource group of the storage account
+      "storage_accounts": {}
+    },
+    "gcs": {
+      // item fields:
+      //   name: default bucket for the repository type <key>; created manually (UBLA, versioning); --state-bucket
+      //   project: bucket project (state accounts of Azure subscriptions are created there)
+      "buckets": {},
+      // role of the pipeline account on the <target>-<type>/ folder (values: GCP role)
+      "folder_role": "roles/storage.objectUser"
+    },
+    // item fields:
+    //   default: several default state resources for the repository type <key> (e.g. two departments in infra). When options has at least two entries for the chosen backend, the GUI shows buttons under the repositories to switch between them (like "State Terraform"); your own storage account / bucket in the Advanced section still wins. CLI and request: --state-preset infra=dept-b, state.preset. Without presets everything works as before (example)
+    "presets": {}
+  },
+
+  // Who makes changes: your account (lab, mode: local) or the platform pipeline with ct-* accounts.
+  "execution": {
+    // who makes changes: local — lab mode, your account; pipeline — changing actions create a request (Pull Request), the platform pipeline runs it with technical accounts through federation (values: local, pipeline)
+    "mode": "local",
+    // false in the central configuration: lab mode cannot be enabled with a local file (always pipeline) (values: true, false)
+    "allow_local": true,
+    "platform": {
+      // where the platform pipeline runs (values: azure-devops, github)
+      "scm": "azure-devops",
+      // repository of requests and the platform pipeline (values: repository URL)
+      "repository": "",
+      // branch on which requests are executed (values: branch)
+      "branch": "main",
+      // folder of requests in the repository (<folder>/<year>/<id>.yaml) (values: folder)
+      "requests_folder": "requests/platform-foundation",
+      // Azure DevOps: the platform project (technical account service connections, pipeline) (values: project)
+      "project": "CloudTools",
+      // name of the platform pipeline / workflow (values: name)
+      "pipeline": "cloudtools-platform",
+      // check environment ("-plan" accounts, no approval) (values: name)
+      "plan_environment": "platform-plan",
+      // execution environment (approval by the group) (values: name)
+      "apply_environment": "platform-apply",
+      // group approving request execution (values: Entra ID group)
+      "approvers_group": "sg-ct-platform-approvers",
+      // platform administrators group (owner of the technical accounts) (values: Entra ID group)
+      "admins_group": "sg-ct-platform-admins",
+      // tenant of the technical accounts (values: GUID)
+      "tenant_id": "",
+      // where the platform pipeline installs cloud-tools from (it is not on PyPI); read from cloud-tools.yaml on every run (values: pip spec)
+      "package": "",
+      // only with service_connection.grant_reader: true: the management group of the business subscriptions on which ct-azure may grant only the *Reader* role (T29); empty = without that role (values: management group name)
+      "management_group": "",
+      "executors": {
+        "ado": {
+          // executor account: Azure DevOps (ct-ado) (values: Application ID)
+          "client_id": "",
+          // Azure DevOps: service connection (federation) of this account (values: name)
+          "service_connection": "",
+          // "-plan" account (read only): Azure DevOps (ct-ado) (values: Application ID)
+          "plan_client_id": "",
+          // service connection of the "-plan" account (values: name)
+          "plan_service_connection": ""
+        },
+        "entra": {
+          // executor account: Microsoft Graph (ct-entra) (values: Application ID)
+          "client_id": "",
+          // Azure DevOps: service connection (federation) of this account (values: name)
+          "service_connection": "",
+          // "-plan" account (read only): Microsoft Graph (ct-entra) (values: Application ID)
+          "plan_client_id": "",
+          // service connection of the "-plan" account (values: name)
+          "plan_service_connection": ""
+        },
+        "azure": {
+          // executor account: Azure Resource Manager (ct-azure) (values: Application ID)
+          "client_id": "",
+          // Azure DevOps: service connection (federation) of this account (values: name)
+          "service_connection": "",
+          // "-plan" account (read only): Azure Resource Manager (ct-azure) (values: Application ID)
+          "plan_client_id": "",
+          // service connection of the "-plan" account (values: name)
+          "plan_service_connection": ""
+        },
+        "gcp": {
+          // GCP account ct-gcp (execution) (values: text)
+          "service_account": "",
+          // GCP account for the check (read) (values: text)
+          "plan_service_account": "",
+          // WIF provider in GCP for platform pipeline tokens (values: text)
+          "workload_identity_provider": "",
+          // Azure DevOps: service connection whose token GCP exchanges (values: text)
+          "service_connection": ""
+        },
+        "github": {
+          // executor account: reading the GitHub App key from Key Vault (ct-github) (values: Application ID)
+          "client_id": "",
+          // Azure DevOps: service connection (federation) of this account (values: name)
+          "service_connection": "",
+          // "-plan" account (read only): reading the GitHub App key from Key Vault (ct-github) (values: Application ID)
+          "plan_client_id": "",
+          // service connection of the "-plan" account (values: name)
+          "plan_service_connection": ""
+        }
+      }
+    }
+  }
+}

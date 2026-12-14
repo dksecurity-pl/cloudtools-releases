@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konfiguracja CloudTools na przykładach — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Dokumentacja · dksecurity.pl</span><nav><a href="../index.html">Wszystkie części</a><a href="../../#pl">Instalacja</a><a href="configuration-examples.en.html">English</a></nav></header>
+<aside><h2>CloudTools — menedżer</h2><ul><li><a href="index.html">CloudTools — start krok po kroku</a></li><li><a href="config-template/README.html">Szablon repozytorium konfiguracji CloudTools</a></li><li><a class="on" href="configuration-examples.html">Konfiguracja CloudTools na przykładach</a></li><li><a href="pipelines.html">CloudTools w pipeline&#x27;ach (Azure DevOps i GitHub Actions)</a></li></ul></aside>
+<article>
+<h1 id="konfiguracja-cloudtools-na-przykładach">Konfiguracja CloudTools na przykładach</h1>
+<p>🇬🇧 English: <a href="configuration-examples.en.html">English</a> · Pełny szablon z opisem każdej opcji:
+<a href="config-template/README.html">Polski</a></p>
+<h2 id="skąd-cloudtools-bierze-ustawienia">Skąd CloudTools bierze ustawienia</h2>
+<pre><code>wartości wbudowane  →  repozytorium konfiguracji (git)          →  plik lokalny stanowiska  →  wybór w GUI / opcja polecenia
+                       cloudtools.json + modules/&lt;moduł&gt;.json       local.json                  (np. środowisko, --lang)
+</code></pre>
+<p>Późniejsza warstwa nadpisuje wcześniejszą:</p>
+<table>
+<thead>
+<tr>
+<th>Zasada</th>
+<th>Przykład</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>słowniki są łączone</strong> klucz po kluczu</td>
+<td>lokalne <code>"versions": {"permission-analyzer": "0.2.0b9"}</code> zmienia tylko ten wpis — pozostałe przypięcia z repozytorium zostają</td>
+</tr>
+<tr>
+<td><strong>listy i wartości proste są zastępowane</strong> w całości</td>
+<td>lokalne <code>"analyzer": {"exclude_principals": ["a@x"]}</code> zastępuje całą listę z repozytorium</td>
+</tr>
+<tr>
+<td><strong><code>locked</code></strong> — klucz zawsze z repozytorium</td>
+<td>wartość z pliku lokalnego jest pomijana z ostrzeżeniem <code>locked:…</code></td>
+</tr>
+<tr>
+<td><strong><code>local_allowed</code></strong> — lista dozwolonych</td>
+<td>plik lokalny ustawia <strong>tylko</strong> wymienione klucze; inne pomija z ostrzeżeniem <code>not_allowed:…</code></td>
+</tr>
+</tbody>
+</table>
+<p>Co obowiązuje na stanowisku: <code>cloudtools config show</code> (GUI: <strong>Konfiguracja centralna</strong>). Plik lokalny:
+Windows <code>%APPDATA%\cloudtools\local.json</code>, macOS <code>~/Library/Application Support/cloudtools/local.json</code>,
+Linux <code>~/.config/cloudtools/local.json</code>.</p>
+<h2 id="1-minimalna-konfiguracja--azure-devops">1. Minimalna konfiguracja — Azure DevOps</h2>
+<p><code>cloudtools.json</code>:</p>
+<pre><code class="language-json">{
+  &quot;$schema&quot;: &quot;./schemas/cloudtools.schema.json&quot;,
+  &quot;schema_version&quot;: 1,
+  &quot;language&quot;: &quot;pl&quot;,
+  &quot;environments&quot;: {
+    &quot;prod&quot;: {
+      &quot;label&quot;: &quot;Produkcja&quot;,
+      &quot;tenant_id&quot;: &quot;00000000-0000-0000-0000-000000000000&quot;,
+      &quot;gcp_org_id&quot;: &quot;123456789012&quot;,
+      &quot;ado_org_url&quot;: &quot;https://dev.azure.com/ORGANIZACJA/&quot;
+    }
+  },
+  &quot;default_environment&quot;: &quot;prod&quot;,
+  &quot;scm&quot;: { &quot;platform&quot;: &quot;azure-devops&quot;, &quot;url&quot;: &quot;https://dev.azure.com/ORGANIZACJA/&quot; }
+}
+</code></pre>
+<p>Pozostałe opcje mają wartości domyślne (kanał <code>stable</code>, bez przypięć, bez blokad). Ustawienia modułu — osobny plik
+<code>modules/&lt;moduł&gt;.json</code> z tylko tymi kluczami, które zmieniasz (szablon modułu pokazuje wszystkie).</p>
+<h2 id="2-ta-sama-organizacja-na-github">2. Ta sama organizacja na GitHub</h2>
+<pre><code class="language-json">{
+  &quot;scm&quot;: { &quot;platform&quot;: &quot;github&quot;, &quot;url&quot;: &quot;https://github.com/ORGANIZACJA&quot; }
+}
+</code></pre>
+<p><code>scm.platform</code> decyduje, jaki plik pipeline'u platformy tworzy <code>cloudtools ci setup</code> (Azure Pipelines albo GitHub
+Actions) i gdzie Gotowość szuka pipeline'u, środowisk i sekretów. Moduły mają też własne ustawienie platformy dla swoich
+zadań — np. permission-analyzer <code>execution.platform.scm</code> i <code>terraform_modules.ci</code>; ustaw je na tę samą wartość.</p>
+<h2 id="3-kilka-środowisk">3. Kilka środowisk</h2>
+<pre><code class="language-json">{
+  &quot;environments&quot;: {
+    &quot;lab&quot;:  { &quot;label&quot;: &quot;Lab&quot;,       &quot;tenant_id&quot;: &quot;11111111-1111-1111-1111-111111111111&quot;, &quot;gcp_org_id&quot;: &quot;111111111111&quot; },
+    &quot;prod&quot;: { &quot;label&quot;: &quot;Produkcja&quot;, &quot;tenant_id&quot;: &quot;00000000-0000-0000-0000-000000000000&quot;, &quot;gcp_org_id&quot;: &quot;123456789012&quot; }
+  },
+  &quot;default_environment&quot;: &quot;lab&quot;
+}
+</code></pre>
+<p>Środowisko wybierasz na górnym pasku GUI (albo <code>cloudtools settings set environment prod</code>). Licencja musi obejmować
+każdy tenant i organizację GCP.</p>
+<h2 id="4-wersje-dla-całej-firmy">4. Wersje dla całej firmy</h2>
+<pre><code class="language-json">{
+  &quot;channel&quot;: &quot;stable&quot;,
+  &quot;versions&quot;: { &quot;cloudtools&quot;: &quot;1.6.*&quot;, &quot;permission-analyzer&quot;: &quot;0.2.*&quot;, &quot;project-vending&quot;: &quot;0.2.0b9&quot; }
+}
+</code></pre>
+<p>Stanowiska i pipeline'y instalują i aktualizują tylko pasujące wersje: <code>1.6.*</code> — dowolna 1.6.x, <code>0.2.0b9</code> — dokładnie
+ta, <code>&gt;=0.2,&lt;0.3</code> — zakres. <code>channel: beta</code> pokazuje także wersje testowe.</p>
+<h2 id="5-co-wolno-zmienić-na-stanowisku">5. Co wolno zmienić na stanowisku</h2>
+<p>Lista zablokowanych (reszta zmienialna lokalnie):</p>
+<pre><code class="language-json">{
+  &quot;locked&quot;: [&quot;environments&quot;, &quot;versions&quot;, &quot;modules.permission-analyzer.execution&quot;, &quot;modules.permission-analyzer.gcp&quot;]
+}
+</code></pre>
+<p>Lista dozwolonych — zalecana w produkcji (nowe opcje w przyszłych wersjach zostają centralne):</p>
+<pre><code class="language-json">{
+  &quot;local_allowed&quot;: [&quot;language&quot;, &quot;modules.permission-analyzer.iam_repositories&quot;, &quot;modules.permission-analyzer.analyzer.collect_days&quot;]
+}
+</code></pre>
+<ul>
+<li>wpis to ścieżka z kropkami; ustawienia modułu: <code>modules.&lt;moduł&gt;.&lt;sekcja&gt;[.&lt;klucz&gt;]</code>;</li>
+<li>listę dla modułu można też trzymać w jego pliku: <code>modules/&lt;moduł&gt;.json</code> → <code>"local_allowed": ["analyzer.collect_days"]</code>
+  (ścieżki względem modułu; obie listy się sumują);</li>
+<li><strong>permission-analyzer domyślnie nie pozwala na żadne zmiany lokalne</strong> — bez listy ustawienia modułu z <code>local.json</code> są
+  pomijane; platform-foundation i project-vending pozwalają na wszystko poza <code>locked</code>;</li>
+<li><code>allow_local_override: false</code> — plik lokalny jest pomijany w całości (także język);</li>
+<li><code>enforce: true</code> — jak wyżej, a dodatkowo stanowisko nie może zmienić źródła konfiguracji (adresu repozytorium),
+  a tryb pracy modułów zmienia się tylko Pull Requestem.</li>
+</ul>
+<p>Blokady działają w CloudTools na stanowisku; granicą bezpieczeństwa są uprawnienia w repozytoriach (zmiany konfiguracji
+przez Pull Request) i tryb pipeline (zmiany wykonują konta techniczne po zatwierdzeniu).</p>
+<h2 id="6-plik-lokalny-stanowiska">6. Plik lokalny stanowiska</h2>
+<p><code>local.json</code> — te same klucze co <code>cloudtools.json</code>, ustawienia modułów pod <code>modules</code> (działa, gdy repozytorium nie ma
+<code>enforce</code> ani <code>allow_local_override: false</code>; dla permission-analyzer — tylko klucze z jego <code>local_allowed</code>):</p>
+<pre><code class="language-json">{
+  &quot;language&quot;: &quot;en&quot;,
+  &quot;modules&quot;: {
+    &quot;permission-analyzer&quot;: { &quot;analyzer&quot;: { &quot;collect_days&quot;: 14 } }
+  }
+}
+</code></pre>
+<h2 id="7-firma-bez-dostępu-do-internetu">7. Firma bez dostępu do internetu</h2>
+<pre><code class="language-json">{
+  &quot;catalog_url&quot;: &quot;https://artefakty.firma.pl/cloudtools/catalog.json&quot;,
+  &quot;index_url&quot;: &quot;https://artefakty.firma.pl/cloudtools/simple/&quot;
+}
+</code></pre>
+<p>Lustro katalogu wydań i indeksu paczek (kopia <code>dksecurity-pl.github.io/cloudtools-releases</code>). Podpis katalogu jest
+sprawdzany tak samo.</p>
+<h2 id="8-nazwy-i-odnośniki-w-gui">8. Nazwy i odnośniki w GUI</h2>
+<pre><code class="language-json">{
+  &quot;ui_overrides&quot;: { &quot;app.links.docs&quot;: &quot;https://wiki.firma.pl/cloudtools&quot;, &quot;app.gui.brand_sub&quot;: &quot;Zespół platformy&quot; }
+}
+</code></pre>
+<p>Zmienić można tylko klucze dopuszczone przez daną część (lista <code>overridable</code>); inne są pomijane z ostrzeżeniem.</p>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

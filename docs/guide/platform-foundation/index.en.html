@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>platform-foundation — step-by-step guide — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../index.en.html">All parts</a><a href="../../#en">Installation</a><a href="index.html">Polski</a></nav></header>
+<aside><h2>Platform foundation</h2><ul><li><a class="on" href="index.en.html">platform-foundation — step-by-step guide</a></li><li><a href="landing-zone/README.en.html">Landing zone: infrastructure for Terraform state and agents</a></li><li><a href="landing-zone/deployment.en.html">Landing zone: deploying the Terraform state infrastructure</a></li><li><a href="landing-zone/permissions.en.html">Landing zone: minimal permissions</a></li><li><a href="landing-zone/management-groups.en.html">Management groups: where to place the state subscription</a></li><li><a href="landing-zone/network-endpoints.en.html">Landing zone: endpoints the firewall must allow</a></li><li><a href="pipeline-mode.en.html">Pipeline mode: platform-foundation requests</a></li><li><a href="terraform-modules.en.html">Terraform modules generated for the organization</a></li></ul></aside>
+<article>
+<h1 id="platform-foundation--step-by-step-guide">platform-foundation — step-by-step guide</h1>
+<p>🇵🇱 Polski: <a href="index.html">Polski</a> · CloudTools start: <a href="../cloudtools/index.en.html">manager guide</a></p>
+<p><strong>Purpose:</strong> the Azure platform foundation. The module deploys the landing zone — secure, isolated infrastructure for
+Terraform: storage accounts for state (private endpoint and Entra ID only), pipeline agents (Managed DevOps Pools) in
+your network, monitoring and Microsoft Sentinel rules. It also publishes the company Terraform modules.</p>
+<p><strong>Who needs it:</strong> once per organization, the platform team — before teams start creating projects (project-vending
+takes state and agents from it). If you already have your own state and agents, the module is not required.</p>
+<h2 id="1-prerequisites">1. Prerequisites</h2>
+<p>Architecture and security rules: <a href="landing-zone/README.en.html">landing zone</a>. The most important:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CloudTools</td>
+<td>manager, configuration repository, license covering <code>platform-foundation</code> and the Entra ID tenant — <a href="../cloudtools/index.en.html">manager guide</a></td>
+</tr>
+<tr>
+<td>subscription</td>
+<td>a <strong>dedicated</strong> Azure subscription for state and agents (e.g. <code>sub-prod-terraform-001</code>), preferably in a separate management group — <a href="landing-zone/management-groups.en.html">management groups</a></td>
+</tr>
+<tr>
+<td>resource providers</td>
+<td>registered by an administrator: <code>Microsoft.Storage</code>, <code>Microsoft.Network</code>, <code>Microsoft.DevOpsInfrastructure</code>, <code>Microsoft.DevCenter</code>, <code>Microsoft.OperationalInsights</code>, <code>Microsoft.Insights</code></td>
+</tr>
+<tr>
+<td>network</td>
+<td>address range for the landing zone VNet (not <code>172.17.0.0/16</code>), peering with the hub, a firewall allowing the addresses from the <a href="landing-zone/network-endpoints.en.html">list</a>, DNS zone <code>privatelink.blob.core.windows.net</code></td>
+</tr>
+<tr>
+<td>Azure DevOps</td>
+<td>an organization connected to the Entra ID tenant; a project for the landing zone repository (or a GitHub organization)</td>
+</tr>
+<tr>
+<td>tools</td>
+<td><code>git</code>, Azure CLI (<code>az</code>), Terraform</td>
+</tr>
+<tr>
+<td>permissions</td>
+<td><em>Contributor</em> (or a custom role) and a conditional <em>Role Based Access Control Administrator</em> on the landing zone subscription — two variants: <a href="landing-zone/permissions.en.html">minimum permissions</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-installation">2. Installation</h2>
+<p>CloudTools GUI → <strong>Add module → platform-foundation → Install</strong> (or <code>cloudtools modules install platform-foundation</code>).</p>
+<h2 id="3-configuration">3. Configuration</h2>
+<ol>
+<li>Copy the template to the configuration repository as <code>modules/platform-foundation.json</code>:
+   <a href="config-template/platform-foundation.json">platform-foundation.json</a> (every option with defaults);
+   description of every option: <a href="config-template/platform-foundation.en.jsonc">platform-foundation.en.jsonc</a>.</li>
+<li>The most important: <code>landing_zone</code> (subscription, region, network, naming, agents), <code>state</code> (storage accounts for
+   workload state), <code>terraform_modules</code> (module repositories and versions). The tenant and the Azure DevOps
+   organization come from the environment in <code>cloudtools.json</code>.</li>
+<li>Check: <code>cloudtools --config-dir &lt;configuration repository clone&gt; config validate</code>, then a pull request.</li>
+</ol>
+<h2 id="4-work-mode">4. Work mode</h2>
+<ul>
+<li><strong>lab</strong> (<code>execution.mode: local</code>): you run the landing zone stages with your account from the GUI (<strong>Landing zone</strong>)
+  or the CLI.</li>
+<li><strong>pipeline</strong>: stages go as pull requests to the landing zone repository, executed by the pipeline with the <code>ct-*</code>
+  technical accounts — <a href="pipeline-mode.en.html">pipeline mode</a>.</li>
+</ul>
+<h2 id="5-accounts-and-permissions">5. Accounts and permissions</h2>
+<p>GUI → <strong>Readiness</strong>: accounts <code>ct-azure</code> (and <code>ct-azure-plan</code> in pipeline mode), <code>ct-ado</code>, their roles on the
+subscription, service connection federation, approvers, resource providers — with "Create" or a script for the area
+administrator (<code>cloudtools ready --script azure|entra|azure-devops</code>).</p>
+<h2 id="6-deploying-the-landing-zone">6. Deploying the landing zone</h2>
+<p>GUI → <strong>platform-foundation → Landing zone</strong>: stages 0–4 (state bootstrap, network and storage, agents, monitoring,
+security) with the missing items and the state of each stage — guide: <a href="landing-zone/deployment.en.html">deployment</a>.
+Company Terraform modules: <a href="terraform-modules.en.html">Terraform modules</a>.</p>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>
