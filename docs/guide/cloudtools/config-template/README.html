@@ -113,7 +113,9 @@ wierszy <code>//</code> z <code>.jsonc</code> dostajesz dokładnie plik <code>.j
 <ol>
 <li>Utwórz puste repozytorium (np. <code>cloudtools-config</code>) i sklonuj je.</li>
 <li>Skopiuj <code>cloudtools.json</code>, zmień środowisko (<code>environments</code>: tenant, organizacja GCP, organizacja Azure DevOps)
-   i platformę kodu (<code>scm</code>). Dla każdego zainstalowanego modułu skopiuj jego szablon do <code>modules/&lt;moduł&gt;.json</code> i usuń
+   i platformę kodu (<code>scm</code>). Szablon pokazuje Azure DevOps; <strong>na GitHub</strong> ustaw <code>"scm": {"platform": "github", "url":
+   "https://github.com/ORGANIZACJA"}</code> i usuń <code>ado_org_url</code> ze środowiska — gotowy przykład:
+   <a href="../configuration-examples.html#2-ta-sama-organizacja-na-github">configuration-examples.md, sekcja 2</a>. Dla każdego zainstalowanego modułu skopiuj jego szablon do <code>modules/&lt;moduł&gt;.json</code> i usuń
    to, czego nie zmieniasz (albo zostaw wartości domyślne).</li>
 <li><code>cloudtools config schema --out schemas</code> (podpowiedzi w edytorze), dodaj <code>cloudtools.license</code>.</li>
 <li>Sprawdź: <code>cloudtools --config-dir . config validate</code>, potem commit i push (pierwszy raz bez PR, dalej przez PR).</li>

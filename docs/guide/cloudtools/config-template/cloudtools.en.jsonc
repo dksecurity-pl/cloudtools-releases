@@ -11,7 +11,7 @@
   // Interface and message language for everyone (pl | en). A user can pick their own in the GUI.
   "language": "pl",
 
-  // The organization's environments (name → settings). You pick one in the GUI top bar. Fields: label — name in the GUI; tenant_id — Entra ID tenant (the license covers tenants); gcp_org_id — GCP organization number (the license covers organizations; permission-analyzer); ado_org_url — Azure DevOps organization (platform-foundation, project-vending). Modules may add their own fields. CHANGE the example values.
+  // The organization's environments (name → settings). You pick one in the GUI top bar. Fields: label — name in the GUI; tenant_id — Entra ID tenant (the license covers tenants); gcp_org_id — GCP organization number (the license covers organizations; permission-analyzer); ado_org_url — Azure DevOps organization (platform-foundation, project-vending; remove this field on GitHub). Modules may add their own fields. CHANGE the example values.
   "environments": {
     "prod": {
       "label": "Produkcja",
@@ -24,7 +24,7 @@
   // Environment selected by default (a key of environments).
   "default_environment": "prod",
 
-  // The organization's code platform: platform — azure-devops | github (platform pipeline, file from cloudtools ci setup); url — organization address.
+  // The organization's code platform: platform — azure-devops | github (platform pipeline, file from cloudtools ci setup); url — organization address, e.g. https://github.com/ORGANIZATION. GitHub example: docs/configuration-examples.en.md, section 2.
   "scm": {
     "platform": "azure-devops",
     "url": "https://dev.azure.com/ORGANIZACJA/"

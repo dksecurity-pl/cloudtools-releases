@@ -104,10 +104,28 @@ Linux <code>~/.config/cloudtools/local.json</code>.</p>
 <p>Other options have defaults (channel <code>stable</code>, no pins, no locks). Module settings — a separate file
 <code>modules/&lt;module&gt;.json</code> with only the keys you change (the module template shows all of them).</p>
 <h2 id="2-the-same-organization-on-github">2. The same organization on GitHub</h2>
+<p>The code platform is chosen by <strong><code>scm</code></strong>, not by <code>environments</code>. On GitHub set <code>scm.platform</code> to <code>github</code> and <strong>leave
+<code>ado_org_url</code> out</strong> of the environment (that field is for Azure DevOps only). The configuration repository can live on
+GitHub just like on Azure DevOps (address: GUI → Central configuration or
+<code>cloudtools settings set config.url https://github.com/…</code>).</p>
+<p><code>cloudtools.json</code>:</p>
 <pre><code class="language-json">{
+  &quot;$schema&quot;: &quot;./schemas/cloudtools.schema.json&quot;,
+  &quot;schema_version&quot;: 1,
+  &quot;language&quot;: &quot;en&quot;,
+  &quot;environments&quot;: {
+    &quot;prod&quot;: {
+      &quot;label&quot;: &quot;Production&quot;,
+      &quot;tenant_id&quot;: &quot;00000000-0000-0000-0000-000000000000&quot;,
+      &quot;gcp_org_id&quot;: &quot;123456789012&quot;
+    }
+  },
+  &quot;default_environment&quot;: &quot;prod&quot;,
   &quot;scm&quot;: { &quot;platform&quot;: &quot;github&quot;, &quot;url&quot;: &quot;https://github.com/ORGANIZATION&quot; }
 }
 </code></pre>
+<p>In pipeline mode the technical accounts sign in from GitHub Actions through OIDC federation (Readiness shows the
+environments, the <code>CLOUDTOOLS_LICENSE</code> license secret and the workflow file from <code>cloudtools ci setup</code>).</p>
 <p><code>scm.platform</code> decides which platform pipeline file <code>cloudtools ci setup</code> creates (Azure Pipelines or GitHub Actions)
 and where Readiness looks for the pipeline, environments and secrets. Modules also have their own platform setting for
 their tasks — e.g. permission-analyzer <code>execution.platform.scm</code> and <code>terraform_modules.ci</code>; set them to the same value.</p>

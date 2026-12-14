@@ -8,5 +8,5 @@
     "pl": "Menedżer CloudTools: instaluje i aktualizuje moduły, sprawdza licencję i gotowość, lokalne GUI.",
     "en": "CloudTools manager: installs and updates modules, checks the license and readiness, local GUI."
   },
-  "version": "1.7.0"
+  "version": "1.7.1"
 }

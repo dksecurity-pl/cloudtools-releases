@@ -104,10 +104,27 @@ Linux <code>~/.config/cloudtools/local.json</code>.</p>
 <p>Pozostałe opcje mają wartości domyślne (kanał <code>stable</code>, bez przypięć, bez blokad). Ustawienia modułu — osobny plik
 <code>modules/&lt;moduł&gt;.json</code> z tylko tymi kluczami, które zmieniasz (szablon modułu pokazuje wszystkie).</p>
 <h2 id="2-ta-sama-organizacja-na-github">2. Ta sama organizacja na GitHub</h2>
+<p>Platformę kodu wybiera <strong><code>scm</code></strong>, nie <code>environments</code>. Na GitHub <code>scm.platform</code> = <code>github</code>, a w środowisku <strong>nie ma
+<code>ado_org_url</code></strong> (to pole jest tylko dla Azure DevOps). Repozytorium konfiguracji może być na GitHub tak samo jak
+w Azure DevOps (adres: GUI → Konfiguracja centralna albo <code>cloudtools settings set config.url https://github.com/…</code>).</p>
+<p><code>cloudtools.json</code>:</p>
 <pre><code class="language-json">{
+  &quot;$schema&quot;: &quot;./schemas/cloudtools.schema.json&quot;,
+  &quot;schema_version&quot;: 1,
+  &quot;language&quot;: &quot;pl&quot;,
+  &quot;environments&quot;: {
+    &quot;prod&quot;: {
+      &quot;label&quot;: &quot;Produkcja&quot;,
+      &quot;tenant_id&quot;: &quot;00000000-0000-0000-0000-000000000000&quot;,
+      &quot;gcp_org_id&quot;: &quot;123456789012&quot;
+    }
+  },
+  &quot;default_environment&quot;: &quot;prod&quot;,
   &quot;scm&quot;: { &quot;platform&quot;: &quot;github&quot;, &quot;url&quot;: &quot;https://github.com/ORGANIZACJA&quot; }
 }
 </code></pre>
+<p>W trybie pipeline konta techniczne logują się z GitHub Actions przez federację OIDC (Gotowość pokazuje środowiska,
+sekret licencji <code>CLOUDTOOLS_LICENSE</code> i plik workflow z <code>cloudtools ci setup</code>).</p>
 <p><code>scm.platform</code> decyduje, jaki plik pipeline'u platformy tworzy <code>cloudtools ci setup</code> (Azure Pipelines albo GitHub
 Actions) i gdzie Gotowość szuka pipeline'u, środowisk i sekretów. Moduły mają też własne ustawienie platformy dla swoich
 zadań — np. permission-analyzer <code>execution.platform.scm</code> i <code>terraform_modules.ci</code>; ustaw je na tę samą wartość.</p>

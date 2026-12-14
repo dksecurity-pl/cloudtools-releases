@@ -113,7 +113,9 @@ repository. Removing the <code>//</code> lines from <code>.jsonc</code> gives ex
 <ol>
 <li>Create an empty repository (e.g. <code>cloudtools-config</code>) and clone it.</li>
 <li>Copy <code>cloudtools.json</code>, change the environment (<code>environments</code>: tenant, GCP organization, Azure DevOps
-   organization) and the code platform (<code>scm</code>). For every installed module copy its template to
+   organization) and the code platform (<code>scm</code>). The template shows Azure DevOps; <strong>on GitHub</strong> set <code>"scm": {"platform":
+   "github", "url": "https://github.com/ORGANIZATION"}</code> and remove <code>ado_org_url</code> from the environment — full example:
+   <a href="../configuration-examples.en.html#2-the-same-organization-on-github">configuration-examples.en.md, section 2</a>. For every installed module copy its template to
    <code>modules/&lt;module&gt;.json</code> and remove what you do not change (or keep the defaults).</li>
 <li><code>cloudtools config schema --out schemas</code> (editor hints), add <code>cloudtools.license</code>.</li>
 <li>Check: <code>cloudtools --config-dir . config validate</code>, then commit and push (first time without a PR, then via PRs).</li>
