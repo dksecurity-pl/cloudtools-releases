@@ -173,7 +173,7 @@ cloudtools permission-analyzer iam publish --project-id pr-test-xyz-02          
 <p>In a repository with your own IAM code in Terraform the working folder has exactly the repository files after a pull (plus unsent <code>pa_*.tf</code>). Files that are not in the repository and do not match its code (e.g. JSON files from earlier saves) are removed from the working folder and copied to <code>.permission-analyzer/backup/</code>. The <code>-iam</code> repository changes only through a PR. The hidden <code>.permission-analyzer/</code> folder is the tool's state (a copy of the repository for comparisons, the last save) — it never goes to a PR.</p>
 <p>A pull never overwrites unsent work without your decision, and sending refuses when the repository changed since the pull (someone merged another PR) — so changes by several people do not diverge.</p>
 <h2 id="revoking-permissions">Revoking permissions</h2>
-<p>In the GUI: "Grant permissions" → project → "Pull from the repository" → step <strong>"Revoke"</strong> (same layout as "Grant"):
+<p>In the GUI: "Grant permissions" → project → "Pull from the repository" → step <strong>"Revoke permissions"</strong> (same layout as "Add permissions"):
 - <strong>Accounts (technical and personal)</strong> — who loses roles; without roles the member loses all roles saved in the folder;
 - <strong>Roles to remove</strong> — without members the tool removes the whole binding of that role;
 - both lists together — the selected members lose the selected roles;

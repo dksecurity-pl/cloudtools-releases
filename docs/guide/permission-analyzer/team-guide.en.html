@@ -74,6 +74,9 @@ cloudtools gui
 <p>The working folder is your local copy. The original repository changes only through a PR.</p>
 <h2 id="granting-permissions--step-by-step">Granting permissions — step by step</h2>
 <p>In the GUI choose <strong>permission-analyzer → "Grant permissions"</strong>:</p>
+<blockquote>
+<p>GUI layout (0.2.0b11): after “Select and check repository” a <strong>step menu 1–10</strong> appears on the left (as in permission-analyzer 0.43): grey — to do, green — done, red — error, blue — information; below it “Tools” (project deny exceptions, Terraform). Choosing a step collapses the project panel (“Show project details” expands it) and shows the step form next to the menu. Optional steps have “Skip this step”; “Pull from the repository”, “Check” and “Preview” start by themselves; runs show a progress bar with a timer.</p>
+</blockquote>
 <ol>
 <li><strong>GCP project</strong> — enter the project ID, e.g. <code>pr-dev-wiftest-01</code>, and click <strong>"Select"</strong>. Below the field you see the environment, the <code>-iam</code> repository, the working folder, the code format and the folder's files ("Select and check the repository" also checks that the repository exists). The steps appear below as buttons 1–8; each step has a form, the <strong>terminal command</strong> and a <strong>"Run"</strong> button — the command output is shown live, and "Stop" stops it.</li>
 <li><strong>Pull from the repository</strong> — always first; the working folder gets the current repository state. Exit code 3 = the folder has local changes (they were not overwritten).</li>
@@ -117,9 +120,9 @@ cloudtools gui
 </ul>
 <p>The pipeline account (set centrally) is exempt from all policies so it can manage permissions. Do not remove that exception.</p>
 <h2 id="applying-a-proposal-from-the-analysis">Applying a proposal from the analysis</h2>
-<p>The daily analysis report ends with <strong>“Proposed solution”</strong>. To apply it: <strong>“Analysis”</strong> → project → step <strong>“Apply the proposal”</strong> → first <code>code</code> mode (code for review in <code>pa_proposal/&lt;env&gt;</code>, nothing goes to the PR) → after review <code>pr</code> mode with “I reviewed the proposal” ticked → then <strong>“Grant permissions”</strong> → Check, Preview, Send PR. Bindings added by hand (outside the <code>-iam</code> repository) must be removed by hand — the tool lists them.</p>
+<p>The daily analysis report ends with <strong>“Proposed solution”</strong>. To apply it: <strong>“Grant permissions”</strong> → project → step <strong>6 “Apply the analysis proposal”</strong> (the same step is in “Analysis”) → first <strong>“Generate the proposal code”</strong> (code for review in <code>pa_proposal/&lt;env&gt;</code>, nothing goes to the PR) → after review tick “I reviewed the proposal” and <strong>“⚠ Prepare changes for a PR”</strong> → then <strong>“Grant permissions”</strong> → Check, Preview, Send PR. Bindings added by hand (outside the <code>-iam</code> repository) must be removed by hand — the tool lists them.</p>
 <h2 id="when-something-stopped-working-after-a-change">When something stopped working after a change</h2>
-<p>The daily analysis shows a <strong>“Denials”</strong> section in the proposal — including denials that appeared after a permission change. Quick restore: <strong>“Analysis”</strong> → project → step <strong>“Restore after denials”</strong> → “Run” (or “Code preview” first). The tool grants the smallest role with the missing permission; then the usual Check, Preview and Send PR in “Grant permissions”. Details: <a href="daily-analysis.en.html#quick-restore-after-denials">English</a>.</p>
+<p>The daily analysis shows a <strong>“Denials”</strong> section in the proposal — including denials that appeared after a permission change. Quick restore: <strong>“Grant permissions”</strong> → project → step <strong>5 “Restore after denials”</strong> (also in “Analysis”) → “Run” (or “Code preview” first). The tool grants the smallest role with the missing permission; then the usual Check, Preview and Send PR in “Grant permissions”. Details: <a href="daily-analysis.en.html#quick-restore-after-denials">English</a>.</p>
 <h2 id="rules">Rules</h2>
 <ul>
 <li>Changes in <code>-iam</code> repositories only through a PR from the tool or your usual PR process — never directly in GCP.</li>
