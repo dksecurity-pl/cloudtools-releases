@@ -50,7 +50,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <p>🇵🇱 Polski: <a href="daily-analysis.html">Polski</a></p>
 <p>A daily <strong>permission snapshot</strong> of the projects on your list — only those you choose (e.g. where a team does not know its permissions and where Data Access logs were deliberately enabled). Each project has a snapshot time; removing a project from the list stops its snapshots. The platform pipeline schedule runs it with the pa-* accounts.</p>
 <h2 id="project-list-and-times">Project list and times</h2>
-<p>GUI: <strong>Analysis → Daily analysis</strong> — results repository, default time, time zone and the project table (own time optional). “Save list” saves the configuration and, in pipeline mode, the platform pipeline file with the new times too — in one commit or a PR (when the branch is protected: merge it).</p>
+<p>GUI (CloudTools manager → permission-analyzer): <strong>Daily analysis</strong> — results repository, default time, time zone and a project table (own time optional; environment only for projects whose ID does not match the naming pattern). <strong>“Open a PR in the configuration repository”</strong> saves the change to <code>modules/permission-analyzer.json</code> as a pull request (with your account); after merging, the GUI loads the new configuration within 5 minutes or after “Refresh”. “Fragment for a pull request” shows the same change to paste by hand. The schedule (cron entries) is shown only in pipeline mode — in local mode you run the daily analysis by hand (“Run now”).</p>
 <p>In the terminal:</p>
 <pre><code class="language-bash">cloudtools permission-analyzer analyze schedule set --repository https://dev.azure.com/firma/Cloud%20IAM/_git/permission-analyzer-results --time 06:15
 cloudtools permission-analyzer analyze schedule add --project-id pr-test-xyz-02                # default time
@@ -136,7 +136,7 @@ cloudtools permission-analyzer analyze schedule list                            
   - denials after a change to restore, with a ready command;
   - restricted permissions.</p>
 <h3 id="applying-the-proposal-since-0350">Applying the proposal (since 0.35.0)</h3>
-<p>In the GUI: <strong>“Grant permissions”</strong> → project → <strong>“Pull from the repository”</strong> → step <strong>“Apply the analysis proposal”</strong>:</p>
+<p>In the GUI: <strong>“Manage permissions”</strong> → project → <strong>“Pull from the repository”</strong> → step <strong>“Apply the analysis proposal”</strong>:</p>
 <ol>
 <li><strong>“Generate the proposal code”</strong> — a copy of the environment folder in <code>&lt;project&gt;/pa_proposal/&lt;env&gt;/</code> (in the pulled repository, next to the environment folder) with the changed Terraform or JSON files and:
    - <code>PA_PROPOSAL.md</code> — what changes, the removal confidence, bindings to remove manually;
@@ -154,7 +154,7 @@ cloudtools permission-analyzer analyze schedule list                            
 cloudtools permission-analyzer analyze apply --project-id pr-test-xyz-02 --mode pr --confirm-reviewed                          # changes for a PR
 </code></pre>
 <h3 id="quick-restore-after-denials">Quick restore after denials</h3>
-<p>When an account gets denials after a permission change, in the GUI: <strong>“Grant permissions”</strong> → project → <strong>“Pull from the repository”</strong> → step <strong>“Restore after denials”</strong>. The tool reads the proposal from the results repository and grants the smallest role with the missing permission (the “Role instead of the smallest” field lets you choose another), using the same mechanism as “Add permissions”. “Code preview” shows the change before saving. Then: Check, Preview, Send PR.</p>
+<p>When an account gets denials after a permission change, in the GUI: <strong>“Manage permissions”</strong> → project → <strong>“Pull from the repository”</strong> → step <strong>“Restore after denials”</strong>. The tool reads the proposal from the results repository and grants the smallest role with the missing permission (the “Role instead of the smallest” field lets you choose another), using the same mechanism as “Add permissions”. “Code preview” shows the change before saving. Then: Check, Preview, Send PR.</p>
 <p>In the terminal:</p>
 <pre><code class="language-bash">cloudtools permission-analyzer analyze fix --project-id pr-test-xyz-02 [--principal sa-app@…] [--permission storage.objects.list] [--role roles/…] [--all-denials] [--preview]
 </code></pre>

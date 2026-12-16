@@ -50,7 +50,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <p>🇬🇧 English: <a href="daily-analysis.en.html">English</a></p>
 <p>Codzienny <strong>zrzut uprawnień</strong> projektów z Twojej listy — tylko tych, które wskażesz (np. gdzie zespół nie zna swoich uprawnień i gdzie logi Data Access zostały świadomie włączone). Każdy projekt ma godzinę zrzutu; usunięcie projektu z listy kończy zrzuty. Uruchamia to harmonogram pipeline'u platformy kontami pa-*.</p>
 <h2 id="lista-projektów-i-godziny">Lista projektów i godziny</h2>
-<p>GUI: <strong>Analiza → Codzienna analiza</strong> — repozytorium wyników, domyślna godzina, strefa czasowa i tabela projektów (własna godzina opcjonalnie). „Zapisz listę” zapisuje konfigurację, a w trybie pipeline także plik pipeline'u platformy z nowymi godzinami — jednym commitem albo PR (gdy gałąź jest chroniona: scal go).</p>
+<p>GUI (menedżer CloudTools → permission-analyzer): <strong>Codzienna analiza</strong> — repozytorium wyników, domyślna godzina, strefa czasowa i tabela projektów (własna godzina opcjonalnie; środowisko tylko dla projektów, których ID nie pasuje do wzorca nazw). <strong>„Otwórz PR w repozytorium konfiguracji”</strong> zapisuje zmianę w <code>modules/permission-analyzer.json</code> jako Pull Request (Twoim kontem); po scaleniu GUI pobiera nową konfigurację w ciągu 5 minut albo po „Odśwież”. „Fragment do Pull Requestu” pokazuje tę samą zmianę do wklejenia ręcznie. Harmonogram (wpisy cron) jest widoczny tylko w trybie pipeline — w trybie lokalnym codzienną analizę uruchamiasz ręcznie („Uruchom teraz”).</p>
 <p>W terminalu:</p>
 <pre><code class="language-bash">cloudtools permission-analyzer analyze schedule set --repository https://dev.azure.com/firma/Cloud%20IAM/_git/permission-analyzer-results --time 06:15
 cloudtools permission-analyzer analyze schedule add --project-id pr-test-xyz-02                # godzina domyślna
@@ -136,7 +136,7 @@ cloudtools permission-analyzer analyze schedule list                            
   - odmowy po zmianie do przywrócenia, z gotowym poleceniem;
   - uprawnienia zastrzeżone.</p>
 <h3 id="zastosowanie-propozycji-od-0350">Zastosowanie propozycji (od 0.35.0)</h3>
-<p>W GUI: <strong>„Nadaj uprawnienia”</strong> → projekt → <strong>„Pobierz z repozytorium”</strong> → krok <strong>„Zastosuj propozycję z analizy”</strong>:</p>
+<p>W GUI: <strong>„Zarządzaj uprawnieniami”</strong> → projekt → <strong>„Pobierz z repozytorium”</strong> → krok <strong>„Zastosuj propozycję z analizy”</strong>:</p>
 <ol>
 <li><strong>„Wygeneruj kod propozycji”</strong> — kopia folderu środowiska w <code>&lt;projekt&gt;/pa_proposal/&lt;env&gt;/</code> (w pobranym repozytorium, obok folderu środowiska) ze zmienionymi plikami Terraform albo JSON oraz:
    - <code>PA_PROPOSAL.md</code> — co się zmienia, pewność odebrania ról, przypisania do odebrania ręcznie;
@@ -154,7 +154,7 @@ cloudtools permission-analyzer analyze schedule list                            
 cloudtools permission-analyzer analyze apply --project-id pr-test-xyz-02 --mode pr --confirm-reviewed                          # zmiany do PR
 </code></pre>
 <h3 id="szybki-powrót-po-odmowach">Szybki powrót po odmowach</h3>
-<p>Gdy po zmianie uprawnień konto dostaje odmowy, w GUI: <strong>„Nadaj uprawnienia”</strong> → projekt → <strong>„Pobierz z repozytorium”</strong> → krok <strong>„Przywróć po odmowach”</strong>. Narzędzie czyta propozycję z repozytorium wyników i nadaje najmniejszą rolę z brakującym uprawnieniem (pole „Rola zamiast najmniejszej” pozwala wskazać inną), tym samym mechanizmem co „Dodaj uprawnienia”. „Podgląd kodu” pokazuje zmianę przed zapisem. Dalej: Sprawdzenie, Podgląd zmian, Wyślij PR.</p>
+<p>Gdy po zmianie uprawnień konto dostaje odmowy, w GUI: <strong>„Zarządzaj uprawnieniami”</strong> → projekt → <strong>„Pobierz z repozytorium”</strong> → krok <strong>„Przywróć po odmowach”</strong>. Narzędzie czyta propozycję z repozytorium wyników i nadaje najmniejszą rolę z brakującym uprawnieniem (pole „Rola zamiast najmniejszej” pozwala wskazać inną), tym samym mechanizmem co „Dodaj uprawnienia”. „Podgląd kodu” pokazuje zmianę przed zapisem. Dalej: Sprawdzenie, Podgląd zmian, Wyślij PR.</p>
 <p>W terminalu:</p>
 <pre><code class="language-bash">cloudtools permission-analyzer analyze fix --project-id pr-test-xyz-02 [--principal sa-app@…] [--permission storage.objects.list] [--role roles/…] [--all-denials] [--preview]
 </code></pre>

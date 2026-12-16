@@ -48,7 +48,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <article>
 <h1 id="permission-analyzer--instrukcja-dla-zespołu">permission-analyzer — instrukcja dla zespołu</h1>
 <blockquote>
-<p><strong>W CloudTools:</strong> ekrany są w GUI menedżera (<code>cloudtools gui</code>) → moduł <strong>permission-analyzer</strong>: „Nadaj uprawnienia”, „Projekty”, „Import z projektu”, „Analiza”, „Codzienna analiza”. Każde działanie to polecenie <code>cloudtools permission-analyzer …</code> — GUI pokazuje je pod formularzem, więc to samo zrobisz w terminalu (<a href="cli.html">Polski</a>). Konfiguracja: <code>modules/permission-analyzer.json</code> w repozytorium konfiguracji CloudTools (<a href="configuration.html">Polski</a>); GUI jej nie zapisuje.</p>
+<p><strong>W CloudTools:</strong> ekrany są w GUI menedżera (<code>cloudtools gui</code>) → moduł <strong>permission-analyzer</strong>: „Zarządzaj uprawnieniami”, „Projekty”, „Import z projektu”, „Analiza”, „Codzienna analiza”. Każde działanie to polecenie <code>cloudtools permission-analyzer …</code> — GUI pokazuje je pod formularzem, więc to samo zrobisz w terminalu (<a href="cli.html">Polski</a>). Konfiguracja: <code>modules/permission-analyzer.json</code> w repozytorium konfiguracji CloudTools (<a href="configuration.html">Polski</a>); GUI nie zapisuje jej bezpośrednio — zmiany (np. lista codziennej analizy) proponuje Pull Requestem do tego repozytorium.</p>
 </blockquote>
 <p>🇬🇧 English: <a href="team-guide.en.html">English</a></p>
 <p>Krótka instrukcja codziennej pracy: nadawanie i odbieranie uprawnień w projektach GCP, blokady (deny policies) i wyjątki. Szczegóły techniczne są w dokumentach podlinkowanych na końcu.</p>
@@ -73,7 +73,7 @@ cloudtools gui
 </code></pre>
 <p>Folder roboczy to Twoja lokalna kopia. Oryginalne repozytorium zmienia się wyłącznie przez PR.</p>
 <h2 id="nadawanie-uprawnień--krok-po-kroku">Nadawanie uprawnień — krok po kroku</h2>
-<p>W GUI wybierz <strong>permission-analyzer → „Nadaj uprawnienia”</strong>:</p>
+<p>W GUI wybierz <strong>permission-analyzer → „Zarządzaj uprawnieniami”</strong>:</p>
 <ol>
 <li><strong>Projekt GCP</strong> — wpisz ID projektu, np. <code>pr-dev-wiftest-01</code>, i kliknij <strong>„Wybierz i sprawdź repozytorium”</strong>. Pod polem zobaczysz środowisko, repozytorium <code>-iam</code> (czy istnieje), folder roboczy, format kodu (po pobraniu) i pliki folderu. Po lewej pojawia się <strong>menu kroków 1–10</strong> (jak w permission-analyzer 0.43): szare — do zrobienia, zielone — zrobione, czerwone — błąd, niebieskie — informacja; pod nim „Narzędzia” (wyjątki od blokad projektu, Terraform). Wybór kroku zwija panel projektu (przycisk „Pokaż szczegóły projektu” go rozwija), a formularz kroku pojawia się obok menu. Każdy krok ma formularz, <strong>polecenie terminala</strong> i <strong>„Uruchom”</strong> — pasek postępu z zegarem, wynik na bieżąco, „Przerwij”. Kroki opcjonalne mają „Pomiń ten krok”; „Pobierz z repozytorium”, „Sprawdzenie” i „Podgląd zmian” uruchamiają się same.</li>
 <li><strong>Pobierz z repozytorium</strong> — zawsze na początku; folder roboczy dostaje aktualny stan repozytorium. Kod 3 = w folderze są zmiany lokalne (nie zostały nadpisane).</li>
@@ -116,10 +116,54 @@ cloudtools gui
 <li><strong>Lista blokad</strong> w sekcji Deny policies pokazuje każdą blokadę folderu roboczego z uprawnieniami i wyjątkami; „Wybierz” wpisuje jej nazwę do pola blokady.</li>
 </ul>
 <p>Konto pipeline (ustawione centralnie) ma wyjątek od wszystkich blokad, żeby mogło zarządzać uprawnieniami. Tego wyjątku nie usuwaj.</p>
+<h2 id="import-z-projektu-co-jest-nadane-dziś">Import z projektu (co jest nadane dziś)</h2>
+<p>Zakładka <strong>„Import z projektu”</strong> (polecenie <code>cloudtools permission-analyzer iam import --project-id P</code>) czyta z GCP — tylko
+odczyt, Twoim kontem — obecne przypisania ról, blokady (deny policies) i role custom projektu, a potem porównuje je
+z kodem w repozytorium <code>-iam</code>. Wynik dzieli przypisania na trzy grupy:</p>
+<ul>
+<li><strong>są w kodzie</strong> — wszystko w porządku;</li>
+<li><strong>nadane poza kodem</strong> — ktoś nadał je ręcznie w konsoli (z pominięciem PR); to kandydaci „do przejęcia”;</li>
+<li><strong>pominięte</strong> — service agenci Google, konta pipeline'ów, Owner (tym nie zarządza repozytorium <code>-iam</code>).</li>
+</ul>
+<p>Pola formularza:</p>
+<table>
+<thead>
+<tr>
+<th>Pole</th>
+<th>Wartość</th>
+<th>Co się dzieje</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Do (<code>--to</code>)</td>
+<td><code>review</code> (domyślnie)</td>
+<td>raport i pliki do przejrzenia w <code>permission-analyzer-logs/&lt;projekt&gt;/&lt;env&gt;/import/</code> — nic się nie zmienia</td>
+</tr>
+<tr>
+<td></td>
+<td><code>iam</code></td>
+<td>dodatkowo przypisania nadane poza kodem trafiają do folderu roboczego środowiska (<code>iam-bindings/imported-*.json</code> albo <code>imported.tf</code>), żeby od teraz zarządzał nimi kod; dalej „Zarządzaj uprawnieniami” → Sprawdzenie → Podgląd zmian → Wyślij PR</td>
+</tr>
+<tr>
+<td>Porównaj z (<code>--compare</code>)</td>
+<td><code>repo</code> / <code>local</code></td>
+<td>z gałęzią główną repozytorium <code>-iam</code> albo z folderem roboczym (np. przy niewysłanych zmianach)</td>
+</tr>
+<tr>
+<td>Format (<code>--format</code>)</td>
+<td><code>auto</code> / <code>permission-analyzer</code> / <code>google-modules</code></td>
+<td>w jakim formacie zapisać przypisania do przejęcia (domyślnie jak kod środowiska)</td>
+</tr>
+</tbody>
+</table>
+<p>Kiedy użyć: przejęcie istniejącego projektu do repozytorium <code>-iam</code> (najpierw <code>review</code>, potem <code>iam</code>) albo okresowe
+sprawdzenie, czy nikt nie nadaje uprawnień z pominięciem PR. Wynik importu można wysłać do repozytorium wyników
+(„Analiza” → „Wyślij wyniki”).</p>
 <h2 id="wdrożenie-propozycji-z-analizy">Wdrożenie propozycji z analizy</h2>
-<p>Raport codziennej analizy kończy się sekcją <strong>„Proponowane rozwiązanie”</strong>. Żeby ją wdrożyć: <strong>„Nadaj uprawnienia”</strong> → projekt → krok <strong>6 „Zastosuj propozycję z analizy”</strong> (ten sam krok jest w „Analiza”) → najpierw <strong>„Wygeneruj kod propozycji”</strong> (kod do przejrzenia w <code>pa_proposal/&lt;env&gt;</code>, nic nie trafia do PR) → po przejrzeniu zaznacz „Przeanalizowałem propozycję” i <strong>„⚠ Przygotuj zmiany do PR”</strong> → potem <strong>„Nadaj uprawnienia”</strong> → Sprawdź, Podgląd zmian, Wyślij PR. Przypisania dodane ręcznie (poza repozytorium <code>-iam</code>) trzeba odebrać ręcznie — narzędzie je wypisuje.</p>
+<p>Raport codziennej analizy kończy się sekcją <strong>„Proponowane rozwiązanie”</strong>. Żeby ją wdrożyć: <strong>„Zarządzaj uprawnieniami”</strong> → projekt → krok <strong>6 „Zastosuj propozycję z analizy”</strong> (ten sam krok jest w „Analiza”) → najpierw <strong>„Wygeneruj kod propozycji”</strong> (kod do przejrzenia w <code>pa_proposal/&lt;env&gt;</code>, nic nie trafia do PR) → po przejrzeniu zaznacz „Przeanalizowałem propozycję” i <strong>„⚠ Przygotuj zmiany do PR”</strong> → potem <strong>„Zarządzaj uprawnieniami”</strong> → Sprawdź, Podgląd zmian, Wyślij PR. Przypisania dodane ręcznie (poza repozytorium <code>-iam</code>) trzeba odebrać ręcznie — narzędzie je wypisuje.</p>
 <h2 id="gdy-po-zmianie-coś-przestało-działać">Gdy po zmianie coś przestało działać</h2>
-<p>Codzienna analiza pokazuje w propozycji sekcję <strong>„Odmowy”</strong> — także te, które pojawiły się po zmianie uprawnień. Szybki powrót: <strong>„Nadaj uprawnienia”</strong> → projekt → krok <strong>5 „Przywróć po odmowach”</strong> (także w „Analiza”) → „Uruchom” (albo najpierw „Podgląd kodu”). Narzędzie nada najmniejszą rolę z brakującym uprawnieniem; dalej w „Nadaj uprawnienia” zwykłe Sprawdź, Podgląd zmian i Wyślij PR. Szczegóły: <a href="daily-analysis.html#szybki-powrót-po-odmowach">Polski</a>.</p>
+<p>Codzienna analiza pokazuje w propozycji sekcję <strong>„Odmowy”</strong> — także te, które pojawiły się po zmianie uprawnień. Szybki powrót: <strong>„Zarządzaj uprawnieniami”</strong> → projekt → krok <strong>5 „Przywróć po odmowach”</strong> (także w „Analiza”) → „Uruchom” (albo najpierw „Podgląd kodu”). Narzędzie nada najmniejszą rolę z brakującym uprawnieniem; dalej w „Zarządzaj uprawnieniami” zwykłe Sprawdź, Podgląd zmian i Wyślij PR. Szczegóły: <a href="daily-analysis.html#szybki-powrót-po-odmowach">Polski</a>.</p>
 <h2 id="zasady">Zasady</h2>
 <ul>
 <li>Zmiany w repozytoriach <code>-iam</code> tylko przez PR z narzędzia albo przez Wasz zwykły proces PR — nigdy bezpośrednio w GCP.</li>

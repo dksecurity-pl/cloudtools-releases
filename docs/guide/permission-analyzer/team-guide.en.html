@@ -48,7 +48,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <article>
 <h1 id="permission-analyzer--team-guide">permission-analyzer — team guide</h1>
 <blockquote>
-<p><strong>In CloudTools:</strong> the screens are in the manager GUI (<code>cloudtools gui</code>) → module <strong>permission-analyzer</strong>: “Grant permissions”, “Projects”, “Import from a project”, “Analysis”, “Daily analysis”. Every action is a <code>cloudtools permission-analyzer …</code> command — the GUI shows it under the form, so you can do the same in a terminal (<a href="cli.en.html">English</a>). Configuration: <code>modules/permission-analyzer.json</code> in the CloudTools configuration repository (<a href="configuration.en.html">English</a>); the GUI does not write it.</p>
+<p><strong>In CloudTools:</strong> the screens are in the manager GUI (<code>cloudtools gui</code>) → module <strong>permission-analyzer</strong>: “Manage permissions”, “Projects”, “Import from a project”, “Analysis”, “Daily analysis”. Every action is a <code>cloudtools permission-analyzer …</code> command — the GUI shows it under the form, so you can do the same in a terminal (<a href="cli.en.html">English</a>). Configuration: <code>modules/permission-analyzer.json</code> in the CloudTools configuration repository (<a href="configuration.en.html">English</a>); the GUI does not write it directly — changes (e.g. the daily analysis list) are proposed as a pull request to that repository.</p>
 </blockquote>
 <p>🇵🇱 Polski: <a href="team-guide.html">Polski</a></p>
 <p>A short guide to everyday work: granting and revoking permissions in GCP projects, deny policies and exceptions. Technical details are in the documents linked at the end.</p>
@@ -73,7 +73,7 @@ cloudtools gui
 </code></pre>
 <p>The working folder is your local copy. The original repository changes only through a PR.</p>
 <h2 id="granting-permissions--step-by-step">Granting permissions — step by step</h2>
-<p>In the GUI choose <strong>permission-analyzer → "Grant permissions"</strong>:</p>
+<p>In the GUI choose <strong>permission-analyzer → "Manage permissions"</strong>:</p>
 <blockquote>
 <p>GUI layout (0.2.0b11): after “Select and check repository” a <strong>step menu 1–10</strong> appears on the left (as in permission-analyzer 0.43): grey — to do, green — done, red — error, blue — information; below it “Tools” (project deny exceptions, Terraform). Choosing a step collapses the project panel (“Show project details” expands it) and shows the step form next to the menu. Optional steps have “Skip this step”; “Pull from the repository”, “Check” and “Preview” start by themselves; runs show a progress bar with a timer.</p>
 </blockquote>
@@ -119,10 +119,54 @@ cloudtools gui
 <li><strong>The policy list</strong> in the Deny policies section shows each policy of the working folder with its permissions and exceptions; "Select" puts its name into the policy field.</li>
 </ul>
 <p>The pipeline account (set centrally) is exempt from all policies so it can manage permissions. Do not remove that exception.</p>
+<h2 id="import-from-a-project-what-is-granted-today">Import from a project (what is granted today)</h2>
+<p>The <strong>“Import from a project”</strong> tab (command <code>cloudtools permission-analyzer iam import --project-id P</code>) reads from
+GCP — read-only, with your account — the project's current role bindings, deny policies and custom roles, and compares
+them with the code in the <code>-iam</code> repository. The result splits bindings into three groups:</p>
+<ul>
+<li><strong>in the code</strong> — all fine;</li>
+<li><strong>granted outside the code</strong> — someone granted them by hand in the console (bypassing a PR); candidates “to adopt”;</li>
+<li><strong>skipped</strong> — Google service agents, pipeline accounts, Owner (the <code>-iam</code> repository does not manage these).</li>
+</ul>
+<p>Form fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>To (<code>--to</code>)</td>
+<td><code>review</code> (default)</td>
+<td>a report and files for review in <code>permission-analyzer-logs/&lt;project&gt;/&lt;env&gt;/import/</code> — nothing changes</td>
+</tr>
+<tr>
+<td></td>
+<td><code>iam</code></td>
+<td>additionally, bindings granted outside the code go to the environment working folder (<code>iam-bindings/imported-*.json</code> or <code>imported.tf</code>) so the code manages them from now on; then “Manage permissions” → Check → Preview → Send PR</td>
+</tr>
+<tr>
+<td>Compare with (<code>--compare</code>)</td>
+<td><code>repo</code> / <code>local</code></td>
+<td>the main branch of the <code>-iam</code> repository or the working folder (e.g. with unsent changes)</td>
+</tr>
+<tr>
+<td>Format (<code>--format</code>)</td>
+<td><code>auto</code> / <code>permission-analyzer</code> / <code>google-modules</code></td>
+<td>the format for bindings to adopt (default: like the environment code)</td>
+</tr>
+</tbody>
+</table>
+<p>When to use it: taking an existing project over into the <code>-iam</code> repository (first <code>review</code>, then <code>iam</code>) or a periodic
+check that nobody grants permissions bypassing a PR. The import result can be sent to the results repository
+(“Analysis” → “Send results”).</p>
 <h2 id="applying-a-proposal-from-the-analysis">Applying a proposal from the analysis</h2>
-<p>The daily analysis report ends with <strong>“Proposed solution”</strong>. To apply it: <strong>“Grant permissions”</strong> → project → step <strong>6 “Apply the analysis proposal”</strong> (the same step is in “Analysis”) → first <strong>“Generate the proposal code”</strong> (code for review in <code>pa_proposal/&lt;env&gt;</code>, nothing goes to the PR) → after review tick “I reviewed the proposal” and <strong>“⚠ Prepare changes for a PR”</strong> → then <strong>“Grant permissions”</strong> → Check, Preview, Send PR. Bindings added by hand (outside the <code>-iam</code> repository) must be removed by hand — the tool lists them.</p>
+<p>The daily analysis report ends with <strong>“Proposed solution”</strong>. To apply it: <strong>“Manage permissions”</strong> → project → step <strong>6 “Apply the analysis proposal”</strong> (the same step is in “Analysis”) → first <strong>“Generate the proposal code”</strong> (code for review in <code>pa_proposal/&lt;env&gt;</code>, nothing goes to the PR) → after review tick “I reviewed the proposal” and <strong>“⚠ Prepare changes for a PR”</strong> → then <strong>“Manage permissions”</strong> → Check, Preview, Send PR. Bindings added by hand (outside the <code>-iam</code> repository) must be removed by hand — the tool lists them.</p>
 <h2 id="when-something-stopped-working-after-a-change">When something stopped working after a change</h2>
-<p>The daily analysis shows a <strong>“Denials”</strong> section in the proposal — including denials that appeared after a permission change. Quick restore: <strong>“Grant permissions”</strong> → project → step <strong>5 “Restore after denials”</strong> (also in “Analysis”) → “Run” (or “Code preview” first). The tool grants the smallest role with the missing permission; then the usual Check, Preview and Send PR in “Grant permissions”. Details: <a href="daily-analysis.en.html#quick-restore-after-denials">English</a>.</p>
+<p>The daily analysis shows a <strong>“Denials”</strong> section in the proposal — including denials that appeared after a permission change. Quick restore: <strong>“Manage permissions”</strong> → project → step <strong>5 “Restore after denials”</strong> (also in “Analysis”) → “Run” (or “Code preview” first). The tool grants the smallest role with the missing permission; then the usual Check, Preview and Send PR in “Manage permissions”. Details: <a href="daily-analysis.en.html#quick-restore-after-denials">English</a>.</p>
 <h2 id="rules">Rules</h2>
 <ul>
 <li>Changes in <code>-iam</code> repositories only through a PR from the tool or your usual PR process — never directly in GCP.</li>

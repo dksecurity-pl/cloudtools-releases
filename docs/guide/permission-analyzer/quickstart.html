@@ -164,7 +164,7 @@ cloudtools permission-analyzer iam publish --project-id pr-test-xyz-02          
 <h2 id="praca-na-co-dzień-folder-roboczy">Praca na co dzień (folder roboczy)</h2>
 <p>Folder roboczy (<code>permission-analyzer-workdir/&lt;projekt&gt;/&lt;środowisko&gt;/</code>) to <strong>kopia robocza jednego folderu repozytorium <code>-iam</code></strong>, nie klon gita. Nie trzeba go usuwać po pracy.</p>
 <ol>
-<li><strong>Zaczynasz zawsze od „Pobierz z repozytorium”</strong> (krok 2 „Nadaj uprawnienia” — uruchamia się sam). Pobiera aktualny stan z repozytorium i zastępuje nim folder roboczy.</li>
+<li><strong>Zaczynasz zawsze od „Pobierz z repozytorium”</strong> (krok 2 „Zarządzaj uprawnieniami” — uruchamia się sam). Pobiera aktualny stan z repozytorium i zastępuje nim folder roboczy.</li>
 <li>Zmieniasz uprawnienia (krok 3), sprawdzasz (4), wysyłasz (6) — powstaje PR (w trybie pipeline wniosek, a PR otwiera <code>pa-ado</code>).</li>
 <li><strong>Po scaleniu PR</strong> następne pobranie przechodzi bez pytania: Twoje pliki są już w repozytorium (od 0.25.3).</li>
 </ol>
@@ -174,7 +174,7 @@ cloudtools permission-analyzer iam publish --project-id pr-test-xyz-02          
 <p>W repozytorium z Waszym kodem IAM w Terraform folder roboczy po pobraniu ma dokładnie pliki z repozytorium (plus niewysłane <code>pa_*.tf</code>). Pliki, których nie ma w repozytorium i które nie pasują do jego kodu (np. pliki JSON z wcześniejszych zapisów), narzędzie usuwa z folderu roboczego i zapisuje ich kopię w <code>.permission-analyzer/backup/</code>. Repozytorium <code>-iam</code> zmienia się wyłącznie przez PR. Ukryty folder <code>.permission-analyzer/</code> to stan narzędzia (kopia repozytorium do porównań, ostatni zapis) — nigdy nie trafia do PR.</p>
 <p>Pobranie nigdy nie nadpisuje niewysłanej pracy bez Twojej decyzji, a wysyłka odmawia, gdy repozytorium zmieniło się od pobrania (ktoś scalił inny PR) — dzięki temu zmiany kilku osób się nie rozjeżdżają.</p>
 <h2 id="odbieranie-uprawnień">Odbieranie uprawnień</h2>
-<p>W GUI: „Nadaj uprawnienia” → projekt → „Pobierz z repozytorium” → krok <strong>„Odbierz uprawnienia”</strong> (układ jak w „Dodaj uprawnienia”):
+<p>W GUI: „Zarządzaj uprawnieniami” → projekt → „Pobierz z repozytorium” → krok <strong>„Odbierz uprawnienia”</strong> (układ jak w „Dodaj uprawnienia”):
 - <strong>Konta (techniczne i osobowe)</strong> — kto traci role; bez ról konto traci wszystkie role zapisane w folderze;
 - <strong>Role do odebrania</strong> — bez kont narzędzie usuwa całe przypisanie tej roli;
 - obie listy razem — wybrane konta tracą wybrane role;
