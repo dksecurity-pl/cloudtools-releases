@@ -8,5 +8,5 @@
     "pl": "Porządek w uprawnieniach Google Cloud: sprawdza w logach, z których uprawnień konta naprawdę korzystają, proponuje węższe role i przygotowuje zmiany jako kod Terraform w Pull Requestach. Dla zespołów, które zarządzają IAM w GCP przez repozytoria.",
     "en": "Tidy Google Cloud permissions: checks in the logs which permissions accounts actually use, proposes narrower roles and prepares the changes as Terraform code in pull requests. For teams that manage GCP IAM through repositories."
   },
-  "version": "0.2.0b20"
+  "version": "0.2.0b21"
 }
