@@ -265,6 +265,9 @@
     // Check at which level roles are granted: resources in the project (Cloud Asset Inventory: cloudasset.assets.searchAllIamPolicies) and inherited from folders and the organization (getIamPolicy on folders and the organization). No access to a level — a note in the report, the rest works.
     // e.g. true
     "inspect_scope": true,
+    // Policy Troubleshooter: for every active account and used permission Google checks where the account gets it (organization or folder role, Cloud Identity group, WIF pool). Permissions granted outside the account's own project binding are not proposed (status “inherited access”). Needs policytroubleshooter.googleapis.com in the billing project; without it — estimate from group roles on folders and the organization (marked “?”, to verify).
+    // e.g. true
+    "troubleshoot": true,
     // Confidence thresholds in recorded days without gaps, default [7, 14, 30]: below the first preliminary, then low, medium, from the third certain. A used permission is certain at once; thresholds apply to unused roles and inactive accounts.
     // e.g. [7, 14, 30]
     "confidence_days": [7, 14, 30],

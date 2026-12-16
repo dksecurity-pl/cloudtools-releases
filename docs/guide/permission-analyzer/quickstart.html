@@ -161,6 +161,18 @@ cloudtools permission-analyzer iam publish --project-id pr-test-xyz-02 --dry-run
 cloudtools permission-analyzer iam publish --project-id pr-test-xyz-02            # PR do pr-all-xyz-02-iam, folder test/
 </code></pre>
 <p>Wymagania: repozytorium <code>-iam</code> i pipeline środowiska założone przez <code>cloud-tools</code>, <code>iam_repositories.url_pattern</code> w konfiguracji (centralnej), <code>az login</code> (Azure DevOps) albo <code>gh auth login</code> (GitHub). Konto <code>sa-&lt;projekt&gt;-iam</code> potrzebuje Project IAM Admin, Role Administrator i prawa do deny policies (ADR-0010).</p>
+<h2 id="gdzie-trafiają-wyniki-i-codzienna-analiza">Gdzie trafiają wyniki i codzienna analiza</h2>
+<ul>
+<li><strong><code>analysis_repository.url</code></strong> — repozytorium git na wyniki analizy (manifesty, <code>proposal.json</code> / <code>.md</code>, raporty w
+  folderze <code>&lt;projekt&gt;/&lt;env&gt;/</code>). Bez niego wyniki zostają lokalnie (<code>analysis_repository.local_root</code>); z nim „Analizuj”
+  otwiera Pull Request z wynikami.</li>
+<li><strong><code>analyzer.daily</code></strong> — codzienna analiza: <code>repository</code> (dzienne zrzuty), <code>projects</code> (lista <code>{project_id, env}</code> —
+  <strong>pusta lista = nic się nie dzieje</strong>), <code>time</code>, <code>timezone</code>. Uruchamia ją pipeline z <code>cloudtools ci setup</code> albo
+  „Codzienna analiza” w GUI. Szczegóły: <a href="daily-analysis.html">Polski</a>.</li>
+<li><strong><code>iam_repositories.url_pattern</code></strong> — repozytoria <code>-iam</code> z kodem uprawnień projektów (przyjęte propozycje: <code>iam adopt
+  --to iam</code>, przez PR).</li>
+<li>Tryb lab: przed analizą <code>gcloud auth application-default login</code> (bez tej sesji „Gotowość” pokazuje brak).</li>
+</ul>
 <h2 id="praca-na-co-dzień-folder-roboczy">Praca na co dzień (folder roboczy)</h2>
 <p>Folder roboczy (<code>permission-analyzer-workdir/&lt;projekt&gt;/&lt;środowisko&gt;/</code>) to <strong>kopia robocza jednego folderu repozytorium <code>-iam</code></strong>, nie klon gita. Nie trzeba go usuwać po pracy.</p>
 <ol>

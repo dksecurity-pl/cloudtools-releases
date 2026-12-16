@@ -137,6 +137,21 @@ configuration repository; <code>*</code> = any suffix). Default: <code>resourcem
 shown as “restricted” and goes into neither proposal A nor B (the platform team grants it separately); the same list
 blocks such permissions in custom roles (validation). To change it: a PR to the configuration repository (the list
 replaces the default — write it in full).</p>
+<h2 id="access-from-the-organization-folders-and-groups-since-020b22">Access from the organization, folders and groups (since 0.2.0b22)</h2>
+<p>Project audit logs also contain reads by people with <strong>organization or folder</strong> access — directly, through a <strong>Cloud
+Identity group</strong> or a <strong>WIF pool</strong> (e.g. admins browsing projects in the console). That is not a reason to grant a
+project role:</p>
+<ul>
+<li><strong>Policy Troubleshooter</strong> (<code>analyzer.troubleshoot: true</code>, default): for every active account and used permission Google
+  checks where the account gets it. Permissions granted outside the account's own project binding are listed under
+  “Already granted outside the project” and are not proposed; if all uses are such — status <strong>“none — inherited
+  access”</strong>. Needs <code>policytroubleshooter.googleapis.com</code> in the billing project (shown by “Check project”) and read access
+  to policies in the hierarchy (e.g. <code>roles/iam.securityReviewer</code> on the organization).</li>
+<li><strong>Without the API</strong>: estimate from folder / organization roles granted to groups, pools and domains — marked “?”.</li>
+<li><strong>Metadata reads only</strong> (<code>resourcemanager.projects.get</code>, <code>getIamPolicy</code>, tags, org policies, SCC, regions, zones) —
+  status <strong>“none — metadata reads only”</strong>.</li>
+<li><strong>The analysis's own reads</strong> (the account running it) are skipped; count: <code>operator_calls_skipped</code> in the manifest.</li>
+</ul>
 <h2 id="read-quota-error-429-resource_exhausted">Read quota (error 429 <code>RESOURCE_EXHAUSTED</code>)</h2>
 <p>The Cloud Logging API allows <strong>60 reads (pages) per minute per billed project</strong> — about 60,000 entries per minute.</p>
 <ul>

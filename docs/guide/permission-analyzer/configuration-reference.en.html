@@ -503,6 +503,12 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td><code>true</code></td>
 </tr>
 <tr>
+<td><code>analyzer.troubleshoot</code></td>
+<td><code>true</code></td>
+<td>Policy Troubleshooter: for every active account and used permission Google checks where the account gets it (organization or folder role, Cloud Identity group, WIF pool). Permissions granted outside the account's own project binding are not proposed (status “inherited access”). Needs policytroubleshooter.googleapis.com in the billing project; without it — estimate from group roles on folders and the organization (marked “?”, to verify).</td>
+<td><code>true</code></td>
+</tr>
+<tr>
 <td><code>analyzer.confidence_days</code></td>
 <td><code>[7, 14, 30]</code></td>
 <td>Confidence thresholds in recorded days without gaps, default [7, 14, 30]: below the first preliminary, then low, medium, from the third certain. A used permission is certain at once; thresholds apply to unused roles and inactive accounts.</td>

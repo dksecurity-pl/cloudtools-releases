@@ -160,6 +160,18 @@ cloudtools permission-analyzer iam publish --project-id pr-test-xyz-02 --dry-run
 cloudtools permission-analyzer iam publish --project-id pr-test-xyz-02            # PR to pr-all-xyz-02-iam, folder test/
 </code></pre>
 <p>Prerequisites: the <code>-iam</code> repository and environment pipeline created by <code>cloud-tools</code>, <code>iam_repositories.url_pattern</code> in the (central) configuration, <code>az login</code> (Azure DevOps) or <code>gh auth login</code> (GitHub). <code>sa-&lt;project&gt;-iam</code> needs Project IAM Admin, Role Administrator and rights to deny policies (ADR-0010).</p>
+<h2 id="where-results-go-and-the-daily-analysis">Where results go and the daily analysis</h2>
+<ul>
+<li><strong><code>analysis_repository.url</code></strong> — git repository for analysis results (manifests, <code>proposal.json</code> / <code>.md</code>, reports in
+  <code>&lt;project&gt;/&lt;env&gt;/</code>). Without it results stay local (<code>analysis_repository.local_root</code>); with it “Analyze” opens a pull
+  request with the results.</li>
+<li><strong><code>analyzer.daily</code></strong> — daily analysis: <code>repository</code> (daily snapshots), <code>projects</code> (list of <code>{project_id, env}</code> — <strong>an
+  empty list = nothing happens</strong>), <code>time</code>, <code>timezone</code>. Runs from the pipeline made by <code>cloudtools ci setup</code> or from
+  “Daily analysis” in the GUI. Details: <a href="daily-analysis.en.html">English</a>.</li>
+<li><strong><code>iam_repositories.url_pattern</code></strong> — <code>-iam</code> repositories with project permission code (accepted proposals: <code>iam adopt
+  --to iam</code>, through a PR).</li>
+<li>Lab mode: run <code>gcloud auth application-default login</code> first (without it “Readiness” shows it as missing).</li>
+</ul>
 <h2 id="everyday-work-working-folder">Everyday work (working folder)</h2>
 <p>The working folder (<code>permission-analyzer-workdir/&lt;project&gt;/&lt;environment&gt;/</code>) is a <strong>working copy of one folder of the <code>-iam</code> repository</strong>, not a git clone. You do not need to delete it after work.</p>
 <ol>

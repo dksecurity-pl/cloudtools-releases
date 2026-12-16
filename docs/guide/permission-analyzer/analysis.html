@@ -139,6 +139,24 @@ propozycji A ani B (nadaje je zespół platformy osobno); ta sama lista blokuje 
 (walidacja). Zmiana: PR do repozytorium konfiguracji, np.
 <code>"guardrails": {"custom_role_forbidden_permissions": ["resourcemanager.projects.setIamPolicy", "iam.roles.*", "iam.serviceAccountKeys.create", "iam.denypolicies.*", "orgpolicy.policy.set", "secretmanager.versions.destroy"]}</code>
 (lista zastępuje domyślną — wpisz pełną).</p>
+<h2 id="dostęp-z-organizacji-folderów-i-grup-od-020b22">Dostęp z organizacji, folderów i grup (od 0.2.0b22)</h2>
+<p>Logi audytu projektu zawierają też odczyty osób, które mają dostęp z <strong>organizacji albo folderu</strong> — przez rolę wprost,
+<strong>grupę Cloud Identity</strong> albo <strong>pulę WIF</strong> (np. administratorzy przeglądający projekty w konsoli). Takie użycie nie jest
+powodem do nadania roli na projekcie:</p>
+<ul>
+<li><strong>Policy Troubleshooter</strong> (<code>analyzer.troubleshoot: true</code>, domyślnie): dla każdego konta z ruchem i każdego użytego
+  uprawnienia Google sprawdza, skąd konto je ma. Uprawnienie przyznane poza przypisaniem konta na projekcie
+  (organizacja, folder, grupa, pula) jest w raporcie w „Już przyznane poza projektem” i nie trafia do propozycji.
+  Gdy wszystkie użycia są takie — status <strong>„brak — dostęp dziedziczony”</strong>. Wymaga API
+  <code>policytroubleshooter.googleapis.com</code> w projekcie rozliczającym („Sprawdź projekt” to pokazuje) i odczytu polityk
+  w hierarchii (np. <code>roles/iam.securityReviewer</code> na organizacji).</li>
+<li><strong>Bez API</strong> (wyłączone, brak uprawnień): ocena z ról folderów i organizacji przypisanych grupom, pulom i domenom
+  (<code>analyzer.inspect_scope</code>) — źródło oznaczone „?”, do sprawdzenia (narzędzie nie wie, czy konto jest w grupie).</li>
+<li><strong>Tylko odczyt metadanych</strong> (<code>resourcemanager.projects.get</code>, <code>getIamPolicy</code>, tagi, zasady organizacji, Security Command
+  Center, regiony i strefy) — status <strong>„brak — tylko odczyt metadanych”</strong>: to konsola albo narzędzia organizacji.</li>
+<li><strong>Odczyty samej analizy</strong> (konto, które ją uruchamia: <code>ListLogEntries</code>, <code>GetIamPolicy</code>, <code>SearchAllIamPolicies</code>,
+  <code>GetProject</code>…) są pomijane; liczba pominiętych: <code>operator_calls_skipped</code> w manifeście.</li>
+</ul>
 <h2 id="limit-odczytów-błąd-429-resource_exhausted">Limit odczytów (błąd 429 <code>RESOURCE_EXHAUSTED</code>)</h2>
 <p>Cloud Logging API pozwala na <strong>60 odczytów (stron) na minutę na projekt rozliczający</strong> — około 60 000 wpisów na minutę.</p>
 <ul>

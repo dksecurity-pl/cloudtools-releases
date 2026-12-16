@@ -265,6 +265,9 @@
     // Sprawdzaj, na jakim poziomie nadane są role: zasoby w projekcie (Cloud Asset Inventory: cloudasset.assets.searchAllIamPolicies) i dziedziczone z folderów i organizacji (getIamPolicy na folderach i organizacji). Brak uprawnień do poziomu — uwaga w raporcie, reszta działa.
     // np. true
     "inspect_scope": true,
+    // Policy Troubleshooter: dla każdego konta z ruchem i każdego użytego uprawnienia Google sprawdza, skąd konto je ma (rola z organizacji albo folderu, grupa Cloud Identity, pula WIF). Uprawnień przyznanych poza przypisaniem konta na projekcie propozycja nie nadaje (status „dostęp dziedziczony”). Wymaga API policytroubleshooter.googleapis.com w projekcie rozliczającym; bez niego — ocena z ról folderów i organizacji dla grup (oznaczona „?”, do sprawdzenia).
+    // np. true
+    "troubleshoot": true,
     // Progi pewności w dniach nagrywania bez luk, domyślnie [7, 14, 30]: poniżej pierwszego wstępna, potem niska, średnia, od trzeciego pewna. Użyte uprawnienie jest pewne od razu; progi dotyczą ról nieużywanych i kont bez ruchu.
     // np. [7, 14, 30]
     "confidence_days": [7, 14, 30],

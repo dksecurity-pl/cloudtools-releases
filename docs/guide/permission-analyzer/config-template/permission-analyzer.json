@@ -149,6 +149,7 @@
     "proposal_target_env": "prod",
     "compare_current_policy": true,
     "inspect_scope": true,
+    "troubleshoot": true,
     "confidence_days": [
       7,
       14,
