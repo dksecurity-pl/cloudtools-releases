@@ -68,6 +68,9 @@
     ],
     "deny_exception_principals": [],
     "iam_pipeline_service_account": null,
+    "proposal_protected_envs": [
+      "prod"
+    ],
     "role_env_restrictions": {
       "roles/editor": [
         "lab",

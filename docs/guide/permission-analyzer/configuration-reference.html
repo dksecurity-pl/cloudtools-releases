@@ -299,6 +299,12 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td><code>"sa-{project_id}-iam@pr-prod-platform-01.iam.gserviceaccount.com"</code></td>
 </tr>
 <tr>
+<td><code>guardrails.proposal_protected_envs</code></td>
+<td><code>[prod]</code></td>
+<td>Środowiska chronione przed propozycją z innego projektu: na projekt z tej listy nie wdraża się propozycji policzonej na innym projekcie (analyze apply / fix, iam adopt --to iam, GUI „Wdróż wyniki analizy” — kod 2, bez flagi omijającej). Prod analizuje się bezpośrednio. [] odblokowuje. Czytane TYLKO z konfiguracji centralnej (modules/permission-analyzer.json w repozytorium konfiguracji) — plik lokalny tego nie zmienia.</td>
+<td><code>[prod, preprod]</code></td>
+</tr>
+<tr>
 <td><code>guardrails.role_env_restrictions</code></td>
 <td><code>{roles/editor: [lab, dev]}</code></td>
 <td>Rola → lista środowisk, na których ta rola JEST DOZWOLONA; na pozostałych sprawdzenie zgłasza błąd PA211. Bez tego klucza działa wartość domyślna {roles/editor: [lab, dev]} — usunięcie klucza nie zdejmuje ograniczenia; wyłącza je dopiero {} (pusta mapa). Ustawiaj w konfiguracji centralnej (to ona obowiązuje w pipeline'ie).</td>
@@ -559,7 +565,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>analyzer.daily</code></td>
 <td></td>
-<td>Codzienna analiza wybranych projektów (analyze daily, harmonogram pipeline'u platformy): zrzut uprawnień od poprzedniego zrzutu, pliki dzienne i zbiorcze w repozytorium wyników (docs/daily-analysis.md). Listę zmienia GUI (Analiza → Codzienna analiza) albo analyze schedule.</td>
+<td>Codzienna analiza wybranych projektów (analyze daily, harmonogram pipeline'u platformy): zrzut uprawnień od poprzedniego zrzutu, pliki dzienne i zbiorcze w repozytorium wyników (docs/daily-analysis.md). Listę zmienia GUI (Codzienna analiza) albo analyze schedule.</td>
 <td></td>
 </tr>
 <tr>
@@ -775,7 +781,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>ai</code></td>
 <td></td>
-<td>Opis wyników analizy przez AI — tylko na żądanie (GUI: Analiza → Opis AI; analyze explain), nigdy automatycznie. Wysyłane jest zestawienie z propozycji, nie surowe logi.</td>
+<td>Opis wyników analizy przez AI — tylko na żądanie (analyze explain; w GUI — w przygotowaniu), nigdy automatycznie. Wysyłane jest zestawienie z propozycji, nie surowe logi.</td>
 <td></td>
 </tr>
 <tr>

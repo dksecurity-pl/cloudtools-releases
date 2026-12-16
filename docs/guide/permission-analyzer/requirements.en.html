@@ -252,7 +252,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 </tbody>
 </table>
 <h2 id="analysis-permissions--what-for-and-how-to-grant">Analysis permissions — what for and how to grant</h2>
-<p>The read-only roles of <code>pa-gcp</code> on the organization are checked by the module readiness (<code>cloudtools ready permission-analyzer</code>) and granted by the <code>cloudtools ready --script gcp</code> script. Logs in analysed projects — via <code>discovery enable</code> (PR to <code>-iam</code>) or by hand on the organization (below). All roles are read-only; CloudTools never enables APIs.</p>
+<p>The read-only roles of <code>pa-gcp</code> on the organization are checked by the module readiness (<code>cloudtools ready permission-analyzer</code>) and granted by the <code>cloudtools ready --script gcp</code> script. Logs in analysed projects — via <code>discovery enable</code> (PR to <code>-iam</code>; an administrator command, not in the GUI) or by hand on the organization (below). Whether a project meets the conditions: <code>analyze check</code> (GUI: Overview → “Check project”). All roles are read-only; CloudTools never enables APIs.</p>
 <table>
 <thead>
 <tr>

@@ -260,7 +260,7 @@ dodanie i odebranie uprawnień, sprawdzenie, Pull Request) — od 0.2.0b12.</p>
 </tbody>
 </table>
 <h2 id="uprawnienia-analizy--co-do-czego-i-jak-nadać">Uprawnienia analizy — co do czego i jak nadać</h2>
-<p>Role tylko do odczytu konta <code>pa-gcp</code> na organizacji sprawdza gotowość modułu (<code>cloudtools ready permission-analyzer</code>), a nadaje je skrypt <code>cloudtools ready --script gcp</code>. Logi w analizowanych projektach — przez <code>discovery enable</code> (PR do <code>-iam</code>) albo ręcznie na organizacji (niżej). Wszystkie role są tylko do odczytu; CloudTools nie włącza API.</p>
+<p>Role tylko do odczytu konta <code>pa-gcp</code> na organizacji sprawdza gotowość modułu (<code>cloudtools ready permission-analyzer</code>), a nadaje je skrypt <code>cloudtools ready --script gcp</code>. Logi w analizowanych projektach — przez <code>discovery enable</code> (PR do <code>-iam</code>; polecenie administratora, nie ma go w GUI) albo ręcznie na organizacji (niżej). Czy warunki są spełnione dla projektu: <code>analyze check</code> (GUI: Przegląd → „Sprawdź projekt”). Wszystkie role są tylko do odczytu; CloudTools nie włącza API.</p>
 <table>
 <thead>
 <tr>

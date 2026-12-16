@@ -51,7 +51,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <p>AI opisuje wynik analizy dla osoby, która zatwierdza zmianę uprawnień. Działa <strong>tylko na żądanie</strong> — nic nie uruchamia się codziennie ani automatycznie, więc nie ma kosztu, gdy nikt nie czyta opisu. Propozycja ról nadal powstaje bez AI (z logów, sprawdzalnie); AI ją tylko opisuje.</p>
 <h2 id="jak-użyć">Jak użyć</h2>
 <ul>
-<li>GUI: <strong>Analiza → Opis AI</strong> → projekt → „Uruchom”.</li>
+<li>GUI: w raporcie zakładki <strong>Analiza</strong> przycisk „Opis AI” — w przygotowaniu (kolejny etap); dziś terminal.</li>
 <li>Terminal: <code>permission-analyzer analyze explain --project-id pr-dev-wiftest-01 [--proposal plik] [--output plik]</code>.</li>
 </ul>
 <p>Narzędzie bierze propozycję (<code>proposal.json</code>) z repozytorium wyników codziennej analizy, z <code>--proposal</code> albo z lokalnej analizy i zapisuje opis w <code>ai-explain.md</code> w folderze analizy. Opis zawiera:</p>

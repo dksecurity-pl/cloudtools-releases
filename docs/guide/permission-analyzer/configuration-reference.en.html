@@ -299,6 +299,12 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td><code>"sa-{project_id}-iam@pr-prod-platform-01.iam.gserviceaccount.com"</code></td>
 </tr>
 <tr>
+<td><code>guardrails.proposal_protected_envs</code></td>
+<td><code>[prod]</code></td>
+<td>Environments protected from a proposal of another project: a proposal computed on another project is not deployed to a project of these environments (analyze apply / fix, iam adopt --to iam, GUI “Deploy analysis results” — exit code 2, no override flag). Analyse prod directly. [] unlocks. Read ONLY from the central configuration (modules/permission-analyzer.json in the configuration repository) — the local file cannot change it.</td>
+<td><code>[prod, preprod]</code></td>
+</tr>
+<tr>
 <td><code>guardrails.role_env_restrictions</code></td>
 <td><code>{roles/editor: [lab, dev]}</code></td>
 <td>Role → list of environments where the role IS ALLOWED; elsewhere the check reports error PA211. Without this key the default {roles/editor: [lab, dev]} applies — removing the key does not lift the restriction; only {} (empty map) does. Set it in the central configuration (it applies in the pipeline).</td>
@@ -559,7 +565,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>analyzer.daily</code></td>
 <td></td>
-<td>Daily analysis of selected projects (analyze daily, platform pipeline schedule): permission snapshot since the previous one, daily and cumulative files in the results repository (docs/daily-analysis.en.md). Edit the list in the GUI (Analysis → Daily analysis) or with analyze schedule.</td>
+<td>Daily analysis of selected projects (analyze daily, platform pipeline schedule): permission snapshot since the previous one, daily and cumulative files in the results repository (docs/daily-analysis.en.md). Edit the list in the GUI (Daily analysis) or with analyze schedule.</td>
 <td></td>
 </tr>
 <tr>
@@ -775,7 +781,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>ai</code></td>
 <td></td>
-<td>AI description of analysis results — on demand only (GUI: Analysis → AI description; analyze explain), never automatically. The proposal summary is sent, not raw logs.</td>
+<td>AI description of analysis results — on demand only (analyze explain; in the GUI — coming later), never automatically. The proposal summary is sent, not raw logs.</td>
 <td></td>
 </tr>
 <tr>

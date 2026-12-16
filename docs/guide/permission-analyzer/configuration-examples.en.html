@@ -207,6 +207,26 @@ holds only the secret name.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="7-applying-an-analysis-proposal-to-protected-environments-prod">7. Applying an analysis proposal to protected environments (<code>prod</code>)</h2>
+<p>By default a proposal computed on <strong>another</strong> project cannot be applied to a project in a protected environment
+(<code>prod</code>): the GUI step “Deploy analysis results” (since 0.2.0b17) and the <code>analyze apply</code> / <code>analyze fix</code> / <code>iam adopt --to iam</code> commands fail (exit code 2) with
+“Analyze the prod project directly”. A proposal is tested where it was computed (lab/dev); <code>prod</code> gets the result of
+analyzing the <code>prod</code> project itself. Analyzing a <code>prod</code> project and applying its result to the same project is
+allowed (after review, through a PR).</p>
+<p>Setting <code>guardrails.proposal_protected_envs</code> — the list of protected environments, default <code>["prod"]</code>.
+It works <strong>only from the central configuration</strong> (<code>modules/permission-analyzer.json</code> in the configuration repository):
+a value from the user's local file is ignored, even when the path is in <code>local_allowed</code> — the way the pipeline checks.</p>
+<pre><code class="language-jsonc">// modules/permission-analyzer.json — the default (no need to write it)
+{ &quot;guardrails&quot;: { &quot;proposal_protected_envs&quot;: [&quot;prod&quot;] } }
+
+// more protected environments
+{ &quot;guardrails&quot;: { &quot;proposal_protected_envs&quot;: [&quot;prod&quot;, &quot;test&quot;] } }
+
+// unlock (a deliberate decision of the CloudTools administrator): a dev proposal may be applied to prod
+{ &quot;guardrails&quot;: { &quot;proposal_protected_envs&quot;: [] } }
+</code></pre>
+<p>Unlocking does not skip the review: the change still goes through “Show changes” → “I reviewed” → a PR to the <code>-iam</code>
+repository → plan and merge in the pipeline.</p>
 <h2 id="repository-addresses--azure-devops-or-github">Repository addresses — Azure DevOps or GitHub</h2>
 <table>
 <thead>

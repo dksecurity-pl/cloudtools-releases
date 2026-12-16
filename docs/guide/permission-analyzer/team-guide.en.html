@@ -75,7 +75,7 @@ cloudtools gui
 <h2 id="granting-permissions--step-by-step">Granting permissions — step by step</h2>
 <p>In the GUI choose <strong>permission-analyzer → "Manage permissions"</strong>:</p>
 <blockquote>
-<p>GUI layout (0.2.0b11): after “Select and check repository” a <strong>step menu 1–10</strong> appears on the left (as in permission-analyzer 0.43): grey — to do, green — done, red — error, blue — information; below it “Tools” (project deny exceptions, Terraform). Choosing a step collapses the project panel (“Show project details” expands it) and shows the step form next to the menu. Optional steps have “Skip this step”; “Pull from the repository”, “Check” and “Preview” start by themselves; runs show a progress bar with a timer.</p>
+<p>GUI layout (0.2.0b11): after “Select and check repository” a <strong>step menu 1–9</strong> appears on the left (as in permission-analyzer 0.43): grey — to do, green — done, red — error, blue — information; below it “Tools” (project deny exceptions, Terraform). Choosing a step collapses the project panel (“Show project details” expands it) and shows the step form next to the menu. Optional steps have “Skip this step”; “Pull from the repository”, “Check” and “Preview” start by themselves; runs show a progress bar with a timer.</p>
 </blockquote>
 <ol>
 <li><strong>GCP project</strong> — enter the project ID, e.g. <code>pr-dev-wiftest-01</code>, and click <strong>"Select"</strong>. Below the field you see the environment, the <code>-iam</code> repository, the working folder, the code format and the folder's files ("Select and check the repository" also checks that the repository exists). The steps appear below as buttons 1–8; each step has a form, the <strong>terminal command</strong> and a <strong>"Run"</strong> button — the command output is shown live, and "Stop" stops it.</li>
@@ -162,11 +162,24 @@ them with the code in the <code>-iam</code> repository. The result splits bindin
 </table>
 <p>When to use it: taking an existing project over into the <code>-iam</code> repository (first <code>review</code>, then <code>iam</code>) or a periodic
 check that nobody grants permissions bypassing a PR. The import result can be sent to the results repository
-(“Analysis” → “Send results”).</p>
+(“Analysis” → “Save to the results repository”).</p>
+<h2 id="analysing-a-project-the-analysis-tab">Analysing a project (the “Analysis” tab)</h2>
+<p>An administrator sets the analysis conditions (Data Access logs, APIs, read roles) — CloudTools does not change them.
+<strong>Overview → “Check project”</strong> (works without a license too) shows whether they are met. Then <strong>“Analysis”</strong>: project
+ID, period and the <strong>proposal target project</strong> (by default the same project — that is where you test the proposal;
+another one only on purpose) → <strong>“Analyze”</strong>. One run does the project check → log read → role proposal → role files
+(<code>analyze run --no-publish</code>); nothing leaves the computer. The report (tiles and an account table: current roles, used
+permissions, proposed roles, to revoke, denials) stays after a page reload. Next:</p>
+<ul>
+<li><strong>“Deploy results →”</strong> — “Manage permissions” of the target project with this proposal (below);</li>
+<li><strong>“Save to the results repository”</strong> — a PR with the report to the results repository (history, team review), on
+  demand only; not needed for deployment.</li>
+</ul>
+<p>Enabling and disabling logs (<code>discovery enable/disable</code>) is not in the GUI — it is an administrator command.</p>
 <h2 id="applying-a-proposal-from-the-analysis">Applying a proposal from the analysis</h2>
-<p>The daily analysis report ends with <strong>“Proposed solution”</strong>. To apply it: <strong>“Manage permissions”</strong> → project → step <strong>6 “Apply the analysis proposal”</strong> (the same step is in “Analysis”) → first <strong>“Generate the proposal code”</strong> (code for review in <code>pa_proposal/&lt;env&gt;</code>, nothing goes to the PR) → after review tick “I reviewed the proposal” and <strong>“⚠ Prepare changes for a PR”</strong> → then <strong>“Manage permissions”</strong> → Check, Preview, Send PR. Bindings added by hand (outside the <code>-iam</code> repository) must be removed by hand — the tool lists them.</p>
+<p>A proposal from “Analysis” (“Deploy results →”) or from the daily analysis report (the <strong>“Proposed solution”</strong> section) is deployed in <strong>“Manage permissions”</strong> → project → step <strong>5 “Deploy analysis results”</strong> (the only place to deploy). The step shows the proposal source and the confidence; tick the scope (grant the proposed roles · revoke unused ones · add missing permissions from denials) → <strong>“Show changes”</strong> (code for review in <code>pa_proposal/&lt;env&gt;</code>, nothing goes to the PR) → tick “I reviewed the changes” → <strong>“⚠ Apply changes for the PR”</strong> → then Check, Preview, Send PR. The step is optional (“Skip this step →”). Bindings added by hand (outside the <code>-iam</code> repository) must be removed by hand — the tool lists them. A proposal computed on another project is not deployed to <code>prod</code> — analyse prod directly (<a href="configuration-examples.en.html">English</a>, §7).</p>
 <h2 id="when-something-stopped-working-after-a-change">When something stopped working after a change</h2>
-<p>The daily analysis shows a <strong>“Denials”</strong> section in the proposal — including denials that appeared after a permission change. Quick restore: <strong>“Manage permissions”</strong> → project → step <strong>5 “Restore after denials”</strong> (also in “Analysis”) → “Run” (or “Code preview” first). The tool grants the smallest role with the missing permission; then the usual Check, Preview and Send PR in “Manage permissions”. Details: <a href="daily-analysis.en.html#quick-restore-after-denials">English</a>.</p>
+<p>The daily analysis shows a <strong>“Denials”</strong> section in the proposal — including denials that appeared after a permission change. Quick restore: <strong>“Manage permissions”</strong> → project → step <strong>5 “Deploy analysis results”</strong> → keep only “Add missing permissions from denials” ticked → “Show changes” → “Apply changes for the PR”. The tool grants the smallest role with the missing permission; then the usual Check, Preview and Send PR in “Manage permissions”. Details: <a href="daily-analysis.en.html#quick-restore-after-denials">English</a>.</p>
 <h2 id="rules">Rules</h2>
 <ul>
 <li>Changes in <code>-iam</code> repositories only through a PR from the tool or your usual PR process — never directly in GCP.</li>

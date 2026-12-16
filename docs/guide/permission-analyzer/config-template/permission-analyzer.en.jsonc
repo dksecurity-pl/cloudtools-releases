@@ -142,6 +142,9 @@
     // -iam repository pipeline account added to block exceptions ({project_id} = project ID). None by default: the tool does not guess accounts.
     // e.g. "sa-{project_id}-iam@pr-prod-platform-01.iam.gserviceaccount.com"
     "iam_pipeline_service_account": null,
+    // Environments protected from a proposal of another project: a proposal computed on another project is not deployed to a project of these environments (analyze apply / fix, iam adopt --to iam, GUI “Deploy analysis results” — exit code 2, no override flag). Analyse prod directly. [] unlocks. Read ONLY from the central configuration (modules/permission-analyzer.json in the configuration repository) — the local file cannot change it.
+    // e.g. [prod, preprod]
+    "proposal_protected_envs": ["prod"],
     // Role → list of environments where the role IS ALLOWED; elsewhere the check reports error PA211. Without this key the default {roles/editor: [lab, dev]} applies — removing the key does not lift the restriction; only {} (empty map) does. Set it in the central configuration (it applies in the pipeline).
     // e.g. {roles/editor: [lab, dev, test]}
     "role_env_restrictions": {"roles/editor": ["lab", "dev"]}
@@ -289,7 +292,7 @@
     // analyze run: finally a PR with the results to analysis_repository.url (when set). false = results stay local.
     // e.g. true
     "publish_results": true,
-    // Daily analysis of selected projects (analyze daily, platform pipeline schedule): permission snapshot since the previous one, daily and cumulative files in the results repository (docs/daily-analysis.en.md). Edit the list in the GUI (Analysis → Daily analysis) or with analyze schedule.
+    // Daily analysis of selected projects (analyze daily, platform pipeline schedule): permission snapshot since the previous one, daily and cumulative files in the results repository (docs/daily-analysis.en.md). Edit the list in the GUI (Daily analysis) or with analyze schedule.
     "daily": {
       // Results repository; empty = off. Needs a main branch (a README is enough).
       // e.g. "https://dev.azure.com/firma/Cloud%20IAM/_git/permission-analyzer-results"
@@ -381,7 +384,7 @@
     "local_root": "permission-analyzer-logs"
   },
 
-  // AI description of analysis results — on demand only (GUI: Analysis → AI description; analyze explain), never automatically. The proposal summary is sent, not raw logs.
+  // AI description of analysis results — on demand only (analyze explain; in the GUI — coming later), never automatically. The proposal summary is sent, not raw logs.
   "ai": {
     // none (off) | vertex (Vertex AI in your GCP: Gemini or Claude, federation, no keys) | openai | anthropic | local (Ollama, LM Studio — OpenAI-compatible API).
     // e.g. none

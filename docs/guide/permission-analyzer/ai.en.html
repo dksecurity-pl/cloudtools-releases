@@ -51,7 +51,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <p>AI describes the analysis result for the person approving a permission change. It runs <strong>only on demand</strong> — nothing runs daily or automatically, so there is no cost when nobody reads the description. The role proposal is still made without AI (from logs, verifiable); AI only describes it.</p>
 <h2 id="how-to-use">How to use</h2>
 <ul>
-<li>GUI: <strong>Analysis → AI description</strong> → project → “Run”.</li>
+<li>GUI: the “AI description” button in the <strong>Analysis</strong> report — coming in a later stage; today the terminal.</li>
 <li>Terminal: <code>permission-analyzer analyze explain --project-id pr-dev-wiftest-01 [--proposal file] [--output file]</code>.</li>
 </ul>
 <p>The tool takes the proposal (<code>proposal.json</code>) from the daily analysis results repository, from <code>--proposal</code> or from the local analysis and writes the description to <code>ai-explain.md</code> in the analysis folder. The description covers:</p>

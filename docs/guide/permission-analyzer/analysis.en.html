@@ -51,6 +51,65 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <h2 id="where-the-data-comes-from">Where the data comes from</h2>
 <p><code>analyze collect</code> reads audit logs of <strong>one project</strong> through the Cloud Logging API (<code>entries:list</code>): Admin Activity, Data Access and Policy Denied. A page = up to 1000 entries. The result is a manifest (a summary), not raw logs.</p>
 <p>Reader permissions on the analysed project: <code>roles/logging.viewer</code> (Admin Activity, Policy Denied) and <code>roles/logging.privateLogViewer</code> (Data Access).</p>
+<h2 id="checking-the-project-before-the-analysis-analyze-check">Checking the project before the analysis (<code>analyze check</code>)</h2>
+<p><code>cloudtools permission-analyzer analyze check --project-id &lt;project&gt;</code> (GUI: <strong>Overview → “Check project”</strong>, works
+without a license too) checks <strong>read-only</strong> whether the analysis makes sense and says what is missing and who has to
+enable it. CloudTools changes nothing in GCP — an administrator sets the conditions. The same check is the first step of
+<code>analyze run</code> and of the “Analyze” button (<code>--no-check</code> skips it): a missing blocking condition stops before the long
+log read (exit code 1).</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>How (read only)</th>
+<th>Blocks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>APIs <code>logging</code>, <code>cloudresourcemanager</code>, <code>iam</code> in the billing project (<code>analyzer.quota_project</code>, otherwise the project itself)</td>
+<td><code>serviceusage</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>API <code>cloudasset</code> (with <code>analyzer.inspect_scope</code>)</td>
+<td><code>serviceusage</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>serviceusage.services.use</code> in the billing project</td>
+<td><code>projects.testIamPermissions</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>logging.logEntries.list</code>, <code>logging.privateLogEntries.list</code> in the analysed project</td>
+<td><code>testIamPermissions</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>resourcemanager.projects.getIamPolicy</code></td>
+<td><code>testIamPermissions</code></td>
+<td>no (proposal without the role comparison)</td>
+</tr>
+<tr>
+<td><code>cloudasset.assets.searchAllIamPolicies</code> (with <code>inspect_scope</code>)</td>
+<td><code>testIamPermissions</code></td>
+<td>no</td>
+</tr>
+<tr>
+<td>Data Access logs enabled (project <code>auditConfigs</code>: DATA_READ / DATA_WRITE; enabled on a folder or the organization is recognised by entries in the logs)</td>
+<td><code>getIamPolicy</code>, <code>entries.list</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>data: a Data Access entry in the period (<code>--days</code>, default <code>analyzer.collect_days</code>)</td>
+<td><code>entries.list</code>, one entry</td>
+<td>no (after enabling the logs, wait)</td>
+</tr>
+</tbody>
+</table>
+<p>Status: ✓ / ✗ (with what to do) / ? — cannot be checked (usually no Google session: <code>gcloud auth application-default
+login</code>); “?” does not block. <code>--format json</code> — output for scripts.</p>
 <h2 id="read-quota-error-429-resource_exhausted">Read quota (error 429 <code>RESOURCE_EXHAUSTED</code>)</h2>
 <p>The Cloud Logging API allows <strong>60 reads (pages) per minute per billed project</strong> — about 60,000 entries per minute.</p>
 <ul>

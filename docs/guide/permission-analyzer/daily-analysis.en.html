@@ -136,14 +136,22 @@ cloudtools permission-analyzer analyze schedule list                            
   - denials after a change to restore, with a ready command;
   - restricted permissions.</p>
 <h3 id="applying-the-proposal-since-0350">Applying the proposal (since 0.35.0)</h3>
-<p>In the GUI: <strong>“Manage permissions”</strong> → project → <strong>“Pull from the repository”</strong> → step <strong>“Apply the analysis proposal”</strong>:</p>
+<p>In the GUI: <strong>“Manage permissions”</strong> → project → <strong>“Pull from the repository”</strong> → step <strong>“Deploy analysis results”</strong> (since
+0.2.0b17 it replaces the former “Restore after denials” and “Apply the analysis proposal”; “Deploy results →” in the
+“Analysis” tab leads here). The step shows the proposal source (file, date, projects) and the confidence; scope: grant
+the proposed roles · revoke unused ones · add missing permissions from denials; optionally selected accounts only.
+“Skip this step →” goes to Check without changes.</p>
+<p>Which proposal: an explicit file (<code>--proposal</code>, from “Analysis” — the file of that analysis), otherwise the <strong>newest</strong>
+by <code>created_at</code> from the daily analysis results repository and the local analysis (since 0.2.0b18; before, the
+repository took precedence). The source (and the skipped older one) is always shown — in the GUI in the step, in the
+terminal at the start of the output.</p>
 <ol>
-<li><strong>“Generate the proposal code”</strong> — a copy of the environment folder in <code>&lt;project&gt;/pa_proposal/&lt;env&gt;/</code> (in the pulled repository, next to the environment folder) with the changed Terraform or JSON files and:
+<li><strong>“Show changes”</strong> (<code>analyze apply --mode code</code>) — a copy of the environment folder in <code>&lt;project&gt;/pa_proposal/&lt;env&gt;/</code> (in the pulled repository, next to the environment folder) with the changed Terraform or JSON files and:
    - <code>PA_PROPOSAL.md</code> — what changes, the removal confidence, bindings to remove manually;
    - <code>PA_PROPOSAL.diff</code> — differences from the working folder.</li>
 </ol>
 <p>The <code>pa_proposal</code> folder never goes to a PR.
-2. <strong>“⚠ Prepare changes for a PR”</strong> — after reviewing the code and ticking “I reviewed the proposal”, the same changes go to the working folder. Then: Check, Preview, Send PR and the approver's review.</p>
+2. <strong>“⚠ Apply changes for the PR”</strong> (<code>--mode pr --confirm-reviewed</code>) — after reviewing and ticking “I reviewed the changes”, the same changes go to the working folder. Then: Check, Preview, Send PR and the approver's review.</p>
 <p>What changes:
 - <strong>the proposal's target project</strong> — grants of the recommended variant (A or B; “Variant” field), like <code>iam adopt</code>;
 - <strong>the source project</strong> — removal of unused roles and roles of inactive accounts, but only bindings that are in the <code>-iam</code> repository; bindings added manually (outside the repository) are only listed;
@@ -154,7 +162,7 @@ cloudtools permission-analyzer analyze schedule list                            
 cloudtools permission-analyzer analyze apply --project-id pr-test-xyz-02 --mode pr --confirm-reviewed                          # changes for a PR
 </code></pre>
 <h3 id="quick-restore-after-denials">Quick restore after denials</h3>
-<p>When an account gets denials after a permission change, in the GUI: <strong>“Manage permissions”</strong> → project → <strong>“Pull from the repository”</strong> → step <strong>“Restore after denials”</strong>. The tool reads the proposal from the results repository and grants the smallest role with the missing permission (the “Role instead of the smallest” field lets you choose another), using the same mechanism as “Add permissions”. “Code preview” shows the change before saving. Then: Check, Preview, Send PR.</p>
+<p>When an account gets denials after a permission change, in the GUI: <strong>“Manage permissions”</strong> → project → <strong>“Pull from the repository”</strong> → step <strong>“Deploy analysis results”</strong> → keep only <strong>“Add missing permissions from denials”</strong> ticked (<code>analyze apply --with-denials --no-grants --no-removals</code>). The tool grants the smallest role with the missing permission, using the same mechanism as “Add permissions”; “Show changes” shows the change before saving. Then: Check, Preview, Send PR. A role other than the smallest — in the terminal (<code>analyze fix --role</code>).</p>
 <p>In the terminal:</p>
 <pre><code class="language-bash">cloudtools permission-analyzer analyze fix --project-id pr-test-xyz-02 [--principal sa-app@…] [--permission storage.objects.list] [--role roles/…] [--all-denials] [--preview]
 </code></pre>

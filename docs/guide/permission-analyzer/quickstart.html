@@ -185,7 +185,7 @@ cloudtools permission-analyzer iam publish --project-id pr-test-xyz-02          
 <li><strong>Uprawnienia do zdjęcia z blokad</strong> — pojedyncze uprawnienia, ze wszystkich blokad projektu;</li>
 <li><strong>Wyjątki od blokad do usunięcia</strong> — konta, które mają znów podlegać blokadom.</li>
 </ul>
-<p>Nazwę roli z konsoli GCP (np. „Stream Viewer”) zamienisz na identyfikator (<code>roles/stream.viewer</code>) w „Znajdź rolę” pod polem ról. Narzędzie korzysta z katalogu ról GCP (Analiza → Katalog ról); przy pierwszym użyciu pobiera go Twoim kontem (<code>roles.list</code>).</p>
+<p>Nazwę roli z konsoli GCP (np. „Stream Viewer”) zamienisz na identyfikator (<code>roles/stream.viewer</code>) w „Znajdź rolę” pod polem ról. Narzędzie korzysta z katalogu ról GCP (Analiza → raport → „Odśwież katalog ról”); przy pierwszym użyciu pobiera go Twoim kontem (<code>roles.list</code>).</p>
 <p>Formularze pamiętają wpisane pola (także w zwiniętych sekcjach i kolejnych grupach). Przycisk <strong>„Wyczyść formularz”</strong> w nagłówku kroku usuwa wpisane wartości we wszystkich krokach procesu dla tego projektu — drugie kliknięcie potwierdza.</p>
 <p>Przycisk <strong>„Podgląd kodu”</strong> (terminal: <code>iam revoke --preview</code>) pokazuje diff kodu po odebraniu, niczego nie zapisując. Gdy narzędzie nie znajdzie przypisania, wypisuje, czego szukało (każda grupa osobno), i wszystkie przypisania folderu (rola, konta, plik i linia), żeby łatwo poprawić pisownię.</p>
 <p>Potem kroki „Sprawdzenie”, „Podgląd zmian” i „Wyślij PR”, jak przy nadawaniu. PR usuwa plik (albo konto z pliku) w repozytorium <code>-iam</code>, a po scaleniu pipeline repozytorium zdejmuje uprawnienie w GCP. W trybie pipeline lista usuniętych plików jedzie razem z wnioskiem.</p>

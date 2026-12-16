@@ -126,7 +126,7 @@ cloudtools permission-analyzer analyze schedule list                            
 </table>
 <p>Uprawnienie użyte jest potrzebne od razu, od pierwszego wpisu w logach — progi dotyczą tylko ról nieużywanych i kont bez ruchu. Dni bez zrzutu (np. błąd przebiegu) to luki: nie liczą się do okresu, raport podaje ich liczbę.
 - <strong>Gdzie nadana</strong> — przy każdej roli na poziomie projektu (tabela „Obecne role” i konta bez ruchu): narzędzie porównuje politykę IAM projektu z repozytorium <code>-iam</code> (adres repozytorium z <code>iam_repositories</code>, Azure DevOps albo GitHub):
-  - <strong>w repozytorium -iam</strong> — przypisanie jest w kodzie (Terraform albo JSON); plik i linia w raporcie; odebranie przez PR („Zastosuj propozycję”);
+  - <strong>w repozytorium -iam</strong> — przypisanie jest w kodzie (Terraform albo JSON); plik i linia w raporcie; odebranie przez PR („Wdróż wyniki analizy”);
   - <strong>poza repozytorium -iam</strong> — przypisania nie ma w kodzie, czyli dodano je ręcznie (konsola, gcloud); odebrać trzeba ręcznie albo najpierw przenieść do kodu.
 - <strong>Poziom</strong> — przy każdej roli: <strong>zasób</strong> (np. <code>storage: buckets/b1</code>, klucz KMS, sekret, konto usługi), <strong>projekt</strong>, <strong>folder</strong> albo <strong>organizacja</strong> (dziedziczone), z warunkiem IAM, jeśli jest. W tabeli „Użyte uprawnienia” kolumna <strong>„Nadane przez”</strong> pokazuje dla każdego uprawnienia, które role i na jakim poziomie je dają (np. <code>roles/editor — projekt</code>, <code>roles/storage.objectViewer — zasób storage: buckets/b1</code>). „Nie znaleziono” znaczy: przez grupę, rolę custom albo poziom, którego nie dało się sprawdzić. Role nieużywane na zasobach i dziedziczone są w „Proponowanym rozwiązaniu” w osobnej liście „Odebrać na innych poziomach (ręcznie)” — dziedziczonych nie zmienia się w repozytorium <code>-iam</code> projektu.
 - <strong>Odmowy</strong> — dla każdego konta: uprawnienie, liczba odmów, pierwsza i ostatnia, czy pojawiła się <strong>po zmianie uprawnień projektu</strong> (udany <code>SetIamPolicy</code> przed pierwszą odmową) i najmniejsze role z tym uprawnieniem. Konta, które miały tylko odmowy, też są w propozycji.
@@ -136,14 +136,21 @@ cloudtools permission-analyzer analyze schedule list                            
   - odmowy po zmianie do przywrócenia, z gotowym poleceniem;
   - uprawnienia zastrzeżone.</p>
 <h3 id="zastosowanie-propozycji-od-0350">Zastosowanie propozycji (od 0.35.0)</h3>
-<p>W GUI: <strong>„Zarządzaj uprawnieniami”</strong> → projekt → <strong>„Pobierz z repozytorium”</strong> → krok <strong>„Zastosuj propozycję z analizy”</strong>:</p>
+<p>W GUI: <strong>„Zarządzaj uprawnieniami”</strong> → projekt → <strong>„Pobierz z repozytorium”</strong> → krok <strong>„Wdróż wyniki analizy”</strong> (od
+0.2.0b17 zastępuje dawne „Przywróć po odmowach” i „Zastosuj propozycję z analizy”; z zakładki „Analiza” prowadzi tu
+„Wdróż wyniki →”). Krok pokazuje źródło propozycji (plik, data, projekty) i pewność; zakres: nadaj proponowane role ·
+odbierz nieużywane · dodaj brakujące uprawnienia z odmów; opcjonalnie tylko wybrane konta. „Pomiń ten krok →” przechodzi
+do Sprawdzenia bez zmian.</p>
+<p>Którą propozycję: jawny plik (<code>--proposal</code>, z „Analizy” — plik tej analizy), inaczej <strong>najnowsza</strong> według
+<code>created_at</code> z repozytorium wyników codziennej analizy i z lokalnej analizy (od 0.2.0b18; wcześniej repozytorium miało
+pierwszeństwo). Źródło (i pominięta starsza) jest zawsze wypisane — w GUI w kroku, w terminalu na początku wyniku.</p>
 <ol>
-<li><strong>„Wygeneruj kod propozycji”</strong> — kopia folderu środowiska w <code>&lt;projekt&gt;/pa_proposal/&lt;env&gt;/</code> (w pobranym repozytorium, obok folderu środowiska) ze zmienionymi plikami Terraform albo JSON oraz:
+<li><strong>„Pokaż zmiany”</strong> (<code>analyze apply --mode code</code>) — kopia folderu środowiska w <code>&lt;projekt&gt;/pa_proposal/&lt;env&gt;/</code> (w pobranym repozytorium, obok folderu środowiska) ze zmienionymi plikami Terraform albo JSON oraz:
    - <code>PA_PROPOSAL.md</code> — co się zmienia, pewność odebrania ról, przypisania do odebrania ręcznie;
    - <code>PA_PROPOSAL.diff</code> — różnice względem folderu roboczego.</li>
 </ol>
 <p>Folder <code>pa_proposal</code> nigdy nie trafia do PR.
-2. <strong>„⚠ Przygotuj zmiany do PR”</strong> — po przejrzeniu kodu i zaznaczeniu „Przeanalizowałem propozycję” te same zmiany trafiają do folderu roboczego. Dalej: Sprawdzenie, Podgląd zmian, Wyślij PR i akceptacja zatwierdzającego.</p>
+2. <strong>„⚠ Nanieś zmiany do PR”</strong> (<code>--mode pr --confirm-reviewed</code>) — po przejrzeniu i zaznaczeniu „Przejrzałem zmiany” te same zmiany trafiają do folderu roboczego. Dalej: Sprawdzenie, Podgląd zmian, Wyślij PR i akceptacja zatwierdzającego.</p>
 <p>Co się zmienia:
 - <strong>projekt docelowy propozycji</strong> — nadanie ról z zalecanego wariantu (A albo B; pole „Wariant”), jak <code>iam adopt</code>;
 - <strong>projekt źródłowy</strong> — odebranie ról nieużywanych i ról kont bez ruchu, ale tylko przypisań, które są w repozytorium <code>-iam</code>; przypisania dodane ręcznie (poza repozytorium) narzędzie tylko wypisuje;
@@ -154,7 +161,7 @@ cloudtools permission-analyzer analyze schedule list                            
 cloudtools permission-analyzer analyze apply --project-id pr-test-xyz-02 --mode pr --confirm-reviewed                          # zmiany do PR
 </code></pre>
 <h3 id="szybki-powrót-po-odmowach">Szybki powrót po odmowach</h3>
-<p>Gdy po zmianie uprawnień konto dostaje odmowy, w GUI: <strong>„Zarządzaj uprawnieniami”</strong> → projekt → <strong>„Pobierz z repozytorium”</strong> → krok <strong>„Przywróć po odmowach”</strong>. Narzędzie czyta propozycję z repozytorium wyników i nadaje najmniejszą rolę z brakującym uprawnieniem (pole „Rola zamiast najmniejszej” pozwala wskazać inną), tym samym mechanizmem co „Dodaj uprawnienia”. „Podgląd kodu” pokazuje zmianę przed zapisem. Dalej: Sprawdzenie, Podgląd zmian, Wyślij PR.</p>
+<p>Gdy po zmianie uprawnień konto dostaje odmowy, w GUI: <strong>„Zarządzaj uprawnieniami”</strong> → projekt → <strong>„Pobierz z repozytorium”</strong> → krok <strong>„Wdróż wyniki analizy”</strong> → zostaw zaznaczone tylko <strong>„Dodaj brakujące uprawnienia z odmów”</strong> (<code>analyze apply --with-denials --no-grants --no-removals</code>). Narzędzie nadaje najmniejszą rolę z brakującym uprawnieniem, tym samym mechanizmem co „Dodaj uprawnienia”; „Pokaż zmiany” pokazuje zmianę przed zapisem. Dalej: Sprawdzenie, Podgląd zmian, Wyślij PR. Inną rolę niż najmniejsza wskażesz w terminalu (<code>analyze fix --role</code>).</p>
 <p>W terminalu:</p>
 <pre><code class="language-bash">cloudtools permission-analyzer analyze fix --project-id pr-test-xyz-02 [--principal sa-app@…] [--permission storage.objects.list] [--role roles/…] [--all-denials] [--preview]
 </code></pre>

@@ -205,6 +205,26 @@ po zatwierdzeniu. Identyfikatory kont i połączeń podaje (i zakłada) Gotowoś
 </tr>
 </tbody>
 </table>
+<h2 id="7-wdrażanie-propozycji-z-analizy-na-chronione-środowiska-prod">7. Wdrażanie propozycji z analizy na chronione środowiska (<code>prod</code>)</h2>
+<p>Domyślnie propozycji policzonej na <strong>innym</strong> projekcie nie da się wdrożyć na projekt ze środowiska chronionego
+(<code>prod</code>): krok „Wdróż wyniki analizy” w GUI (od 0.2.0b17) i polecenia <code>analyze apply</code> / <code>analyze fix</code> / <code>iam adopt --to iam</code> kończą się błędem (kod 2)
+„Przeanalizuj projekt prod bezpośrednio”. Propozycję testuje się tam, gdzie ją policzono (lab/dev); na <code>prod</code>
+wdraża się wynik analizy samego projektu <code>prod</code>. Analiza projektu <code>prod</code> i wdrożenie jej wyniku na ten sam projekt
+są dozwolone (po przeglądzie, przez PR).</p>
+<p>Ustawienie <code>guardrails.proposal_protected_envs</code> — lista środowisk chronionych, domyślnie <code>["prod"]</code>.
+Działa <strong>tylko z konfiguracji centralnej</strong> (<code>modules/permission-analyzer.json</code> w repozytorium konfiguracji): wartość
+z pliku lokalnego użytkownika jest pomijana, także gdy ścieżka jest w <code>local_allowed</code> — tak jak sprawdza pipeline.</p>
+<pre><code class="language-jsonc">// modules/permission-analyzer.json — domyślnie (nie trzeba wpisywać)
+{ &quot;guardrails&quot;: { &quot;proposal_protected_envs&quot;: [&quot;prod&quot;] } }
+
+// więcej chronionych środowisk
+{ &quot;guardrails&quot;: { &quot;proposal_protected_envs&quot;: [&quot;prod&quot;, &quot;test&quot;] } }
+
+// odblokowanie (świadoma decyzja administratora CloudTools): propozycję z dev można wdrożyć na prod
+{ &quot;guardrails&quot;: { &quot;proposal_protected_envs&quot;: [] } }
+</code></pre>
+<p>Odblokowanie nie wyłącza przeglądu: zmiana nadal idzie przez „Pokaż zmiany” → „Przejrzałem” → PR do repozytorium
+<code>-iam</code> → plan i scalenie w pipeline'ie.</p>
 <h2 id="adresy-repozytoriów--azure-devops-albo-github">Adresy repozytoriów — Azure DevOps albo GitHub</h2>
 <table>
 <thead>

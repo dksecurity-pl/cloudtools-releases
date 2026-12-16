@@ -51,6 +51,65 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <h2 id="skąd-są-dane">Skąd są dane</h2>
 <p><code>analyze collect</code> czyta przez Cloud Logging API (<code>entries:list</code>) logi audytowe <strong>jednego projektu</strong>: Admin Activity, Data Access i Policy Denied. Strona = do 1000 wpisów. Wynik to manifest (zestawienie), nie surowe logi.</p>
 <p>Uprawnienia czytającego na analizowanym projekcie: <code>roles/logging.viewer</code> (Admin Activity, Policy Denied) i <code>roles/logging.privateLogViewer</code> (Data Access).</p>
+<h2 id="sprawdzenie-projektu-przed-analizą-analyze-check">Sprawdzenie projektu przed analizą (<code>analyze check</code>)</h2>
+<p><code>cloudtools permission-analyzer analyze check --project-id &lt;projekt&gt;</code> (w GUI: <strong>Przegląd → „Sprawdź projekt”</strong>, działa
+także bez licencji) sprawdza <strong>tylko odczytem</strong>, czy analiza ma sens, i mówi, czego brakuje i kto ma to włączyć.
+CloudTools niczego w GCP nie zmienia — warunki ustawia administrator. To samo sprawdzenie jest pierwszym krokiem
+<code>analyze run</code> i przycisku „Analizuj” (<code>--no-check</code> je pomija): brak warunku blokującego przerywa przed długim czytaniem
+logów (kod 1).</p>
+<table>
+<thead>
+<tr>
+<th>Sprawdzenie</th>
+<th>Jak (tylko odczyt)</th>
+<th>Blokuje</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API <code>logging</code>, <code>cloudresourcemanager</code>, <code>iam</code> w projekcie rozliczającym (<code>analyzer.quota_project</code>, inaczej sam projekt)</td>
+<td><code>serviceusage</code></td>
+<td>tak</td>
+</tr>
+<tr>
+<td>API <code>cloudasset</code> (gdy <code>analyzer.inspect_scope</code>)</td>
+<td><code>serviceusage</code></td>
+<td>nie</td>
+</tr>
+<tr>
+<td><code>serviceusage.services.use</code> w projekcie rozliczającym</td>
+<td><code>projects.testIamPermissions</code></td>
+<td>tak</td>
+</tr>
+<tr>
+<td><code>logging.logEntries.list</code>, <code>logging.privateLogEntries.list</code> w analizowanym projekcie</td>
+<td><code>testIamPermissions</code></td>
+<td>tak</td>
+</tr>
+<tr>
+<td><code>resourcemanager.projects.getIamPolicy</code></td>
+<td><code>testIamPermissions</code></td>
+<td>nie (propozycja bez porównania ról)</td>
+</tr>
+<tr>
+<td><code>cloudasset.assets.searchAllIamPolicies</code> (gdy <code>inspect_scope</code>)</td>
+<td><code>testIamPermissions</code></td>
+<td>nie</td>
+</tr>
+<tr>
+<td>logi Data Access włączone (<code>auditConfigs</code> projektu: DATA_READ / DATA_WRITE; włączone na folderze albo organizacji rozpoznaje po wpisach w logach)</td>
+<td><code>getIamPolicy</code>, <code>entries.list</code></td>
+<td>tak</td>
+</tr>
+<tr>
+<td>są dane: wpis Data Access w okresie (<code>--days</code>, domyślnie <code>analyzer.collect_days</code>)</td>
+<td><code>entries.list</code>, jeden wpis</td>
+<td>nie (po włączeniu logów poczekaj)</td>
+</tr>
+</tbody>
+</table>
+<p>Stan: ✓ / ✗ (z tym, co zrobić) / ? — nie da się sprawdzić (zwykle brak sesji Google: <code>gcloud auth application-default
+login</code>); „?” nie blokuje. <code>--format json</code> — wynik dla skryptów.</p>
 <h2 id="limit-odczytów-błąd-429-resource_exhausted">Limit odczytów (błąd 429 <code>RESOURCE_EXHAUSTED</code>)</h2>
 <p>Cloud Logging API pozwala na <strong>60 odczytów (stron) na minutę na projekt rozliczający</strong> — około 60 000 wpisów na minutę.</p>
 <ul>
