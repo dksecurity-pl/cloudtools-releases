@@ -110,6 +110,32 @@ log read (exit code 1).</p>
 </table>
 <p>Status: ✓ / ✗ (with what to do) / ? — cannot be checked (usually no Google session: <code>gcloud auth application-default
 login</code>); “?” does not block. <code>--format json</code> — output for scripts.</p>
+<h2 id="what-the-report-shows-since-020b19">What the report shows (since 0.2.0b19)</h2>
+<ul>
+<li><strong>Role level</strong> — with <code>analyzer.inspect_scope: true</code> the report shows where a role is granted: project, resource (e.g.
+  <code>bucket b1</code>, a secret, a KMS key), folder or organization (inherited). GUI: the account table and the account's
+  <strong>“Details ▾”</strong> (used permissions with use counts and the granting role; proposal A with coverage; the custom role B
+  contents; restricted permissions). Proposals A and B are computed today from all used permissions regardless of level
+  — planned change: plan-resource-level.en.md.</li>
+<li><strong>“Used permissions”</strong> — the number of distinct permissions used successfully in the period (from logs) and the three
+  most frequent services (first part of the name, e.g. <code>storage</code>, <code>iam</code>).</li>
+<li><strong>To revoke</strong> — project-level roles only: with no used permission in the period; all roles of accounts (<code>user:</code>,
+  <code>serviceAccount:</code>) with no activity; with the same source and target project — wider roles whose used permissions the
+  recommended variant gives. Not: inherited, resource roles (listed only), custom roles outside the catalog, groups.
+  Confidence by recorded days (<code>analyzer.confidence_days</code>).</li>
+<li><strong>Recorded period</strong> — from the latest of: the period start (<code>--days</code>), project creation (<code>projects.get</code>, when
+  permitted) and the first Data Access entry. The report says “N of M days recorded”; before, a single <code>analyze collect</code>
+  counted the whole requested period (e.g. 1500 days for a month-old project).</li>
+<li><strong><code>proposal-details.md</code></strong> — next to <code>proposal.md</code>: the same sections with full lists (no “… (+N)”). Sections and
+  accounts are separated by a <code>---</code> line in both files.</li>
+</ul>
+<h3 id="restricted-permissions">Restricted permissions</h3>
+<p>One list for all projects: <code>guardrails.custom_role_forbidden_permissions</code> in <code>modules/permission-analyzer.json</code> (the
+configuration repository; <code>*</code> = any suffix). Default: <code>resourcemanager.projects.setIamPolicy</code>, <code>iam.roles.*</code>,
+<code>iam.serviceAccountKeys.create</code>, <code>iam.denypolicies.*</code>, <code>orgpolicy.policy.set</code>. A listed permission the account used is
+shown as “restricted” and goes into neither proposal A nor B (the platform team grants it separately); the same list
+blocks such permissions in custom roles (validation). To change it: a PR to the configuration repository (the list
+replaces the default — write it in full).</p>
 <h2 id="read-quota-error-429-resource_exhausted">Read quota (error 429 <code>RESOURCE_EXHAUSTED</code>)</h2>
 <p>The Cloud Logging API allows <strong>60 reads (pages) per minute per billed project</strong> — about 60,000 entries per minute.</p>
 <ul>

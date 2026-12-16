@@ -380,6 +380,9 @@
     "base_branch": "main",
     // Results PR branch prefix.
     "branch_prefix": "analysis/",
+    // How to save results (analyze publish, “Save to the results repository”, analyze run in the pipeline): commit — straight to base_branch (analysis data, not permissions); when the branch is protected by a policy, a PR automatically; pr — always a PR.
+    // e.g. pr
+    "write": "commit",
     // Local results folder (manifests, proposals, role catalog).
     "local_root": "permission-analyzer-logs"
   },

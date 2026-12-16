@@ -773,6 +773,12 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td></td>
 </tr>
 <tr>
+<td><code>analysis_repository.write</code></td>
+<td><code>commit</code></td>
+<td>How to save results (analyze publish, “Save to the results repository”, analyze run in the pipeline): commit — straight to base_branch (analysis data, not permissions); when the branch is protected by a policy, a PR automatically; pr — always a PR.</td>
+<td><code>pr</code></td>
+</tr>
+<tr>
 <td><code>analysis_repository.local_root</code></td>
 <td><code>permission-analyzer-logs</code></td>
 <td>Local results folder (manifests, proposals, role catalog).</td>

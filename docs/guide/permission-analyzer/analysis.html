@@ -110,6 +110,34 @@ logów (kod 1).</p>
 </table>
 <p>Stan: ✓ / ✗ (z tym, co zrobić) / ? — nie da się sprawdzić (zwykle brak sesji Google: <code>gcloud auth application-default
 login</code>); „?” nie blokuje. <code>--format json</code> — wynik dla skryptów.</p>
+<h2 id="co-pokazuje-raport-od-020b19">Co pokazuje raport (od 0.2.0b19)</h2>
+<ul>
+<li><strong>Poziom ról</strong> — przy <code>analyzer.inspect_scope: true</code> raport pokazuje, gdzie rola jest nadana: projekt, zasób (np.
+  <code>bucket b1</code>, sekret, klucz KMS), folder albo organizacja (dziedziczone). W GUI: tabela kont i <strong>„Szczegóły ▾”</strong>
+  konta (użyte uprawnienia z liczbą użyć i rolą, która je daje; propozycja A z pokryciem; skład roli custom B;
+  uprawnienia zastrzeżone). Propozycje A i B liczą się dziś ze wszystkich użytych uprawnień bez względu na poziom —
+  plan zmiany: plan-resource-level.md.</li>
+<li><strong>„Użyte uprawnienia”</strong> — liczba różnych uprawnień udanie użytych w okresie (z logów) i trzy najczęstsze usługi
+  (pierwszy człon nazwy, np. <code>storage</code>, <code>iam</code>).</li>
+<li><strong>Do odebrania</strong> — tylko role na poziomie projektu: bez żadnego użytego uprawnienia w okresie; wszystkie role kont
+  (<code>user:</code>, <code>serviceAccount:</code>) bez ruchu w logach; przy tym samym projekcie źródłowym i docelowym — szersze role, których
+  użyte uprawnienia daje zalecany wariant. Nie: role dziedziczone, na zasobach (tylko wypisane), role custom spoza
+  katalogu, grupy. Pewność według dni nagrań (<code>analyzer.confidence_days</code>).</li>
+<li><strong>Okres nagrań</strong> — od najpóźniejszego z: początku okresu (<code>--days</code>), utworzenia projektu (<code>projects.get</code>, gdy jest
+  uprawnienie) i pierwszego wpisu Data Access. Raport podaje „nagrane N z M dni okresu”; wcześniej jedno
+  <code>analyze collect</code> liczyło cały żądany okres (np. 1500 dni dla projektu sprzed miesiąca).</li>
+<li><strong><code>proposal-details.md</code></strong> — obok <code>proposal.md</code>: te same sekcje z pełnymi listami (bez „… (+N)”): uprawnienia ról,
+  nadmiar ról, rola custom. Sekcje i konta w obu plikach oddziela linia <code>---</code>.</li>
+</ul>
+<h3 id="uprawnienia-zastrzeżone">Uprawnienia zastrzeżone</h3>
+<p>Jedna lista dla wszystkich projektów: <code>guardrails.custom_role_forbidden_permissions</code> w
+<code>modules/permission-analyzer.json</code> (repozytorium konfiguracji; <code>*</code> = dowolna końcówka). Domyślnie:
+<code>resourcemanager.projects.setIamPolicy</code>, <code>iam.roles.*</code>, <code>iam.serviceAccountKeys.create</code>, <code>iam.denypolicies.*</code>,
+<code>orgpolicy.policy.set</code>. Uprawnienie z listy, którego konto użyło, jest w raporcie jako „zastrzeżone” i nie trafia do
+propozycji A ani B (nadaje je zespół platformy osobno); ta sama lista blokuje takie uprawnienia w rolach custom
+(walidacja). Zmiana: PR do repozytorium konfiguracji, np.
+<code>"guardrails": {"custom_role_forbidden_permissions": ["resourcemanager.projects.setIamPolicy", "iam.roles.*", "iam.serviceAccountKeys.create", "iam.denypolicies.*", "orgpolicy.policy.set", "secretmanager.versions.destroy"]}</code>
+(lista zastępuje domyślną — wpisz pełną).</p>
 <h2 id="limit-odczytów-błąd-429-resource_exhausted">Limit odczytów (błąd 429 <code>RESOURCE_EXHAUSTED</code>)</h2>
 <p>Cloud Logging API pozwala na <strong>60 odczytów (stron) na minutę na projekt rozliczający</strong> — około 60 000 wpisów na minutę.</p>
 <ul>

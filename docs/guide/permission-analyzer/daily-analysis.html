@@ -70,6 +70,16 @@ cloudtools permission-analyzer analyze schedule list                            
         time: &quot;22:30&quot;              # własna godzina
 </code></pre>
 <p>Godziny są w strefie <code>analyzer.daily.timezone</code> (domyślnie <code>Europe/Warsaw</code>). Pipeline'y Azure DevOps i GitHub znają tylko UTC, więc dla każdej godziny pipeline dostaje dwa wpisy cron (zima i lato); uruchomienie, które nie trafia w godzinę z listy, kończy się bez zmian. Dzięki temu zrzut jest o tej samej godzinie przez cały rok. Zmiana godzin wymaga zmiany wpisów <code>schedules</code> w pliku pipeline'u (<code>cloudtools ci setup</code>) — aktualne wpisy pokazuje <code>cloudtools permission-analyzer analyze schedule check</code>.</p>
+<h3 id="kilka-razy-dziennie-i-gdzie-jest-harmonogram-od-020b19">Kilka razy dziennie i gdzie jest harmonogram (od 0.2.0b19)</h3>
+<ul>
+<li>Godzina projektu (<code>time</code>) może mieć kilka wartości: <code>"06:15, 18:15"</code> (albo lista w JSON). W GUI pola czasu (godzina
+  i minuty) z „+ godzina”. Godzina projektu <strong>zastępuje</strong> domyślne <code>analyzer.daily.time</code> — nie dodaje się do niego.
+  Każdy zrzut obejmuje okres od poprzedniego, więc dwa zrzuty dziennie niczego nie liczą podwójnie.</li>
+<li><strong>Harmonogram uruchamia tylko pipeline platformy</strong> w trybie <code>execution.mode: pipeline</code>: plik
+  <code>.azure-pipelines/cloudtools-platform.yml</code> w repozytorium konfiguracji (Azure DevOps: Pipelines → cloudtools-platform),
+  wpisy <code>schedules</code> (cron, UTC) z <code>cloudtools ci setup</code>. W trybie lokalnym nic nie uruchamia codziennej analizy samo —
+  zrzuty powstają z „Uruchom teraz” / <code>analyze daily</code>. Stan sprawdza <code>analyze schedule check</code>.</li>
+</ul>
 <h2 id="co-powstaje-w-repozytorium-wyników">Co powstaje w repozytorium wyników</h2>
 <p>Każdy zrzut obejmuje okres <strong>od poprzedniego zrzutu do teraz</strong> (pierwszy: ostatnia doba). Dodatkowe uruchomienie ręczne niczego nie liczy podwójnie — weźmie tylko czas od ostatniego zrzutu.</p>
 <pre><code class="language-text">permission-analyzer-results/

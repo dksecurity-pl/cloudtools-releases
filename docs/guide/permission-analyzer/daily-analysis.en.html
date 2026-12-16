@@ -70,6 +70,16 @@ cloudtools permission-analyzer analyze schedule list                            
         time: &quot;22:30&quot;              # own time
 </code></pre>
 <p>Times are in <code>analyzer.daily.timezone</code> (default <code>Europe/Warsaw</code>). Azure DevOps and GitHub pipelines only know UTC, so for each time the pipeline gets two cron entries (winter and summer); a run that does not match a listed time ends without changes. This keeps the snapshot at the same time all year. Changing the times requires updating the <code>schedules</code> entries in the pipeline file (<code>cloudtools ci setup</code>) — <code>cloudtools permission-analyzer analyze schedule check</code> shows the current entries.</p>
+<h3 id="several-times-a-day-and-where-the-schedule-is-since-020b19">Several times a day and where the schedule is (since 0.2.0b19)</h3>
+<ul>
+<li>A project time (<code>time</code>) can have several values: <code>"06:15, 18:15"</code> (or a JSON list). GUI: time fields (hour and
+  minute) with “+ time”. A project time <strong>replaces</strong> the default <code>analyzer.daily.time</code>. Each snapshot covers the
+  period since the previous one, so two snapshots a day count nothing twice.</li>
+<li><strong>Only the platform pipeline runs the schedule</strong>, in <code>execution.mode: pipeline</code>: <code>.azure-pipelines/cloudtools-platform.yml</code>
+  in the configuration repository (Azure DevOps: Pipelines → cloudtools-platform), <code>schedules</code> (cron, UTC) from
+  <code>cloudtools ci setup</code>. In local mode nothing runs the daily analysis by itself — snapshots come from “Run now” /
+  <code>analyze daily</code>. <code>analyze schedule check</code> shows the state.</li>
+</ul>
 <h2 id="what-lands-in-the-results-repository">What lands in the results repository</h2>
 <p>Each snapshot covers <strong>the period since the previous snapshot until now</strong> (the first: the last day). An extra manual run counts nothing twice — it only takes the time since the last snapshot.</p>
 <pre><code class="language-text">permission-analyzer-results/

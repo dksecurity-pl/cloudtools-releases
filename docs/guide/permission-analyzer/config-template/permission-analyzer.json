@@ -202,6 +202,7 @@
     "folder": "{project_id}/{env}",
     "base_branch": "main",
     "branch_prefix": "analysis/",
+    "write": "commit",
     "local_root": "permission-analyzer-logs"
   },
   "ai": {

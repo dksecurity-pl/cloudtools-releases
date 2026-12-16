@@ -773,6 +773,12 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td></td>
 </tr>
 <tr>
+<td><code>analysis_repository.write</code></td>
+<td><code>commit</code></td>
+<td>Jak zapisać wyniki (analyze publish, „Zapisz w repozytorium wyników”, analyze run w pipeline'ie): commit — prosto na gałąź base_branch (to dane analizy, nie uprawnienia); gdy gałąź jest chroniona polityką, automatycznie PR; pr — zawsze PR.</td>
+<td><code>pr</code></td>
+</tr>
+<tr>
 <td><code>analysis_repository.local_root</code></td>
 <td><code>permission-analyzer-logs</code></td>
 <td>Lokalny folder wyników (manifesty, propozycje, katalog ról).</td>

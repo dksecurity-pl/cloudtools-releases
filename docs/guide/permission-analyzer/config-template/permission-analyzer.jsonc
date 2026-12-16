@@ -380,6 +380,9 @@
     "base_branch": "main",
     // Prefiks gałęzi PR z wynikami.
     "branch_prefix": "analysis/",
+    // Jak zapisać wyniki (analyze publish, „Zapisz w repozytorium wyników”, analyze run w pipeline'ie): commit — prosto na gałąź base_branch (to dane analizy, nie uprawnienia); gdy gałąź jest chroniona polityką, automatycznie PR; pr — zawsze PR.
+    // np. pr
+    "write": "commit",
     // Lokalny folder wyników (manifesty, propozycje, katalog ról).
     "local_root": "permission-analyzer-logs"
   },
