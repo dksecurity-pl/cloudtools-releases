@@ -53,6 +53,81 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <li><code>cloudtools ready permission-analyzer</code> (GUI: Zarządzanie → Gotowość) — konta, role i API, tylko odczyt; skrypty administratorów: <code>cloudtools ready --script gcp|entra|azure-devops</code> (API tylko sprawdzają, nigdy nie włączają);</li>
 <li>błąd „API has not been used in project … or it is disabled” moduł zamienia na komunikat z nazwą API i projektu.</li>
 </ul>
+<h2 id="przegląd--co-jest-potrzebne">Przegląd — co jest potrzebne</h2>
+<table>
+<thead>
+<tr>
+<th>Co</th>
+<th>Kiedy</th>
+<th>Ustawienie</th>
+<th>Szczegóły</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Projekty GCP do analizy</strong></td>
+<td>zawsze</td>
+<td>—</td>
+<td>logi Data Access włączone (administrator; <code>analyze check</code> sprawdza), dla czytającego <code>roles/logging.privateLogViewer</code> (i <code>iam.securityReviewer</code> do porównania ról)</td>
+</tr>
+<tr>
+<td><strong>Projekt rozliczający</strong> zapytania analizy</td>
+<td>opcjonalnie</td>
+<td><code>analyzer.quota_project</code></td>
+<td><code>"analyzed"</code> — zawsze płaci analizowany projekt (wtedy to <strong>on</strong> potrzebuje API z tabeli niżej i <code>serviceusage.serviceUsageConsumer</code> dla czytającego); puste — analizowany projekt na komputerze, projekt konta <code>pa-gcp</code> w pipeline'ie; nazwa projektu — ten projekt zawsze</td>
+</tr>
+<tr>
+<td><strong>Projekt konta <code>pa-gcp</code></strong></td>
+<td>tylko tryb pipeline</td>
+<td><code>execution.platform.executors.gcp</code></td>
+<td>konto serwisowe <code>pa-gcp</code> i pula Workload Identity Federation (<code>pa-platform</code> / <code>ado-oidc</code>), API WIF — <a href="#skrypt-gcp--konto-pa-gcp-tryb-pipeline">sekcja niżej</a></td>
+</tr>
+<tr>
+<td><strong>Repozytoria <code>-iam</code></strong> (jedno na projekt/grupę projektów)</td>
+<td>„Zarządzaj uprawnieniami”</td>
+<td><code>iam_repositories.url_pattern</code>, <code>repo_name</code></td>
+<td>Read, Contribute, Create branch, Contribute to PR dla osób (tryb lokalny) albo <code>pa-ado</code> (pipeline); pipeline repozytorium <code>-iam</code> nadaje uprawnienia po scaleniu PR</td>
+</tr>
+<tr>
+<td><strong>Repozytorium wyników analizy ręcznej</strong> (<code>permission-analyzer-logs</code>)</td>
+<td>„Zapisz w repozytorium wyników”, <code>analyze publish</code></td>
+<td><code>analysis_repository.url</code>, <code>.write</code></td>
+<td>gałąź <code>main</code> (np. z README); Contribute (commit) albo PR przy chronionej gałęzi</td>
+</tr>
+<tr>
+<td><strong>Repozytorium wyników codziennej analizy</strong> (<code>permission-analyzer-results</code>)</td>
+<td>codzienna analiza</td>
+<td><code>analyzer.daily.repository</code></td>
+<td>jw.; w pipeline'ie zapisuje <code>pa-ado</code></td>
+</tr>
+<tr>
+<td><strong>Repozytorium konfiguracji</strong> (<code>cloud-tools-config</code>)</td>
+<td>zawsze</td>
+<td>konfiguracja CloudTools</td>
+<td><code>modules/permission-analyzer.json</code>; w trybie pipeline także wnioski i pipeline platformy (<code>.azure-pipelines/cloudtools-platform.yml</code>, harmonogram codziennej analizy)</td>
+</tr>
+<tr>
+<td><strong>Moduły Terraform</strong> (<code>TerraformModules</code>)</td>
+<td>kod <code>-iam</code> w Terraform</td>
+<td><code>terraform_modules.repository_base_url</code></td>
+<td>Read dla pipeline'u repozytoriów <code>-iam</code></td>
+</tr>
+<tr>
+<td><strong>Konta Entra ID <code>pa-ado</code>, <code>pa-ado-plan</code></strong></td>
+<td>tylko tryb pipeline</td>
+<td><code>execution.platform.executors.ado</code></td>
+<td>app registrations z federacją (service connections <code>sc-pa-ado</code>, <code>sc-pa-ado-plan</code>)</td>
+</tr>
+<tr>
+<td><strong>Narzędzia</strong></td>
+<td>zawsze</td>
+<td>—</td>
+<td><a href="#narzędzia-na-komputerze">Narzędzia na komputerze</a></td>
+</tr>
+</tbody>
+</table>
+<p>Sprawdzenie: <code>cloudtools ready permission-analyzer</code> (konta, role, API — GUI: Zarządzanie → Gotowość) i dla konkretnego
+projektu <code>cloudtools permission-analyzer analyze check --project-id &lt;projekt&gt;</code> (GUI: Przegląd → „Sprawdź projekt”).</p>
 <h2 id="api-w-gcp">API w GCP</h2>
 <table>
 <thead>
@@ -84,7 +159,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td>numer projektu, polityka IAM</td>
 </tr>
 <tr>
-<td>projekt rozliczający odczyt (<code>analyzer.quota_project</code>; puste = analizowany projekt)</td>
+<td>projekt rozliczający odczyt (<code>analyzer.quota_project</code>; <code>"analyzed"</code> albo puste na komputerze = <strong>analizowany projekt</strong>, puste w pipeline'ie = projekt <code>pa-gcp</code>)</td>
 <td><code>logging.googleapis.com</code></td>
 <td>odczyt logów audytowych</td>
 </tr>
@@ -105,7 +180,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 </tr>
 <tr>
 <td>analizowane projekty</td>
-<td>— (bez dodatkowych API)</td>
+<td>— gdy płaci inny projekt; <strong>API z wiersza wyżej</strong>, gdy płaci analizowany (<code>"analyzed"</code>)</td>
 <td>logi Data Access włącza osobny proces (ADR-0011)</td>
 </tr>
 </tbody>

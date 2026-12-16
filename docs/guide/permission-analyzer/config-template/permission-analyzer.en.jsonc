@@ -247,8 +247,8 @@
     // Log entry limit; beyond it the manifest is marked truncated.
     // e.g. 50000
     "collect_max_entries": 50000,
-    // Project billed for Cloud Logging API reads (limit 60 pages of 1000 entries per minute per project). None = the analysed project. Needs serviceusage.services.use (roles/serviceusage.serviceUsageConsumer) on it. For many projects a day: a dedicated platform project with a raised quota.
-    // e.g. "pr-prod-platform-01"
+    // Project billed for analysis requests (Cloud Logging, IAM policy, Cloud Asset; Logging limit: 60 pages of 1000 entries per minute per project). "analyzed" = the analysed project always pays (in the pipeline too; “Check project” checks its APIs and serviceusage.services.use). None = the analysed project on your computer, the pa-gcp account project in the pipeline. A project name = that project always pays; it needs the APIs enabled and roles/serviceusage.serviceUsageConsumer for the reader.
+    // e.g. "analyzed"
     "quota_project": null,
     // Max predefined roles per account in a proposal; if they do not fit, a custom role is recommended (analyze propose --max-roles).
     // e.g. 100

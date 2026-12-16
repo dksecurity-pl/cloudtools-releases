@@ -53,6 +53,75 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <li><code>cloudtools ready permission-analyzer</code> (GUI: Management → Readiness) — accounts, roles and APIs, read-only; admin scripts: <code>cloudtools ready --script gcp|entra|azure-devops</code> (APIs are only checked, never enabled);</li>
 <li>the error “API has not been used in project … or it is disabled” becomes a message with the API and project name.</li>
 </ul>
+<h2 id="overview--what-is-needed">Overview — what is needed</h2>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>When</th>
+<th>Setting</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GCP projects to analyse</strong></td>
+<td>always</td>
+<td>—</td>
+<td>Data Access logs enabled (an administrator; <code>analyze check</code> checks), <code>roles/logging.privateLogViewer</code> for the reader (and <code>iam.securityReviewer</code> to compare roles)</td>
+</tr>
+<tr>
+<td><strong>Billing project</strong> for analysis requests</td>
+<td>optional</td>
+<td><code>analyzer.quota_project</code></td>
+<td><code>"analyzed"</code> — the analysed project always pays (then <strong>it</strong> needs the APIs below and <code>serviceusage.serviceUsageConsumer</code> for the reader); empty — the analysed project on a computer, the <code>pa-gcp</code> account project in the pipeline; a project name — that project always</td>
+</tr>
+<tr>
+<td><strong><code>pa-gcp</code> account project</strong></td>
+<td>pipeline mode only</td>
+<td><code>execution.platform.executors.gcp</code></td>
+<td>the <code>pa-gcp</code> service account and the Workload Identity Federation pool (<code>pa-platform</code> / <code>ado-oidc</code>), WIF APIs</td>
+</tr>
+<tr>
+<td><strong><code>-iam</code> repositories</strong></td>
+<td>“Manage permissions”</td>
+<td><code>iam_repositories.url_pattern</code>, <code>repo_name</code></td>
+<td>Read, Contribute, Create branch, Contribute to PR for people (local mode) or <code>pa-ado</code> (pipeline)</td>
+</tr>
+<tr>
+<td><strong>Manual analysis results repository</strong> (<code>permission-analyzer-logs</code>)</td>
+<td>“Save to the results repository”, <code>analyze publish</code></td>
+<td><code>analysis_repository.url</code>, <code>.write</code></td>
+<td>a <code>main</code> branch; Contribute (commit) or a PR on a protected branch</td>
+</tr>
+<tr>
+<td><strong>Daily analysis results repository</strong> (<code>permission-analyzer-results</code>)</td>
+<td>daily analysis</td>
+<td><code>analyzer.daily.repository</code></td>
+<td>as above; <code>pa-ado</code> writes in the pipeline</td>
+</tr>
+<tr>
+<td><strong>Configuration repository</strong> (<code>cloud-tools-config</code>)</td>
+<td>always</td>
+<td>CloudTools configuration</td>
+<td><code>modules/permission-analyzer.json</code>; in pipeline mode also requests and the platform pipeline (<code>.azure-pipelines/cloudtools-platform.yml</code>, daily schedule)</td>
+</tr>
+<tr>
+<td><strong>Terraform modules</strong> (<code>TerraformModules</code>)</td>
+<td><code>-iam</code> code in Terraform</td>
+<td><code>terraform_modules.repository_base_url</code></td>
+<td>Read for the <code>-iam</code> pipelines</td>
+</tr>
+<tr>
+<td><strong>Entra ID accounts <code>pa-ado</code>, <code>pa-ado-plan</code></strong></td>
+<td>pipeline mode only</td>
+<td><code>execution.platform.executors.ado</code></td>
+<td>app registrations with federation (<code>sc-pa-ado</code>, <code>sc-pa-ado-plan</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Check: <code>cloudtools ready permission-analyzer</code> (accounts, roles, APIs) and per project
+<code>cloudtools permission-analyzer analyze check --project-id &lt;project&gt;</code> (GUI: Overview → “Check project”).</p>
 <h2 id="gcp-apis">GCP APIs</h2>
 <table>
 <thead>
@@ -84,7 +153,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td>project number, IAM policy</td>
 </tr>
 <tr>
-<td>read billing project (<code>analyzer.quota_project</code>; empty = analysed project)</td>
+<td>read billing project (<code>analyzer.quota_project</code>; <code>"analyzed"</code> or empty on a computer = <strong>the analysed project</strong>, empty in the pipeline = the <code>pa-gcp</code> project)</td>
 <td><code>logging.googleapis.com</code></td>
 <td>audit log reads</td>
 </tr>
@@ -100,7 +169,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 </tr>
 <tr>
 <td>analysed projects</td>
-<td>— (no extra APIs)</td>
+<td>— when another project pays; <strong>the APIs from the row above</strong> when the analysed one pays (<code>"analyzed"</code>)</td>
 <td>Data Access logs are enabled by a separate process (ADR-0011)</td>
 </tr>
 </tbody>

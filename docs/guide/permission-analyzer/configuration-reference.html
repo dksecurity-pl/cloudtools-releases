@@ -469,8 +469,8 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>analyzer.quota_project</code></td>
 <td><code>null</code></td>
-<td>Projekt rozliczający odczyty Cloud Logging API (limit 60 stron po 1000 wpisów na minutę na projekt). Brak = analizowany projekt. Wymaga serviceusage.services.use (roles/serviceusage.serviceUsageConsumer) na tym projekcie. Przy wielu projektach dziennie: osobny projekt platformy z podniesionym limitem.</td>
-<td><code>"pr-prod-platform-01"</code></td>
+<td>Projekt rozliczający zapytania analizy (Cloud Logging, polityka IAM, Cloud Asset; limit Logging: 60 stron po 1000 wpisów na minutę na projekt). "analyzed" = zawsze płaci analizowany projekt (także w pipeline'ie; jego API i serviceusage.services.use sprawdza „Sprawdź projekt”). Brak = analizowany projekt na Twoim komputerze, a w pipeline'ie projekt konta pa-gcp. Nazwa projektu = ten projekt płaci zawsze; potrzebuje włączonych API i roles/serviceusage.serviceUsageConsumer dla czytającego.</td>
+<td><code>"analyzed"</code></td>
 </tr>
 <tr>
 <td><code>analyzer.proposal_max_roles</code></td>

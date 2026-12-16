@@ -247,8 +247,8 @@
     // Limit wpisów logów; po przekroczeniu manifest jest oznaczony jako ucięty.
     // np. 50000
     "collect_max_entries": 50000,
-    // Projekt rozliczający odczyty Cloud Logging API (limit 60 stron po 1000 wpisów na minutę na projekt). Brak = analizowany projekt. Wymaga serviceusage.services.use (roles/serviceusage.serviceUsageConsumer) na tym projekcie. Przy wielu projektach dziennie: osobny projekt platformy z podniesionym limitem.
-    // np. "pr-prod-platform-01"
+    // Projekt rozliczający zapytania analizy (Cloud Logging, polityka IAM, Cloud Asset; limit Logging: 60 stron po 1000 wpisów na minutę na projekt). "analyzed" = zawsze płaci analizowany projekt (także w pipeline'ie; jego API i serviceusage.services.use sprawdza „Sprawdź projekt”). Brak = analizowany projekt na Twoim komputerze, a w pipeline'ie projekt konta pa-gcp. Nazwa projektu = ten projekt płaci zawsze; potrzebuje włączonych API i roles/serviceusage.serviceUsageConsumer dla czytającego.
+    // np. "analyzed"
     "quota_project": null,
     // Najwięcej ról predefiniowanych na konto w propozycji; gdy się nie mieszczą, zalecana jest rola custom (analyze propose --max-roles).
     // np. 100

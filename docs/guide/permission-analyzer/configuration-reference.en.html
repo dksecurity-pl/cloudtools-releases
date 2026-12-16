@@ -469,8 +469,8 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>analyzer.quota_project</code></td>
 <td><code>null</code></td>
-<td>Project billed for Cloud Logging API reads (limit 60 pages of 1000 entries per minute per project). None = the analysed project. Needs serviceusage.services.use (roles/serviceusage.serviceUsageConsumer) on it. For many projects a day: a dedicated platform project with a raised quota.</td>
-<td><code>"pr-prod-platform-01"</code></td>
+<td>Project billed for analysis requests (Cloud Logging, IAM policy, Cloud Asset; Logging limit: 60 pages of 1000 entries per minute per project). "analyzed" = the analysed project always pays (in the pipeline too; “Check project” checks its APIs and serviceusage.services.use). None = the analysed project on your computer, the pa-gcp account project in the pipeline. A project name = that project always pays; it needs the APIs enabled and roles/serviceusage.serviceUsageConsumer for the reader.</td>
+<td><code>"analyzed"</code></td>
 </tr>
 <tr>
 <td><code>analyzer.proposal_max_roles</code></td>
