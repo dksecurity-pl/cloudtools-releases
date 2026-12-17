@@ -78,7 +78,7 @@ cloudtools permission-analyzer analyze schedule list                            
 <li><strong>Harmonogram uruchamia tylko pipeline platformy</strong> w trybie <code>execution.mode: pipeline</code>: plik
   <code>.azure-pipelines/cloudtools-platform.yml</code> w repozytorium konfiguracji (Azure DevOps: Pipelines → cloudtools-platform),
   wpisy <code>schedules</code> (cron, UTC) z <code>cloudtools ci setup</code>. W trybie lokalnym nic nie uruchamia codziennej analizy samo —
-  zrzuty powstają z „Uruchom teraz” / <code>analyze daily</code>. Stan sprawdza <code>analyze schedule check</code>.</li>
+  zrzuty powstają z „Uruchom teraz” / <code>analyze daily</code> albo z harmonogramu systemu (niżej: „Tryb lab”). Stan sprawdza <code>analyze schedule check</code>.</li>
 </ul>
 <h2 id="co-powstaje-w-repozytorium-wyników">Co powstaje w repozytorium wyników</h2>
 <p>Każdy zrzut obejmuje okres <strong>od poprzedniego zrzutu do teraz</strong> (pierwszy: ostatnia doba). Dodatkowe uruchomienie ręczne niczego nie liczy podwójnie — weźmie tylko czas od ostatniego zrzutu.</p>
@@ -178,6 +178,21 @@ cloudtools permission-analyzer analyze apply --project-id pr-test-xyz-02 --mode 
 <p>Domyślnie tylko odmowy, które pojawiły się po zmianie uprawnień; <code>--all-denials</code> albo <code>--permission</code> — także wcześniejsze. Uprawnień zastrzeżonych narzędzie nie przywraca (nadaje je zespół platformy). Szybki powrót dopisuje do folderu i nie cofa wcześniejszego, niewysłanego zapisu formularza.</p>
 <p>Adresy repozytoriów są w konfiguracji i mogą wskazywać dowolny Azure DevOps albo GitHub: wyniki — <code>analyzer.daily.repository</code>, repozytoria <code>-iam</code> — <code>iam_repositories</code>.</p>
 <p>Wymagania: Twoje konto potrzebuje <strong>Read</strong> w repozytorium wyników (<code>analyzer.daily.repository</code>). Podział „kod / poza kodem” czyta repozytorium <code>-iam</code> kontem przebiegu codziennej analizy (<code>pa-ado</code> ma do niego dostęp, bo tworzy w nim PR); gdy odczyt się nie uda, raport ma uwagę, a propozycja powstaje bez podziału.</p>
+<h2 id="tryb-lab-twoje-konto-bez-pipelineu">Tryb lab (Twoje konto, bez pipeline'u)</h2>
+<p>Codzienna analiza działa też bez Azure DevOps: zbiera logi Twoim kontem (sesja <code>gcloud auth application-default
+login</code>) i zapisuje wyniki w repozytorium <code>analyzer.daily.repository</code> Twoimi poświadczeniami git. Brakuje tylko
+harmonogramu — uruchamia ją systemowy harmonogram komputera, który musi być wtedy włączony:</p>
+<ul>
+<li><strong>macOS</strong> (<code>crontab -e</code>, codziennie o 7:00; pełną ścieżkę podaje <code>which cloudtools</code>):
+  <code>0 7 * * * /pełna/ścieżka/cloudtools permission-analyzer analyze daily &gt;&gt; ~/cloudtools-daily.log 2&gt;&amp;1</code></li>
+<li><strong>Windows</strong> (Harmonogram zadań, codziennie):
+  <code>schtasks /Create /SC DAILY /ST 07:00 /TN "CloudTools daily" /TR "cloudtools permission-analyzer analyze daily"</code></li>
+<li><strong>Linux</strong>: jak macOS (<code>crontab -e</code>).</li>
+</ul>
+<p>Bez <code>--scheduled</code> każde uruchomienie robi zrzut wszystkich projektów z listy (godziny z listy są tylko dla pipeline'u).
+Ręcznie: GUI „Uruchom teraz” albo to samo polecenie w terminalu. Gdy organizacja wymusza ponowne logowanie Google
+(kontrola sesji), zrzut zakończy się błędem logowania — wtedy <code>gcloud auth application-default login</code> i ponownie.
+Zrzuty z dni, w których komputer był wyłączony, nie giną: następny obejmuje okres od poprzedniego.</p>
 <h2 id="uruchomienie-ręczne">Uruchomienie ręczne</h2>
 <p>Azure DevOps (bez czekania na godzinę, kontami pa-*): Pipelines → pipeline platformy → <strong>Run pipeline</strong> → zaznacz <strong>„Zrzut uprawnień teraz”</strong> → Run — zrzut wszystkich projektów z listy. GUI: Analiza → Codzienna analiza → „Uruchom teraz” („Bez zapisu” tylko liczy). Terminal: <code>permission-analyzer analyze daily [--project "pr-test-*"] [--dry-run]</code>. W trybie pipeline uruchomienie z zapisem jest wnioskiem (wykonuje je pipeline platformy).</p>
 <h2 id="włączenie-krok-po-kroku">Włączenie krok po kroku</h2>

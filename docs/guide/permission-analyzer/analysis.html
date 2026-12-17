@@ -157,6 +157,22 @@ powodem do nadania roli na projekcie:</p>
 <li><strong>Odczyty samej analizy</strong> (konto, które ją uruchamia: <code>ListLogEntries</code>, <code>GetIamPolicy</code>, <code>SearchAllIamPolicies</code>,
   <code>GetProject</code>…) są pomijane; liczba pominiętych: <code>operator_calls_skipped</code> w manifeście.</li>
 </ul>
+<h3 id="od-020b23">Od 0.2.0b23</h3>
+<ul>
+<li>Pytanie do Policy Troubleshooter dotyczy <strong>zasobu z logu</strong> (konto usługi, zasobnik i folder zarządzany, sekret,
+  organizacja, konto rozliczeniowe, punkt przypięcia deny policy), a gdy API go odrzuci — projektu. Dzięki temu
+  <code>getAccessToken</code> nadany na koncie usługi (np. pula WIF) nie zamienia się w propozycję roli na całym projekcie.</li>
+<li>Źródło pokazuje <strong>poziom</strong> (organizacja / folder / projekt / zasób z nazwą) i <strong>jak obejmuje konto</strong>: „bezpośrednio”,
+  „grupa Cloud Identity …”, „pula WIF …”, „domena …”. Te same źródła są w kolumnie „Nadane przez”.</li>
+<li><strong>Rola wprost na projekcie, której wszystkie użyte uprawnienia konto ma inaczej</strong> → „do odebrania (konto ma te
+  uprawnienia inaczej)”.</li>
+<li><strong>Uprawnienia zastrzeżone</strong>, które konto ma inaczej (np. <code>setIamPolicy</code> z roli na organizacji), nie trafiają do
+  „nadaje zespół platformy”. Gdy nie ma ich inaczej, zostaje <strong>tylko najmniejsza</strong> obecna rola projektu, która je daje
+  (np. Project IAM Admin), a szersze (Owner, Security Admin) zastępuje wariant A/B.</li>
+<li><strong>Role z folderu i organizacji</strong> nieużywane w analizowanym projekcie nie są proponowane do odebrania (działają też
+  w innych projektach) — w tabeli „nieużywana w tym projekcie”.</li>
+<li>Odmowa: podpowiedź roli najpierw z tej samej usługi (<code>cloudasset.*</code> dla <code>cloudasset.…</code>).</li>
+</ul>
 <h2 id="limit-odczytów-błąd-429-resource_exhausted">Limit odczytów (błąd 429 <code>RESOURCE_EXHAUSTED</code>)</h2>
 <p>Cloud Logging API pozwala na <strong>60 odczytów (stron) na minutę na projekt rozliczający</strong> — około 60 000 wpisów na minutę.</p>
 <ul>

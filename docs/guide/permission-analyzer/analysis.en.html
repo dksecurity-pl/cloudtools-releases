@@ -152,6 +152,19 @@ project role:</p>
   status <strong>“none — metadata reads only”</strong>.</li>
 <li><strong>The analysis's own reads</strong> (the account running it) are skipped; count: <code>operator_calls_skipped</code> in the manifest.</li>
 </ul>
+<h3 id="since-020b23">Since 0.2.0b23</h3>
+<ul>
+<li>Policy Troubleshooter is asked about the <strong>resource from the log</strong> (service account, bucket and managed folder,
+  secret, organization, billing account, deny policy attachment point), and about the project when the API rejects it.
+  <code>getAccessToken</code> granted on a service account (e.g. WIF pool) no longer becomes a project-wide role proposal.</li>
+<li>Sources show the <strong>level</strong> (organization / folder / project / named resource) and <strong>how they cover the account</strong>:
+  “direct”, “Cloud Identity group …”, “WIF pool …”, “domain …”. The “Granted by” column shows them too.</li>
+<li><strong>A direct project role whose used permissions are all granted another way</strong> → “revoke (granted another way)”.</li>
+<li><strong>Restricted permissions</strong> granted another way are not sent to the platform team. Otherwise only the <strong>smallest</strong>
+  current project role giving them stays (e.g. Project IAM Admin); broader ones (Owner, Security Admin) are replaced.</li>
+<li><strong>Folder and organization roles</strong> unused in the analysed project are not proposed for removal.</li>
+<li>Denials: role hint from the same service first.</li>
+</ul>
 <h2 id="read-quota-error-429-resource_exhausted">Read quota (error 429 <code>RESOURCE_EXHAUSTED</code>)</h2>
 <p>The Cloud Logging API allows <strong>60 reads (pages) per minute per billed project</strong> — about 60,000 entries per minute.</p>
 <ul>

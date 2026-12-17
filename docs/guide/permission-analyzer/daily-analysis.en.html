@@ -179,6 +179,20 @@ cloudtools permission-analyzer analyze apply --project-id pr-test-xyz-02 --mode 
 <p>By default only denials that appeared after a permission change; <code>--all-denials</code> or <code>--permission</code> — earlier ones too. The tool does not restore restricted permissions (the platform team grants them). The quick restore adds to the folder and does not undo an earlier, unsent form save.</p>
 <p>Repository addresses are in the configuration and can point to any Azure DevOps or GitHub: results — <code>analyzer.daily.repository</code>, <code>-iam</code> repositories — <code>iam_repositories</code>.</p>
 <p>Requirements: your account needs <strong>Read</strong> in the results repository (<code>analyzer.daily.repository</code>). The code / outside-code split reads the <code>-iam</code> repository with the daily analysis run's account (<code>pa-ado</code> has access because it creates PRs there); if reading fails, the report has a note and the proposal is made without the split.</p>
+<h2 id="lab-mode-your-account-no-pipeline">Lab mode (your account, no pipeline)</h2>
+<p>The daily analysis also works without Azure DevOps: it reads logs with your account (<code>gcloud auth application-default
+login</code>) and writes results to <code>analyzer.daily.repository</code> with your git credentials. Only the schedule is missing —
+use the computer's scheduler (the computer must be on at that time):</p>
+<ul>
+<li><strong>macOS / Linux</strong> (<code>crontab -e</code>, daily at 7:00; full path from <code>which cloudtools</code>):
+  <code>0 7 * * * /full/path/cloudtools permission-analyzer analyze daily &gt;&gt; ~/cloudtools-daily.log 2&gt;&amp;1</code></li>
+<li><strong>Windows</strong> (Task Scheduler, daily):
+  <code>schtasks /Create /SC DAILY /ST 07:00 /TN "CloudTools daily" /TR "cloudtools permission-analyzer analyze daily"</code></li>
+</ul>
+<p>Without <code>--scheduled</code> every run snapshots all listed projects (per-project times are for the pipeline only). If your
+organization forces Google re-authentication, the run fails with a sign-in error — run <code>gcloud auth
+application-default login</code> again. Days when the computer was off are not lost: the next snapshot covers the period
+since the previous one.</p>
 <h2 id="manual-run">Manual run</h2>
 <p>Azure DevOps (without waiting, with the pa-* accounts): Pipelines → platform pipeline → <strong>Run pipeline</strong> → tick <strong>“Permission snapshot now”</strong> → Run — a snapshot of all listed projects. GUI: Analysis → Daily analysis → “Run now” (“No write” only counts). Terminal: <code>permission-analyzer analyze daily [--project "pr-test-*"] [--dry-run]</code>. In pipeline mode a run with writing is a request (the platform pipeline runs it).</p>
 <h2 id="turning-it-on-step-by-step">Turning it on step by step</h2>
