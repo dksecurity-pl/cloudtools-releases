@@ -60,8 +60,8 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tbody>
 <tr>
 <td><code>schema_version</code></td>
-<td><code>2</code></td>
-<td>Wersja schematu pliku (dziś 2). Nie zmieniaj — CloudTools sam migruje starsze pliki.</td>
+<td><code>3</code></td>
+<td>Wersja schematu pliku (dziś 3). Nie zmieniaj — CloudTools sam migruje starsze pliki.</td>
 <td></td>
 </tr>
 <tr>
@@ -301,13 +301,13 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>guardrails.proposal_protected_envs</code></td>
 <td><code>[prod]</code></td>
-<td>Środowiska chronione przed propozycją z innego projektu: na projekt z tej listy nie wdraża się propozycji policzonej na innym projekcie (analyze apply / fix, iam adopt --to iam, GUI „Wdróż wyniki analizy” — kod 2, bez flagi omijającej). Prod analizuje się bezpośrednio. [] odblokowuje. Czytane TYLKO z konfiguracji centralnej (modules/permission-analyzer.json w repozytorium konfiguracji) — plik lokalny tego nie zmienia.</td>
+<td>Środowiska chronione przed propozycją z innego projektu: na projekt z tej listy nie wdraża się propozycji policzonej na innym projekcie (analyze apply / fix, iam adopt --to iam, GUI „Wdróż wyniki analizy” — kod 2, bez flagi omijającej). Prod analizuje się bezpośrednio. [] odblokowuje. Wpisz rolę środowiska (lab, dev, test, preprod, prod) albo skrót z konwencji nazw (naming.json, np. prd) — rola obejmuje wszystkie środowiska tej roli. Czytane TYLKO z konfiguracji centralnej (modules/permission-analyzer.json w repozytorium konfiguracji) — plik lokalny tego nie zmienia.</td>
 <td><code>[prod, preprod]</code></td>
 </tr>
 <tr>
 <td><code>guardrails.role_env_restrictions</code></td>
 <td><code>{roles/editor: [lab, dev]}</code></td>
-<td>Rola → lista środowisk, na których ta rola JEST DOZWOLONA; na pozostałych sprawdzenie zgłasza błąd PA211. Bez tego klucza działa wartość domyślna {roles/editor: [lab, dev]} — usunięcie klucza nie zdejmuje ograniczenia; wyłącza je dopiero {} (pusta mapa). Ustawiaj w konfiguracji centralnej (to ona obowiązuje w pipeline'ie).</td>
+<td>Rola → lista środowisk, na których ta rola JEST DOZWOLONA; na pozostałych sprawdzenie zgłasza błąd PA211. Bez tego klucza działa wartość domyślna {roles/editor: [lab, dev]} — usunięcie klucza nie zdejmuje ograniczenia; wyłącza je dopiero {} (pusta mapa). Środowiska: role (lab, dev…) albo skróty z konwencji nazw (naming.json). Ustawiaj w konfiguracji centralnej (to ona obowiązuje w pipeline'ie).</td>
 <td><code>{roles/editor: [lab, dev, test]}</code></td>
 </tr>
 <tr>
@@ -487,7 +487,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>analyzer.proposal_target_env</code></td>
 <td><code>prod</code></td>
-<td>Środowisko projektu docelowego, gdy nie podano --target-project-id.</td>
+<td>Środowisko projektu docelowego, gdy nie podano --target-project-id: rola (prod) albo skrót z konwencji nazw (naming.json); rola daje skrót nowych nazw tego środowiska (np. prod → prd).</td>
 <td><code>prod</code></td>
 </tr>
 <tr>
@@ -654,8 +654,8 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 </tr>
 <tr>
 <td><code>iam_repositories.project_pattern</code></td>
-<td><code>^(?P&lt;prefix&gt;[a-z]+)-(?P&lt;env&gt;lab\|dev\|test\|preprod\|prod)-(?…</code></td>
-<td>Wyrażenie regularne rozkładające ID projektu na prefix, env i name.</td>
+<td><code>null</code></td>
+<td>Przestarzałe — zostaw puste. ID projektu (prefiks, środowisko, nazwa) rozkłada konwencja nazw CloudTools: naming.json w repozytorium konfiguracji, wspólna dla wszystkich modułów. Własne wyrażenie z grupami prefix, env, name nadal działa (pierwszeństwo przed naming.json), z ostrzeżeniem.</td>
 <td></td>
 </tr>
 <tr>

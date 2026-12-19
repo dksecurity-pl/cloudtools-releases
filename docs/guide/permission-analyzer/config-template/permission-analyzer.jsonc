@@ -6,8 +6,8 @@
 {
   "$schema": "../schemas/permission-analyzer.schema.json",
 
-  // Wersja schematu pliku (dziś 2). Nie zmieniaj — CloudTools sam migruje starsze pliki.
-  "schema_version": 2,
+  // Wersja schematu pliku (dziś 3). Nie zmieniaj — CloudTools sam migruje starsze pliki.
+  "schema_version": 3,
 
   // Ścieżki (względem tego pliku), które plik lokalny stanowiska (local.json → modules.permission-analyzer) może zmienić. permission-analyzer domyślnie nie pozwala na zmiany lokalne: brak klucza albo [] = żadnych. Dopisywane do local_allowed z cloudtools.json (modules.permission-analyzer.…).
   // np. ["language", "iam_repositories", "analyzer.collect_days", "ai.max_tokens"]
@@ -142,10 +142,10 @@
     // Konto pipeline'u repozytoriów -iam dopisywane do wyjątków blokad ({project_id} = ID projektu). Domyślnie brak: narzędzie nie zgaduje kont.
     // np. "sa-{project_id}-iam@pr-prod-platform-01.iam.gserviceaccount.com"
     "iam_pipeline_service_account": null,
-    // Środowiska chronione przed propozycją z innego projektu: na projekt z tej listy nie wdraża się propozycji policzonej na innym projekcie (analyze apply / fix, iam adopt --to iam, GUI „Wdróż wyniki analizy” — kod 2, bez flagi omijającej). Prod analizuje się bezpośrednio. [] odblokowuje. Czytane TYLKO z konfiguracji centralnej (modules/permission-analyzer.json w repozytorium konfiguracji) — plik lokalny tego nie zmienia.
+    // Środowiska chronione przed propozycją z innego projektu: na projekt z tej listy nie wdraża się propozycji policzonej na innym projekcie (analyze apply / fix, iam adopt --to iam, GUI „Wdróż wyniki analizy” — kod 2, bez flagi omijającej). Prod analizuje się bezpośrednio. [] odblokowuje. Wpisz rolę środowiska (lab, dev, test, preprod, prod) albo skrót z konwencji nazw (naming.json, np. prd) — rola obejmuje wszystkie środowiska tej roli. Czytane TYLKO z konfiguracji centralnej (modules/permission-analyzer.json w repozytorium konfiguracji) — plik lokalny tego nie zmienia.
     // np. [prod, preprod]
     "proposal_protected_envs": ["prod"],
-    // Rola → lista środowisk, na których ta rola JEST DOZWOLONA; na pozostałych sprawdzenie zgłasza błąd PA211. Bez tego klucza działa wartość domyślna {roles/editor: [lab, dev]} — usunięcie klucza nie zdejmuje ograniczenia; wyłącza je dopiero {} (pusta mapa). Ustawiaj w konfiguracji centralnej (to ona obowiązuje w pipeline'ie).
+    // Rola → lista środowisk, na których ta rola JEST DOZWOLONA; na pozostałych sprawdzenie zgłasza błąd PA211. Bez tego klucza działa wartość domyślna {roles/editor: [lab, dev]} — usunięcie klucza nie zdejmuje ograniczenia; wyłącza je dopiero {} (pusta mapa). Środowiska: role (lab, dev…) albo skróty z konwencji nazw (naming.json). Ustawiaj w konfiguracji centralnej (to ona obowiązuje w pipeline'ie).
     // np. {roles/editor: [lab, dev, test]}
     "role_env_restrictions": {"roles/editor": ["lab", "dev"]}
   },
@@ -256,7 +256,7 @@
     // Ile nadmiarowych uprawnień w rolach predefiniowanych jest akceptowalne, zanim zalecana jest rola custom.
     // np. 50
     "proposal_max_excess": 50,
-    // Środowisko projektu docelowego, gdy nie podano --target-project-id.
+    // Środowisko projektu docelowego, gdy nie podano --target-project-id: rola (prod) albo skrót z konwencji nazw (naming.json); rola daje skrót nowych nazw tego środowiska (np. prod → prd).
     // np. prod
     "proposal_target_env": "prod",
     // Porównuj z obecną polityką IAM projektu (role użyte / nieużyte, konta bez ruchu). Wymaga resourcemanager.projects.getIamPolicy. Jednorazowo: --no-current-policy.
@@ -331,8 +331,8 @@
     "overrides": {},
     // Nazwa repozytorium -iam.
     "repo_name": "{prefix}-all-{name}-iam",
-    // Wyrażenie regularne rozkładające ID projektu na prefix, env i name.
-    "project_pattern": "^(?P<prefix>[a-z]+)-(?P<env>lab|dev|test|preprod|prod)-(?P<name>[a-z0-9-]+)$",
+    // Przestarzałe — zostaw puste. ID projektu (prefiks, środowisko, nazwa) rozkłada konwencja nazw CloudTools: naming.json w repozytorium konfiguracji, wspólna dla wszystkich modułów. Własne wyrażenie z grupami prefix, env, name nadal działa (pierwszeństwo przed naming.json), z ostrzeżeniem.
+    "project_pattern": null,
     // Folder środowiska w repozytorium -iam, np. {env} albo environments/{env}. auto: narzędzie sprawdza w repozytorium foldery z env_folder_candidates i bierze pierwszy istniejący (gdy żaden nie istnieje — pierwszy z listy). Pojedyncze repozytorium o innym układzie: per_repository.
     // np. "auto"
     "env_folder": "auto",

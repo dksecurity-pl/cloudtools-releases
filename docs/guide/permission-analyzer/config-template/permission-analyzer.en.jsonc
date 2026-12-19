@@ -6,8 +6,8 @@
 {
   "$schema": "../schemas/permission-analyzer.schema.json",
 
-  // File schema version (currently 2). Do not change — CloudTools migrates older files itself.
-  "schema_version": 2,
+  // File schema version (currently 3). Do not change — CloudTools migrates older files itself.
+  "schema_version": 3,
 
   // Paths (relative to this file) that the workstation local file (local.json → modules.permission-analyzer) may change. permission-analyzer allows no local changes by default: no key or [] = none. Added to local_allowed from cloudtools.json (modules.permission-analyzer.…).
   // e.g. ["language", "iam_repositories", "analyzer.collect_days", "ai.max_tokens"]
@@ -142,10 +142,10 @@
     // -iam repository pipeline account added to block exceptions ({project_id} = project ID). None by default: the tool does not guess accounts.
     // e.g. "sa-{project_id}-iam@pr-prod-platform-01.iam.gserviceaccount.com"
     "iam_pipeline_service_account": null,
-    // Environments protected from a proposal of another project: a proposal computed on another project is not deployed to a project of these environments (analyze apply / fix, iam adopt --to iam, GUI “Deploy analysis results” — exit code 2, no override flag). Analyse prod directly. [] unlocks. Read ONLY from the central configuration (modules/permission-analyzer.json in the configuration repository) — the local file cannot change it.
+    // Environments protected from a proposal of another project: a proposal computed on another project is not deployed to a project of these environments (analyze apply / fix, iam adopt --to iam, GUI “Deploy analysis results” — exit code 2, no override flag). Analyse prod directly. [] unlocks. Use an environment role (lab, dev, test, preprod, prod) or a code from the naming convention (naming.json, e.g. prd) — a role covers every environment of that role. Read ONLY from the central configuration (modules/permission-analyzer.json in the configuration repository) — the local file cannot change it.
     // e.g. [prod, preprod]
     "proposal_protected_envs": ["prod"],
-    // Role → list of environments where the role IS ALLOWED; elsewhere the check reports error PA211. Without this key the default {roles/editor: [lab, dev]} applies — removing the key does not lift the restriction; only {} (empty map) does. Set it in the central configuration (it applies in the pipeline).
+    // Role → list of environments where the role IS ALLOWED; elsewhere the check reports error PA211. Without this key the default {roles/editor: [lab, dev]} applies — removing the key does not lift the restriction; only {} (empty map) does. Environments: roles (lab, dev…) or codes from the naming convention (naming.json). Set it in the central configuration (it applies in the pipeline).
     // e.g. {roles/editor: [lab, dev, test]}
     "role_env_restrictions": {"roles/editor": ["lab", "dev"]}
   },
@@ -256,7 +256,7 @@
     // How many excess permissions in predefined roles are acceptable before a custom role is recommended.
     // e.g. 50
     "proposal_max_excess": 50,
-    // Target project environment when --target-project-id is not given.
+    // Target project environment when --target-project-id is not given: a role (prod) or a code from the naming convention (naming.json); a role gives the code used for new names (e.g. prod → prd).
     // e.g. prod
     "proposal_target_env": "prod",
     // Compare with the project's current IAM policy (used / unused roles, inactive accounts). Needs resourcemanager.projects.getIamPolicy. One-off: --no-current-policy.
@@ -331,8 +331,8 @@
     "overrides": {},
     // -iam repository name.
     "repo_name": "{prefix}-all-{name}-iam",
-    // Regular expression splitting a project ID into prefix, env and name.
-    "project_pattern": "^(?P<prefix>[a-z]+)-(?P<env>lab|dev|test|preprod|prod)-(?P<name>[a-z0-9-]+)$",
+    // Deprecated — leave empty. Project IDs (prefix, environment, name) are parsed by the CloudTools naming convention: naming.json in the configuration repository, shared by all modules. A custom regex with groups prefix, env, name still works (takes precedence over naming.json), with a warning.
+    "project_pattern": null,
     // Environment folder in the -iam repository, e.g. {env} or environments/{env}. auto: the tool checks the folders from env_folder_candidates in the repository and takes the first that exists (if none does — the first on the list). A single repository with another layout: per_repository.
     // e.g. "auto"
     "env_folder": "auto",

@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/permission-analyzer.schema.json",
-  "schema_version": 2,
+  "schema_version": 3,
   "local_allowed": [],
   "execution": {
     "mode": "local",
@@ -180,7 +180,7 @@
     "url_pattern": null,
     "overrides": {},
     "repo_name": "{prefix}-all-{name}-iam",
-    "project_pattern": "^(?P<prefix>[a-z]+)-(?P<env>lab|dev|test|preprod|prod)-(?P<name>[a-z0-9-]+)$",
+    "project_pattern": null,
     "env_folder": "auto",
     "env_folder_candidates": [
       "{env}",

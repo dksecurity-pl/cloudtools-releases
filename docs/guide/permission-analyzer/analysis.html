@@ -173,6 +173,14 @@ powodem do nadania roli na projekcie:</p>
   w innych projektach) — w tabeli „nieużywana w tym projekcie”.</li>
 <li>Odmowa: podpowiedź roli najpierw z tej samej usługi (<code>cloudasset.*</code> dla <code>cloudasset.…</code>).</li>
 </ul>
+<h3 id="od-020b24">Od 0.2.0b24</h3>
+<ul>
+<li>Przypuszczenie „?” (rola grupy z organizacji) tylko, gdy Policy Troubleshooter nie odpowiedział.</li>
+<li><code>getAccessToken</code> / <code>getOpenIdToken</code> / <code>signBlob</code> / <code>signJwt</code> na koncie usługi (WIF, impersonacja) → sekcja
+  „Działanie jako konto usługi”: uprawnienie nadaje się na tym koncie usługi (Workload Identity User dla puli,
+  Token Creator dla konta wywołującego), nie na projekcie.</li>
+<li><code>roles/serviceusage.serviceUsageConsumer</code> — „nie widać w logach”, nie jest proponowana do odebrania.</li>
+</ul>
 <h2 id="limit-odczytów-błąd-429-resource_exhausted">Limit odczytów (błąd 429 <code>RESOURCE_EXHAUSTED</code>)</h2>
 <p>Cloud Logging API pozwala na <strong>60 odczytów (stron) na minutę na projekt rozliczający</strong> — około 60 000 wpisów na minutę.</p>
 <ul>

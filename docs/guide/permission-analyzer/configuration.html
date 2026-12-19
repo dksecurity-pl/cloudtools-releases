@@ -216,8 +216,8 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 </tr>
 <tr>
 <td><code>iam_repositories.project_pattern</code></td>
-<td><code>^(?P&lt;prefix&gt;[a-z]+)-(?P&lt;env&gt;lab\|dev\|test\|preprod\|prod)-(?P&lt;name&gt;[a-z0-9-]+)$</code></td>
-<td>rozkład ID projektu: <code>pr-test-xyz-02</code> → <code>pr</code>, <code>test</code>, <code>xyz-02</code></td>
+<td>puste</td>
+<td><strong>przestarzałe</strong> — ID projektu (<code>pr-test-xyz-02</code> → <code>pr</code>, <code>test</code>, <code>xyz-02</code>) rozkłada konwencja nazw CloudTools: <code>naming.json</code> w repozytorium konfiguracji, wspólna z project-vending i platform-foundation (skróty środowisk, aliasy, prefiks — <a href="../cloudtools/naming-convention.html">przewodnik menedżera: konwencja nazw</a>). Własne wyrażenie z grupami <code>prefix</code>, <code>env</code>, <code>name</code> nadal działa (ostrzeżenie); migracja schematu 3 usuwa dawną wartość domyślną</td>
 </tr>
 <tr>
 <td><code>iam_repositories.env_folder</code></td>

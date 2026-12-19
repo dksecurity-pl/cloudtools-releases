@@ -165,6 +165,13 @@ project role:</p>
 <li><strong>Folder and organization roles</strong> unused in the analysed project are not proposed for removal.</li>
 <li>Denials: role hint from the same service first.</li>
 </ul>
+<h3 id="since-020b24">Since 0.2.0b24</h3>
+<ul>
+<li>The “?” guess (organization group role) only when Policy Troubleshooter did not answer.</li>
+<li><code>getAccessToken</code> / <code>getOpenIdToken</code> / <code>signBlob</code> / <code>signJwt</code> on a service account (WIF, impersonation) → section
+  “Acting as a service account”: granted on that service account, not the project.</li>
+<li><code>roles/serviceusage.serviceUsageConsumer</code> — “not visible in logs”, not proposed for removal.</li>
+</ul>
 <h2 id="read-quota-error-429-resource_exhausted">Read quota (error 429 <code>RESOURCE_EXHAUSTED</code>)</h2>
 <p>The Cloud Logging API allows <strong>60 reads (pages) per minute per billed project</strong> — about 60,000 entries per minute.</p>
 <ul>

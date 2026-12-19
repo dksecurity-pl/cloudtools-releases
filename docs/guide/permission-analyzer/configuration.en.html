@@ -216,8 +216,8 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 </tr>
 <tr>
 <td><code>iam_repositories.project_pattern</code></td>
-<td>see configuration.md</td>
-<td>splits a project ID: <code>pr-test-xyz-02</code> → <code>pr</code>, <code>test</code>, <code>xyz-02</code></td>
+<td>empty</td>
+<td><strong>deprecated</strong> — project IDs (<code>pr-test-xyz-02</code> → <code>pr</code>, <code>test</code>, <code>xyz-02</code>) are parsed by the CloudTools naming convention: <code>naming.json</code> in the configuration repository, shared with project-vending and platform-foundation (environment codes, aliases, prefix — <a href="../cloudtools/naming-convention.en.html">manager guide: naming convention</a>). A custom regex with groups <code>prefix</code>, <code>env</code>, <code>name</code> still works (warning); schema migration 3 removes the former default</td>
 </tr>
 <tr>
 <td><code>iam_repositories.env_folder</code></td>
