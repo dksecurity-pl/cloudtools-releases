@@ -218,9 +218,25 @@ single hyphens. One code cannot belong to two environments.</p>
   environment folder). It also builds the proposal target project from it (<code>analyzer.proposal_target_env: prod</code> gives
   the code of the <code>prod</code> role, e.g. <code>prd</code>) and checks protected environments and role restrictions by role. The
   former <code>iam_repositories.project_pattern</code> in the module file still works, with a warning.</li>
-<li><strong>project-vending</strong> and <strong>platform-foundation</strong> still use their own name patterns. They will move to <code>naming.json</code>
-  in the next version.</li>
+<li><strong>project-vending</strong> takes environment codes, prefixes and the target name pattern from the convention. A new workload
+  with <code>--env prod</code> gets the code of the <code>prod</code> role (e.g. <code>prj-prd-shop</code>); an existing target given by name
+  (<code>pr-prod-shop</code>) is recognised through aliases and keeps its names (repositories, groups, state containers). Resource
+  name patterns can be overridden with <code>patterns</code> — keys as in the module's <code>naming.yaml</code> (e.g.
+  <code>"container": "st-{env}-{name}-{type}"</code>, see the project-vending guide, "Naming conventions"). The workload name
+  length limit is computed from the longest code and prefix. A pipeline template that accepts only
+  <code>prod/preprod/test/dev/lab</code> (variant v4) does not accept another code — the module reports it.</li>
+<li><strong>platform-foundation</strong> recognises environments in Terraform module name patterns and in the landing zone by the
+  convention codes and aliases (hyphenated codes are skipped — they do not fit Azure resource names). An own
+  <code>terraform_modules.environments</code> list in the module file still works, with a warning. Deployed landing zone names
+  do not change.</li>
 </ul>
+<h2 id="preview-and-change">Preview and change</h2>
+<p>GUI: <strong>Management → Naming convention</strong> — the convention in use, sample names for each environment, a name check and
+a file change (preview of new names, a file for a Pull Request or a save when the configuration repository is a local
+directory). CLI:</p>
+<pre><code class="language-bash">cloudtools config naming                     # convention and sample names
+cloudtools config naming --check pr-prod-shop  # exit 0: matches or recognised, 1: outside the convention
+</code></pre>
 </article>
 <footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
 </div>

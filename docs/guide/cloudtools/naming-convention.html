@@ -218,9 +218,25 @@ cyfr i pojedynczych myślników. Skrót nie może być w dwóch środowiskach na
   i folder środowiska). Według niej buduje też projekt docelowy propozycji (<code>analyzer.proposal_target_env: prod</code>
   daje skrót roli <code>prod</code>, np. <code>prd</code>) i sprawdza środowiska chronione oraz ograniczenia ról po roli. Dawne
   <code>iam_repositories.project_pattern</code> w pliku modułu nadal działa, ale z ostrzeżeniem.</li>
-<li><strong>project-vending</strong> i <strong>platform-foundation</strong> używają na razie własnych wzorców nazw. Przejdą na <code>naming.json</code>
-  w kolejnej wersji.</li>
+<li><strong>project-vending</strong> bierze z konwencji skróty środowisk, prefiksy i wzorzec nazwy celu. Nowy workload z
+  <code>--env prod</code> dostaje skrót roli <code>prod</code> (np. <code>prj-prd-sklep</code>); istniejący cel podany nazwą (<code>pr-prod-sklep</code>) jest
+  rozpoznawany przez aliasy i zachowuje swoje nazwy (repozytoria, grupy, kontenery state'u). Wzorce nazw zasobów
+  możesz nadpisać kluczem <code>patterns</code> — klucze jak w <code>naming.yaml</code> modułu (np. <code>"container": "st-{env}-{name}-{type}"</code>,
+  opis: przewodnik project-vending, „Konwencje nazw”). Limit długości nazwy workloadu liczy się od najdłuższego
+  skrótu i prefiksu. Szablon pipeline'u, który przyjmuje tylko <code>prod/preprod/test/dev/lab</code> (wariant v4), nie przyjmie
+  innego skrótu — moduł to zgłasza.</li>
+<li><strong>platform-foundation</strong> rozpoznaje środowiska we wzorcach nazw modułów Terraform i w landing zone po skrótach
+  i aliasach konwencji (skróty z myślnikiem pomija — nie mieszczą się w nazwach zasobów Azure). Własna lista
+  <code>terraform_modules.environments</code> w pliku modułu nadal działa, z ostrzeżeniem. Nazwy wdrożonej landing zone się nie
+  zmieniają.</li>
 </ul>
+<h2 id="podgląd-i-zmiana">Podgląd i zmiana</h2>
+<p>GUI: <strong>Zarządzanie → Konwencja nazw</strong> — konwencja w użyciu, przykładowe nazwy dla każdego środowiska, sprawdzenie
+nazwy i zmiana pliku (podgląd nowych nazw, plik do Pull Requestu albo zapis, gdy repozytorium konfiguracji jest
+lokalnym katalogiem). CLI:</p>
+<pre><code class="language-bash">cloudtools config naming                      # konwencja i przykładowe nazwy
+cloudtools config naming --check pr-prod-sklep  # kod 0: zgodna albo rozpoznana, 1: spoza konwencji
+</code></pre>
 </article>
 <footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
 </div>
