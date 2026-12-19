@@ -1,0 +1,59 @@
+// naming.json — naming and environment convention shared by all CloudTools modules (permission-analyzer,
+// project-vending, platform-foundation). No file = the same values (CloudTools recommendation).
+// Only in the configuration repository — the workstation local file does not change it. See the manager
+// guide, “Naming convention”. A change applies to new resources; existing names are recognised through aliases.
+{
+  // JSON schema (editor hints): cloudtools config schema --out schemas
+  "$schema": "./schemas/naming.schema.json",
+  // File schema version. Do not change.
+  "schema_version": 1,
+  // Environments in promotion order. role — CloudTools role (lab, dev, test, preprod, prod): modules base prod
+  // protection and role restrictions on it; code — code written into new names (e.g. prd);
+  // aliases — other codes recognised in existing names (e.g. prod, live); label — GUI label.
+  // Several environments may share a role (e.g. sit and uat → test). Recommended codes: lab — lab, sandbox,
+  // sbx, poc, exp; dev — dev; test — test, qa, qat, sit, uat; preprod — preprod, pre-prod, stage, staging,
+  // stg, ppd; prod — prod, prd, live, liv, pro.
+  "environments": [
+    {
+      "role": "lab",
+      "code": "lab",
+      "aliases": []
+    },
+    {
+      "role": "dev",
+      "code": "dev",
+      "aliases": []
+    },
+    {
+      "role": "test",
+      "code": "test",
+      "aliases": []
+    },
+    {
+      "role": "preprod",
+      "code": "preprod",
+      "aliases": []
+    },
+    {
+      "role": "prod",
+      "code": "prod",
+      "aliases": []
+    }
+  ],
+  // Target kind → name prefix: gcp — GCP projects (pr-test-xyz), azure — subscriptions (sub-dev-shop).
+  // The project prefix can be e.g. prj or pro.
+  "prefixes": {
+    "gcp": "pr",
+    "azure": "sub"
+  },
+  // Target kind → prefixes recognised in existing names, e.g. {"gcp": ["pr"]} after switching to prj.
+  "prefix_aliases": {},
+  // Target name pattern (project ID, subscription name): fields {prefix}, {env}, {name}; {env} and {name} required.
+  "target": "{prefix}-{env}-{name}",
+  // Custom target regex instead of the one derived from target (groups (?P<env>…) and (?P<name>…),
+  // optionally (?P<prefix>…)); null — from target, environments and prefixes.
+  "target_regex": null,
+  // Resource name patterns (overrides of module defaults, e.g. "repo": "{prefix}-all-{name}-{type}");
+  // keys are described in the project-vending naming convention documentation.
+  "patterns": {}
+}

@@ -1,0 +1,59 @@
+// naming.json — konwencja nazw i środowisk wspólna dla wszystkich modułów CloudTools (permission-analyzer,
+// project-vending, platform-foundation). Brak pliku = te same wartości (rekomendacja CloudTools).
+// Plik tylko w repozytorium konfiguracji — plik lokalny stanowiska go nie zmienia. Opis: przewodnik
+// menedżera, „Konwencja nazw”. Zmiana dotyczy nowych zasobów; istniejące nazwy rozpoznaje się przez aliasy.
+{
+  // Schemat JSON (podpowiedzi w edytorze): cloudtools config schema --out schemas
+  "$schema": "./schemas/naming.schema.json",
+  // Wersja schematu pliku. Nie zmieniaj.
+  "schema_version": 1,
+  // Środowiska w kolejności promocji. role — rola CloudTools (lab, dev, test, preprod, prod): od niej zależy
+  // ochrona prod i ograniczenia ról w modułach; code — skrót wpisywany w nowe nazwy (np. prd);
+  // aliases — inne skróty rozpoznawane w istniejących nazwach (np. prod, live); label — opis w GUI.
+  // Kilka środowisk może mieć tę samą rolę (np. sit i uat → test). Rekomendowane skróty: lab — lab, sandbox,
+  // sbx, poc, exp; dev — dev; test — test, qa, qat, sit, uat; preprod — preprod, pre-prod, stage, staging,
+  // stg, ppd; prod — prod, prd, live, liv, pro.
+  "environments": [
+    {
+      "role": "lab",
+      "code": "lab",
+      "aliases": []
+    },
+    {
+      "role": "dev",
+      "code": "dev",
+      "aliases": []
+    },
+    {
+      "role": "test",
+      "code": "test",
+      "aliases": []
+    },
+    {
+      "role": "preprod",
+      "code": "preprod",
+      "aliases": []
+    },
+    {
+      "role": "prod",
+      "code": "prod",
+      "aliases": []
+    }
+  ],
+  // Rodzaj celu → prefiks nazw: gcp — projekty GCP (pr-test-xyz), azure — subskrypcje (sub-dev-sklep).
+  // Prefiks projektów może być np. prj albo pro.
+  "prefixes": {
+    "gcp": "pr",
+    "azure": "sub"
+  },
+  // Rodzaj celu → prefiksy rozpoznawane w istniejących nazwach, np. {"gcp": ["pr"]} po zmianie na prj.
+  "prefix_aliases": {},
+  // Wzorzec nazwy celu (ID projektu, nazwa subskrypcji): pola {prefix}, {env}, {name}; {env} i {name} wymagane.
+  "target": "{prefix}-{env}-{name}",
+  // Własne wyrażenie regularne celu zamiast wyprowadzanego z target (grupy (?P<env>…) i (?P<name>…),
+  // opcjonalnie (?P<prefix>…)); null — z target, environments i prefixes.
+  "target_regex": null,
+  // Wzorce nazw zasobów (nadpisania wartości domyślnych modułów, np. "repo": "{prefix}-all-{name}-{type}");
+  // klucze opisuje dokumentacja konwencji nazw project-vending.
+  "patterns": {}
+}

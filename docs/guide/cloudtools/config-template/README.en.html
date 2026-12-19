@@ -44,7 +44,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <body>
 <div class="wrap">
 <header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../../index.en.html">All parts</a><a href="../../../#en">Installation</a><a href="../config-template/README.html">Polski</a></nav></header>
-<aside><h2>CloudTools — manager</h2><ul><li><a href="../index.en.html">CloudTools — step-by-step start</a></li><li><a class="on" href="../config-template/README.en.html">CloudTools configuration repository template</a></li><li><a href="../configuration-examples.en.html">CloudTools configuration by example</a></li><li><a href="../pipelines.en.html">CloudTools in pipelines (Azure DevOps and GitHub Actions)</a></li></ul></aside>
+<aside><h2>CloudTools — manager</h2><ul><li><a href="../index.en.html">CloudTools — step-by-step start</a></li><li><a class="on" href="../config-template/README.en.html">CloudTools configuration repository template</a></li><li><a href="../configuration-examples.en.html">CloudTools configuration by example</a></li><li><a href="../naming-convention.en.html">Naming and environment convention</a></li><li><a href="../pipelines.en.html">CloudTools in pipelines (Azure DevOps and GitHub Actions)</a></li></ul></aside>
 <article>
 <h1 id="cloudtools-configuration-repository-template">CloudTools configuration repository template</h1>
 <p><a href="README.html">Polski</a></p>
@@ -64,6 +64,11 @@ workstation and pipeline reads it at start; a change = a Pull Request. This is s
 <td><code>cloudtools.json</code></td>
 <td>shared settings: environments (Entra ID tenant, GCP organization, Azure DevOps organization), code platform, channel and pinned versions, local file locks, technical account registry</td>
 <td><a href="cloudtools.json"><code>cloudtools.json</code></a> — to copy; <a href="cloudtools.en.jsonc"><code>cloudtools.en.jsonc</code></a> / <a href="cloudtools.jsonc"><code>cloudtools.jsonc</code></a> — with a description of every option</td>
+</tr>
+<tr>
+<td><code>naming.json</code></td>
+<td>naming and environment convention shared by all modules: environment codes with role and aliases, project and subscription prefixes, name pattern (<a href="../naming-convention.en.html">naming convention</a>); no file — the CloudTools recommendation</td>
+<td><a href="naming.json"><code>naming.json</code></a>; <a href="naming.jsonc"><code>naming.jsonc</code></a> / <a href="naming.en.jsonc"><code>naming.en.jsonc</code></a> — with a description of every option</td>
 </tr>
 <tr>
 <td><code>modules/permission-analyzer.json</code></td>

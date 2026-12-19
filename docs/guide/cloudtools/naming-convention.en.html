@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naming and environment convention — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../index.en.html">All parts</a><a href="../../#en">Installation</a><a href="naming-convention.html">Polski</a></nav></header>
+<aside><h2>CloudTools — manager</h2><ul><li><a href="index.en.html">CloudTools — step-by-step start</a></li><li><a href="config-template/README.en.html">CloudTools configuration repository template</a></li><li><a href="configuration-examples.en.html">CloudTools configuration by example</a></li><li><a class="on" href="naming-convention.en.html">Naming and environment convention</a></li><li><a href="pipelines.en.html">CloudTools in pipelines (Azure DevOps and GitHub Actions)</a></li></ul></aside>
+<article>
+<h1 id="naming-and-environment-convention">Naming and environment convention</h1>
+<p><a href="naming-convention.html">Polski</a></p>
+<p>The naming convention (environment codes, project prefix, name pattern) is set <strong>once, in the configuration
+repository</strong>: the <code>naming.json</code> file next to <code>cloudtools.json</code>. All modules use it, so the same project name means the
+same thing in each of them. Without the file, the CloudTools recommendation below applies. You can change any value.</p>
+<p>Template with a description of every option: <a href="config-template/naming.json"><code>naming.json</code></a>,
+<a href="config-template/naming.en.jsonc"><code>naming.en.jsonc</code></a>. Check it with <code>cloudtools config validate</code>; editor hints come
+from <code>cloudtools config schema --out schemas</code>.</p>
+<h2 id="default-recommendation">Default (recommendation)</h2>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Default</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>environments (roles and codes)</td>
+<td><code>lab</code>, <code>dev</code>, <code>test</code>, <code>preprod</code>, <code>prod</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>GCP project prefix</td>
+<td><code>pr</code></td>
+<td><code>pr-test-xyz-02</code></td>
+</tr>
+<tr>
+<td>Azure subscription prefix</td>
+<td><code>sub</code></td>
+<td><code>sub-dev-shop</code></td>
+</tr>
+<tr>
+<td>target name pattern</td>
+<td><code>{prefix}-{env}-{name}</code></td>
+<td>prefix, environment code, workload name</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-it-works">How it works</h2>
+<ul>
+<li>An environment <strong>role</strong> is one of five: <code>lab</code>, <code>dev</code>, <code>test</code>, <code>preprod</code>, <code>prod</code>. Module behaviour depends on the
+  role, e.g. production protection (<code>guardrails.proposal_protected_envs: ["prod"]</code> in permission-analyzer) and role
+  restrictions (<code>roles/editor</code> only on <code>lab</code> and <code>dev</code>). Module settings accept a role or a code.</li>
+<li>The <strong>code</strong> is written into new names, e.g. <code>prd</code>.</li>
+<li><strong>Aliases</strong> are other codes recognised in existing names, e.g. <code>prod</code> after switching to <code>prd</code>.</li>
+<li>Several environments may share <strong>one role</strong>, e.g. <code>sit</code> and <code>uat</code> both have the role <code>test</code>.</li>
+<li><strong>Prefixes</strong> are set per target kind: <code>gcp</code> (projects) and <code>azure</code> (subscriptions). Put former prefixes in
+  <code>prefix_aliases</code> so that existing projects are still recognised.</li>
+<li>The <strong>pattern</strong> (<code>target</code>) is built from the fields <code>{prefix}</code>, <code>{env}</code> and <code>{name}</code>. You can change their order
+  and separators, e.g. <code>{env}-{prefix}-{name}</code>. When a pattern is not enough, set your own regular expression in
+  <code>target_regex</code> (groups <code>env</code> and <code>name</code>, optionally <code>prefix</code>).</li>
+</ul>
+<p>The convention is <strong>central only</strong>: the workstation local file does not change it. <strong>A change applies to new
+resources</strong> — CloudTools does not rename deployed projects, repositories or groups. Existing names are recognised
+when their code and prefix are among the convention's codes, aliases and prefixes.</p>
+<h2 id="recommended-codes">Recommended codes</h2>
+<p>The current codes are a recommendation. Organisations also use these:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Default</th>
+<th>Other common codes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lab</td>
+<td><code>lab</code></td>
+<td><code>sandbox</code>, <code>sbx</code> (sandbox), <code>poc</code>, <code>exp</code></td>
+</tr>
+<tr>
+<td>dev</td>
+<td><code>dev</code></td>
+<td><code>development</code>, <code>dv</code></td>
+</tr>
+<tr>
+<td>test</td>
+<td><code>test</code></td>
+<td><code>qa</code>, <code>qat</code> (QA / test), <code>sit</code>, <code>uat</code>, <code>tst</code></td>
+</tr>
+<tr>
+<td>preprod</td>
+<td><code>preprod</code></td>
+<td><code>pre-prod</code>, <code>stage</code>, <code>staging</code>, <code>stg</code> (staging), <code>ppd</code></td>
+</tr>
+<tr>
+<td>prod</td>
+<td><code>prod</code></td>
+<td><code>prd</code>, <code>live</code>, <code>liv</code> (live), <code>pro</code></td>
+</tr>
+</tbody>
+</table>
+<p>Project prefix: <code>pr</code> (default), <code>prj</code>, <code>pro</code> or any other. Codes and prefixes use lowercase letters, digits and
+single hyphens. One code cannot belong to two environments.</p>
+<p>Tips:
+- Short codes of equal length (<code>prd</code>, <code>stg</code>, <code>uat</code>) leave more characters for the workload name. A GCP project ID
+  has at most 30 characters.
+- When you change a code or a prefix, add the old value to the aliases. Otherwise existing projects disappear from
+  analyses and <code>-iam</code> repositories.
+- Always keep the <code>prod</code> role — production protection depends on it.</p>
+<h2 id="examples">Examples</h2>
+<p>Short codes and the <code>prj</code> prefix; former names (<code>pr-prod-…</code>, <code>pr-test-…</code>) are still recognised:</p>
+<pre><code class="language-json">{
+  &quot;environments&quot;: [
+    {&quot;role&quot;: &quot;lab&quot;, &quot;code&quot;: &quot;sbx&quot;, &quot;aliases&quot;: [&quot;lab&quot;, &quot;sandbox&quot;]},
+    {&quot;role&quot;: &quot;dev&quot;, &quot;code&quot;: &quot;dev&quot;},
+    {&quot;role&quot;: &quot;test&quot;, &quot;code&quot;: &quot;tst&quot;, &quot;aliases&quot;: [&quot;test&quot;]},
+    {&quot;role&quot;: &quot;preprod&quot;, &quot;code&quot;: &quot;stg&quot;, &quot;aliases&quot;: [&quot;preprod&quot;]},
+    {&quot;role&quot;: &quot;prod&quot;, &quot;code&quot;: &quot;prd&quot;, &quot;aliases&quot;: [&quot;prod&quot;, &quot;live&quot;], &quot;label&quot;: &quot;Production&quot;}
+  ],
+  &quot;prefixes&quot;: {&quot;gcp&quot;: &quot;prj&quot;, &quot;azure&quot;: &quot;sub&quot;},
+  &quot;prefix_aliases&quot;: {&quot;gcp&quot;: [&quot;pr&quot;]}
+}
+</code></pre>
+<p>Two test environments (<code>sit</code> and <code>uat</code> both have the role <code>test</code>, so the same rules apply to them):</p>
+<pre><code class="language-json">{
+  &quot;environments&quot;: [
+    {&quot;role&quot;: &quot;dev&quot;, &quot;code&quot;: &quot;dev&quot;},
+    {&quot;role&quot;: &quot;test&quot;, &quot;code&quot;: &quot;sit&quot;},
+    {&quot;role&quot;: &quot;test&quot;, &quot;code&quot;: &quot;uat&quot;},
+    {&quot;role&quot;: &quot;preprod&quot;, &quot;code&quot;: &quot;pre-prod&quot;},
+    {&quot;role&quot;: &quot;prod&quot;, &quot;code&quot;: &quot;prod&quot;}
+  ]
+}
+</code></pre>
+<p>Environment first:</p>
+<pre><code class="language-json">{
+  &quot;target&quot;: &quot;{env}-{prefix}-{name}&quot;,
+  &quot;prefixes&quot;: {&quot;gcp&quot;: &quot;gcp&quot;, &quot;azure&quot;: &quot;az&quot;}
+}
+</code></pre>
+<p>Result of the first example:</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Role</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prj-prd-shop</code></td>
+<td>prod</td>
+<td>new production project</td>
+</tr>
+<tr>
+<td><code>pr-prod-shop</code></td>
+<td>prod</td>
+<td>existing project (former prefix and alias) — recognised</td>
+</tr>
+<tr>
+<td><code>prj-tst-shop</code></td>
+<td>test</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>prj-qa-shop</code></td>
+<td>—</td>
+<td><code>qa</code> is not in the convention, so the name is outside the convention</td>
+</tr>
+</tbody>
+</table>
+<h2 id="modules">Modules</h2>
+<ul>
+<li><strong>permission-analyzer</strong> splits project IDs by the convention (prefix, environment, name → <code>-iam</code> repository and
+  environment folder). It also builds the proposal target project from it (<code>analyzer.proposal_target_env: prod</code> gives
+  the code of the <code>prod</code> role, e.g. <code>prd</code>) and checks protected environments and role restrictions by role. The
+  former <code>iam_repositories.project_pattern</code> in the module file still works, with a warning.</li>
+<li><strong>project-vending</strong> and <strong>platform-foundation</strong> still use their own name patterns. They will move to <code>naming.json</code>
+  in the next version.</li>
+</ul>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

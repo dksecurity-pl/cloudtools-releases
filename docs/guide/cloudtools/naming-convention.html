@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konwencja nazw i środowisk — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Dokumentacja · dksecurity.pl</span><nav><a href="../index.html">Wszystkie części</a><a href="../../#pl">Instalacja</a><a href="naming-convention.en.html">English</a></nav></header>
+<aside><h2>CloudTools — menedżer</h2><ul><li><a href="index.html">CloudTools — start krok po kroku</a></li><li><a href="config-template/README.html">Szablon repozytorium konfiguracji CloudTools</a></li><li><a href="configuration-examples.html">Konfiguracja CloudTools na przykładach</a></li><li><a class="on" href="naming-convention.html">Konwencja nazw i środowisk</a></li><li><a href="pipelines.html">CloudTools w pipeline&#x27;ach (Azure DevOps i GitHub Actions)</a></li></ul></aside>
+<article>
+<h1 id="konwencja-nazw-i-środowisk">Konwencja nazw i środowisk</h1>
+<p><a href="naming-convention.en.html">English</a></p>
+<p>Konwencję nazw (skróty środowisk, prefiks projektów, wzorzec nazwy) ustala się <strong>raz, w repozytorium konfiguracji</strong>:
+plik <code>naming.json</code> obok <code>cloudtools.json</code>. Korzystają z niej wszystkie moduły — ta sama nazwa projektu znaczy to samo
+w każdym z nich. Bez pliku obowiązuje rekomendacja CloudTools, opisana niżej. Każdą wartość możesz zmienić.</p>
+<p>Szablon z opisem każdej opcji: <a href="config-template/naming.json"><code>naming.json</code></a>,
+<a href="config-template/naming.jsonc"><code>naming.jsonc</code></a>. Sprawdzenie: <code>cloudtools config validate</code>, a podpowiedzi w edytorze
+daje <code>cloudtools config schema --out schemas</code>.</p>
+<h2 id="ustawienie-domyślne-rekomendacja">Ustawienie domyślne (rekomendacja)</h2>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Wartość domyślna</th>
+<th>Przykład</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>środowiska (role i skróty)</td>
+<td><code>lab</code>, <code>dev</code>, <code>test</code>, <code>preprod</code>, <code>prod</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>prefiks projektów GCP</td>
+<td><code>pr</code></td>
+<td><code>pr-test-xyz-02</code></td>
+</tr>
+<tr>
+<td>prefiks subskrypcji Azure</td>
+<td><code>sub</code></td>
+<td><code>sub-dev-sklep</code></td>
+</tr>
+<tr>
+<td>wzorzec nazwy celu</td>
+<td><code>{prefix}-{env}-{name}</code></td>
+<td>prefiks, skrót środowiska, nazwa workloadu</td>
+</tr>
+</tbody>
+</table>
+<h2 id="jak-to-działa">Jak to działa</h2>
+<ul>
+<li><strong>Rola</strong> środowiska to jedna z pięciu: <code>lab</code>, <code>dev</code>, <code>test</code>, <code>preprod</code>, <code>prod</code>. Od roli zależą zachowania modułów,
+  np. ochrona produkcji (<code>guardrails.proposal_protected_envs: ["prod"]</code> w permission-analyzer) i ograniczenia ról
+  (<code>roles/editor</code> tylko na <code>lab</code> i <code>dev</code>). W ustawieniach modułów możesz podać rolę albo skrót.</li>
+<li><strong>Skrót</strong> (<code>code</code>) jest wpisywany w nowe nazwy, np. <code>prd</code>.</li>
+<li><strong>Aliasy</strong> (<code>aliases</code>) to inne skróty, rozpoznawane w istniejących nazwach, np. <code>prod</code> po przejściu na <code>prd</code>.</li>
+<li>Kilka środowisk może mieć <strong>tę samą rolę</strong>, np. <code>sit</code> i <code>uat</code> — oba mają rolę <code>test</code>.</li>
+<li><strong>Prefiksy</strong> (<code>prefixes</code>) ustawia się dla rodzaju celu: <code>gcp</code> (projekty) i <code>azure</code> (subskrypcje). Dawne prefiksy
+  wpisz do <code>prefix_aliases</code> — wtedy istniejące projekty są nadal rozpoznawane.</li>
+<li><strong>Wzorzec</strong> (<code>target</code>) składa się z pól <code>{prefix}</code>, <code>{env}</code> i <code>{name}</code>. Możesz zmienić kolejność i separatory,
+  np. <code>{env}-{prefix}-{name}</code>. Gdy wzorzec nie wystarcza, ustaw własne wyrażenie regularne <code>target_regex</code>
+  (grupy <code>env</code> i <code>name</code>, opcjonalnie <code>prefix</code>).</li>
+</ul>
+<p>Konwencja jest <strong>tylko centralna</strong>: plik lokalny stanowiska jej nie zmienia. <strong>Zmiana dotyczy nowych zasobów</strong> —
+CloudTools nie zmienia nazw wdrożonych projektów, repozytoriów ani grup. Istniejące nazwy są rozpoznawane, gdy ich
+skrót i prefiks są wśród skrótów, aliasów i prefiksów konwencji.</p>
+<h2 id="rekomendowane-skróty">Rekomendowane skróty</h2>
+<p>Obecne oznaczenia są rekomendacją. W organizacjach spotyka się też takie:</p>
+<table>
+<thead>
+<tr>
+<th>Rola</th>
+<th>Domyślnie</th>
+<th>Inne spotykane oznaczenia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lab</td>
+<td><code>lab</code></td>
+<td><code>sandbox</code>, <code>sbx</code> (sandbox), <code>poc</code>, <code>exp</code></td>
+</tr>
+<tr>
+<td>dev</td>
+<td><code>dev</code></td>
+<td><code>development</code>, <code>dv</code></td>
+</tr>
+<tr>
+<td>test</td>
+<td><code>test</code></td>
+<td><code>qa</code>, <code>qat</code> (QA / test), <code>sit</code>, <code>uat</code>, <code>tst</code></td>
+</tr>
+<tr>
+<td>preprod</td>
+<td><code>preprod</code></td>
+<td><code>pre-prod</code>, <code>stage</code>, <code>staging</code>, <code>stg</code> (staging), <code>ppd</code></td>
+</tr>
+<tr>
+<td>prod</td>
+<td><code>prod</code></td>
+<td><code>prd</code>, <code>live</code>, <code>liv</code> (live), <code>pro</code></td>
+</tr>
+</tbody>
+</table>
+<p>Prefiks projektów: <code>pr</code> (domyślnie), <code>prj</code>, <code>pro</code> albo dowolny inny. Skróty i prefiksy składają się z małych liter,
+cyfr i pojedynczych myślników. Skrót nie może być w dwóch środowiskach naraz.</p>
+<p>Wskazówki:
+- Skróty krótkie i jednej długości (<code>prd</code>, <code>stg</code>, <code>uat</code>) zostawiają więcej znaków na nazwę workloadu. ID projektu
+  GCP ma najwyżej 30 znaków.
+- Przy zmianie skrótu albo prefiksu dopisz dawną wartość do aliasów. Bez tego istniejących projektów nie będzie
+  w analizach i repozytoriach <code>-iam</code>.
+- Rolę <code>prod</code> miej zawsze — od niej zależy ochrona produkcji.</p>
+<h2 id="przykłady">Przykłady</h2>
+<p>Krótkie skróty i prefiks <code>prj</code>; dawne nazwy (<code>pr-prod-…</code>, <code>pr-test-…</code>) są nadal rozpoznawane:</p>
+<pre><code class="language-json">{
+  &quot;environments&quot;: [
+    {&quot;role&quot;: &quot;lab&quot;, &quot;code&quot;: &quot;sbx&quot;, &quot;aliases&quot;: [&quot;lab&quot;, &quot;sandbox&quot;]},
+    {&quot;role&quot;: &quot;dev&quot;, &quot;code&quot;: &quot;dev&quot;},
+    {&quot;role&quot;: &quot;test&quot;, &quot;code&quot;: &quot;tst&quot;, &quot;aliases&quot;: [&quot;test&quot;]},
+    {&quot;role&quot;: &quot;preprod&quot;, &quot;code&quot;: &quot;stg&quot;, &quot;aliases&quot;: [&quot;preprod&quot;]},
+    {&quot;role&quot;: &quot;prod&quot;, &quot;code&quot;: &quot;prd&quot;, &quot;aliases&quot;: [&quot;prod&quot;, &quot;live&quot;], &quot;label&quot;: &quot;Produkcja&quot;}
+  ],
+  &quot;prefixes&quot;: {&quot;gcp&quot;: &quot;prj&quot;, &quot;azure&quot;: &quot;sub&quot;},
+  &quot;prefix_aliases&quot;: {&quot;gcp&quot;: [&quot;pr&quot;]}
+}
+</code></pre>
+<p>Dwa środowiska testowe (<code>sit</code> i <code>uat</code> — oba mają rolę <code>test</code>, więc obowiązują je te same zasady):</p>
+<pre><code class="language-json">{
+  &quot;environments&quot;: [
+    {&quot;role&quot;: &quot;dev&quot;, &quot;code&quot;: &quot;dev&quot;},
+    {&quot;role&quot;: &quot;test&quot;, &quot;code&quot;: &quot;sit&quot;},
+    {&quot;role&quot;: &quot;test&quot;, &quot;code&quot;: &quot;uat&quot;},
+    {&quot;role&quot;: &quot;preprod&quot;, &quot;code&quot;: &quot;pre-prod&quot;},
+    {&quot;role&quot;: &quot;prod&quot;, &quot;code&quot;: &quot;prod&quot;}
+  ]
+}
+</code></pre>
+<p>Środowisko na początku nazwy:</p>
+<pre><code class="language-json">{
+  &quot;target&quot;: &quot;{env}-{prefix}-{name}&quot;,
+  &quot;prefixes&quot;: {&quot;gcp&quot;: &quot;gcp&quot;, &quot;azure&quot;: &quot;az&quot;}
+}
+</code></pre>
+<p>Wynik pierwszego przykładu:</p>
+<table>
+<thead>
+<tr>
+<th>Nazwa</th>
+<th>Rola</th>
+<th>Uwagi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prj-prd-sklep</code></td>
+<td>prod</td>
+<td>nowy projekt produkcyjny</td>
+</tr>
+<tr>
+<td><code>pr-prod-sklep</code></td>
+<td>prod</td>
+<td>istniejący projekt (stary prefiks i alias) — rozpoznany</td>
+</tr>
+<tr>
+<td><code>prj-tst-sklep</code></td>
+<td>test</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>prj-qa-sklep</code></td>
+<td>—</td>
+<td><code>qa</code> nie jest w konwencji, więc nazwa jest spoza konwencji</td>
+</tr>
+</tbody>
+</table>
+<h2 id="moduły">Moduły</h2>
+<ul>
+<li><strong>permission-analyzer</strong> rozkłada ID projektu według konwencji (prefiks, środowisko, nazwa → repozytorium <code>-iam</code>
+  i folder środowiska). Według niej buduje też projekt docelowy propozycji (<code>analyzer.proposal_target_env: prod</code>
+  daje skrót roli <code>prod</code>, np. <code>prd</code>) i sprawdza środowiska chronione oraz ograniczenia ról po roli. Dawne
+  <code>iam_repositories.project_pattern</code> w pliku modułu nadal działa, ale z ostrzeżeniem.</li>
+<li><strong>project-vending</strong> i <strong>platform-foundation</strong> używają na razie własnych wzorców nazw. Przejdą na <code>naming.json</code>
+  w kolejnej wersji.</li>
+</ul>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

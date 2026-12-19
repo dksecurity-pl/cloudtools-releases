@@ -1,0 +1,39 @@
+{
+  "$schema": "./schemas/naming.schema.json",
+  "schema_version": 1,
+  "environments": [
+    {
+      "role": "lab",
+      "code": "lab",
+      "aliases": []
+    },
+    {
+      "role": "dev",
+      "code": "dev",
+      "aliases": []
+    },
+    {
+      "role": "test",
+      "code": "test",
+      "aliases": []
+    },
+    {
+      "role": "preprod",
+      "code": "preprod",
+      "aliases": []
+    },
+    {
+      "role": "prod",
+      "code": "prod",
+      "aliases": []
+    }
+  ],
+  "prefixes": {
+    "gcp": "pr",
+    "azure": "sub"
+  },
+  "prefix_aliases": {},
+  "target": "{prefix}-{env}-{name}",
+  "target_regex": null,
+  "patterns": {}
+}
