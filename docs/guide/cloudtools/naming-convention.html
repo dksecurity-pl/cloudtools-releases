@@ -217,14 +217,21 @@ cyfr i pojedynczych myślników. Skrót nie może być w dwóch środowiskach na
 <li><strong>permission-analyzer</strong> rozkłada ID projektu według konwencji (prefiks, środowisko, nazwa → repozytorium <code>-iam</code>
   i folder środowiska). Według niej buduje też projekt docelowy propozycji (<code>analyzer.proposal_target_env: prod</code>
   daje skrót roli <code>prod</code>, np. <code>prd</code>) i sprawdza środowiska chronione oraz ograniczenia ról po roli. Dawne
-  <code>iam_repositories.project_pattern</code> w pliku modułu nadal działa, ale z ostrzeżeniem.</li>
+  <code>iam_repositories.project_pattern</code> w pliku modułu nadal działa, ale z ostrzeżeniem. Repozytoria <code>-iam</code> folderów GCP
+  mają nazwę z nazwy folderu według wzorca <code>patterns.folder_repo</code> (w permission-analyzer do 0.2.0b27 domyślnie
+  <code>{prefix}-folder-{folder_name}-iam</code>). Repozytoria folderów zakłada project-vending z domyślnym wzorcem
+  <code>{folder_name}-iam</code> — dopóki permission-analyzer ma inny domyślny wzorzec, ustaw w <code>naming.json</code>
+  <code>"patterns": {"folder_repo": "{folder_name}-iam"}</code>, żeby oba moduły używały tego samego repozytorium.</li>
 <li><strong>project-vending</strong> bierze z konwencji skróty środowisk, prefiksy i wzorzec nazwy celu. Nowy workload z
   <code>--env prod</code> dostaje skrót roli <code>prod</code> (np. <code>prj-prd-sklep</code>); istniejący cel podany nazwą (<code>pr-prod-sklep</code>) jest
   rozpoznawany przez aliasy i zachowuje swoje nazwy (repozytoria, grupy, kontenery state'u). Wzorce nazw zasobów
   możesz nadpisać kluczem <code>patterns</code> — klucze jak w <code>naming.yaml</code> modułu (np. <code>"container": "st-{env}-{name}-{type}"</code>,
   opis: przewodnik project-vending, „Konwencje nazw”). Limit długości nazwy workloadu liczy się od najdłuższego
   skrótu i prefiksu. Szablon pipeline'u, który przyjmuje tylko <code>prod/preprod/test/dev/lab</code> (wariant v4), nie przyjmie
-  innego skrótu — moduł to zgłasza.</li>
+  innego skrótu — moduł to zgłasza. Dla projektu GCP z typem <code>iam</code> project-vending zakłada też repozytorium <code>-iam</code>
+  folderu nadrzędnego: folder <code>{env}-{name}</code> (<code>patterns.folder_name</code>, np. <code>dev-aaa-01</code>), repozytorium
+  <code>{folder_name}-iam</code> (<code>patterns.folder_repo</code>), pipeline <code>deploy-{folder_name}-folder-iam</code> (<code>patterns.folder_pipeline</code>),
+  konto <code>sa-{folder_name}-fld@&lt;projekt kont folderów&gt;</code> (<code>patterns.folder_gcp_service_account</code>).</li>
 <li><strong>platform-foundation</strong> rozpoznaje środowiska we wzorcach nazw modułów Terraform i w landing zone po skrótach
   i aliasach konwencji (skróty z myślnikiem pomija — nie mieszczą się w nazwach zasobów Azure). Własna lista
   <code>terraform_modules.environments</code> w pliku modułu nadal działa, z ostrzeżeniem. Nazwy wdrożonej landing zone się nie

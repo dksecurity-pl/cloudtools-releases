@@ -181,6 +181,12 @@ z obszarem administratora (Entra ID, Azure DevOps, Azure, GCP, GitHub).</p>
 <li><strong>Załóż</strong> — CloudTools wykonuje brakujący element Twoim kontem (po potwierdzeniu), gdy masz uprawnienia.</li>
 <li><strong>Skrypty dla administratorów</strong> — <code>cloudtools ready --script &lt;obszar&gt;</code> (bash) albo <code>--shell ps</code> (PowerShell): każdy
   administrator uruchamia skrypt swojego obszaru. Skrypty tylko tworzą (istniejące elementy pomijają), bez haseł i kluczy.</li>
+<li><strong>Zakres skryptów = moduły z licencji.</strong> Skrypty zawierają wszystko, czego potrzebują zainstalowane moduły z Twojej
+  licencji: konta, role i uprawnienia, API, federację, repozytoria i pipeline'y. Konto potrzebne kilku modułom powstaje
+  raz; każdy moduł dopisuje do niego tylko swoje uprawnienia. Nagłówek skryptu mówi, które moduły obejmuje.</li>
+<li><strong>Dokupiony moduł:</strong> po wgraniu nowej licencji i instalacji modułu „Gotowość” pokazuje tylko to, czego brakuje
+  (moduł z licencji, ale niezainstalowany — też jako brak). Wygeneruj skrypty ponownie: sprawdzają, co już jest,
+  i dodają tylko brakujące uprawnienia do istniejących kont.</li>
 </ul>
 <p>Wymaganie spełnione = zielone. Stan „nie wiadomo” zwykle znaczy, że nie jesteś zalogowany (<code>az login</code>, <code>gcloud auth login</code>).</p>
 <h2 id="7-pipeline-platformy-tylko-tryb-pipeline">7. Pipeline platformy (tylko tryb pipeline)</h2>

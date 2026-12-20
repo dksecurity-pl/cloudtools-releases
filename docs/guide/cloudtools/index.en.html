@@ -181,6 +181,12 @@ federation, with the administrator area (Entra ID, Azure DevOps, Azure, GCP, Git
 <li><strong>Create</strong> — CloudTools creates the missing item with your account (after confirmation), when you have the permissions.</li>
 <li><strong>Scripts for administrators</strong> — <code>cloudtools ready --script &lt;area&gt;</code> (bash) or <code>--shell ps</code> (PowerShell): each
   administrator runs the script of their area. Scripts only create (existing items are skipped), no passwords or keys.</li>
+<li><strong>Scripts cover the licensed modules.</strong> The scripts contain everything the installed modules of your license need:
+  accounts, roles and permissions, APIs, federation, repositories and pipelines. An account needed by several modules
+  is created once; each module only adds its own permissions to it. The script header lists the modules it covers.</li>
+<li><strong>An added module:</strong> after uploading the new license and installing the module, "Readiness" shows only what is
+  missing (a licensed module that is not installed — also as missing). Generate the scripts again: they check what
+  already exists and add only the missing permissions to the existing accounts.</li>
 </ul>
 <p>A met requirement is green. "Unknown" usually means you are not signed in (<code>az login</code>, <code>gcloud auth login</code>).</p>
 <h2 id="7-platform-pipeline-pipeline-mode-only">7. Platform pipeline (pipeline mode only)</h2>

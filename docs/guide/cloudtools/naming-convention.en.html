@@ -217,14 +217,22 @@ single hyphens. One code cannot belong to two environments.</p>
 <li><strong>permission-analyzer</strong> splits project IDs by the convention (prefix, environment, name → <code>-iam</code> repository and
   environment folder). It also builds the proposal target project from it (<code>analyzer.proposal_target_env: prod</code> gives
   the code of the <code>prod</code> role, e.g. <code>prd</code>) and checks protected environments and role restrictions by role. The
-  former <code>iam_repositories.project_pattern</code> in the module file still works, with a warning.</li>
+  former <code>iam_repositories.project_pattern</code> in the module file still works, with a warning. GCP folder <code>-iam</code>
+  repositories are named from the folder name with the <code>patterns.folder_repo</code> pattern (in permission-analyzer up to
+  0.2.0b27 the default is <code>{prefix}-folder-{folder_name}-iam</code>). project-vending creates folder repositories with the
+  default <code>{folder_name}-iam</code> pattern — while permission-analyzer has a different default, set
+  <code>"patterns": {"folder_repo": "{folder_name}-iam"}</code> in <code>naming.json</code> so both modules use the same repository.</li>
 <li><strong>project-vending</strong> takes environment codes, prefixes and the target name pattern from the convention. A new workload
   with <code>--env prod</code> gets the code of the <code>prod</code> role (e.g. <code>prj-prd-shop</code>); an existing target given by name
   (<code>pr-prod-shop</code>) is recognised through aliases and keeps its names (repositories, groups, state containers). Resource
   name patterns can be overridden with <code>patterns</code> — keys as in the module's <code>naming.yaml</code> (e.g.
   <code>"container": "st-{env}-{name}-{type}"</code>, see the project-vending guide, "Naming conventions"). The workload name
   length limit is computed from the longest code and prefix. A pipeline template that accepts only
-  <code>prod/preprod/test/dev/lab</code> (variant v4) does not accept another code — the module reports it.</li>
+  <code>prod/preprod/test/dev/lab</code> (variant v4) does not accept another code — the module reports it. For a GCP project with the <code>iam</code> type
+  project-vending also creates the <code>-iam</code> repository of the parent folder: folder <code>{env}-{name}</code>
+  (<code>patterns.folder_name</code>, e.g. <code>dev-aaa-01</code>), repository <code>{folder_name}-iam</code> (<code>patterns.folder_repo</code>), pipeline
+  <code>deploy-{folder_name}-folder-iam</code> (<code>patterns.folder_pipeline</code>), account <code>sa-{folder_name}-fld@&lt;folder accounts
+  project&gt;</code> (<code>patterns.folder_gcp_service_account</code>).</li>
 <li><strong>platform-foundation</strong> recognises environments in Terraform module name patterns and in the landing zone by the
   convention codes and aliases (hyphenated codes are skipped — they do not fit Azure resource names). An own
   <code>terraform_modules.environments</code> list in the module file still works, with a warning. Deployed landing zone names
