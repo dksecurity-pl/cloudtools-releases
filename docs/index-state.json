@@ -279,6 +279,38 @@
       "part": "cloudtools-core",
       "version": "1.5.0",
       "yanked": false
+    },
+    {
+      "file": "cloudtools_core-1.6.0-cp312-cp312-manylinux_2_35_x86_64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/cloudtools-core-v1.6.0/cloudtools_core-1.6.0-cp312-cp312-manylinux_2_35_x86_64.whl",
+      "sha256": "1725bb78c0d8063027064d84b9a79677e1f758f892861c8ba6f41e313095b501",
+      "part": "cloudtools-core",
+      "version": "1.6.0",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools_core-1.6.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/cloudtools-core-v1.6.0/cloudtools_core-1.6.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "sha256": "ec3aad24cc12fc9a7769d8cc0ed29cc0b3320589547574a55b5c36656fff4958",
+      "part": "cloudtools-core",
+      "version": "1.6.0",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools_core-1.6.0-cp312-cp312-win_arm64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/cloudtools-core-v1.6.0/cloudtools_core-1.6.0-cp312-cp312-win_arm64.whl",
+      "sha256": "72222ca6661d239ade71d8bbd0d8de40e400388c6ae32da66a8b8a1a3e97e9a9",
+      "part": "cloudtools-core",
+      "version": "1.6.0",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools_core-1.6.0-cp312-cp312-win_amd64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/cloudtools-core-v1.6.0/cloudtools_core-1.6.0-cp312-cp312-win_amd64.whl",
+      "sha256": "9acdcb5bfe3d62ffb4ccef5d58dd0aa577a1185950460f77d9a03ad36ed2f0a4",
+      "part": "cloudtools-core",
+      "version": "1.6.0",
+      "yanked": false
     }
   ],
   "cloudtools": [
