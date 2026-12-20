@@ -78,13 +78,23 @@
     // apply approvers with approval: manual (Azure DevOps) (values: list of UPNs / Azure DevOps groups ([Project]\\Group))
     "approvers": [],
     // Phase 7: pipeline variants (Azure DevOps, templates/pipelines/catalog.yaml: deploy-v4, deploy-cloud-tools, state-management) and workflow variants (GitHub, templates/workflows/catalog.yaml: deploy) created by default in each repository. Variants of the same group (deploy) are mutually exclusive: a drop-down in the GUI; the others (e.g. state-management) are checkboxes, any number. A variant that does not match the target (e.g. deploy-v4 with state in GCS) is replaced by the default matching variant of its group. The old ID deploy = the default variant of the deploy group. Each variant is a separate file in the repository and (Azure DevOps) a separate pipeline definition with authorizations. For a request: --pipelines deploy-v4,state-management or --pipelines iam=deploy-cloud-tools, in the request file pipelines. A new variant: a catalog entry + a template (your own templates_dir), no code changes (repo-template.en.md) (values: list of IDs from the catalog)
-    "variants": []
+    "variants": [],
+    // Folder repository: GCP project of the pipeline accounts of folder -iam repositories (sa-<folder>-fld@<project>) — outside the workload folders, e.g. the platform project (an account in a project inside the folder would give the project owner access to the folder's deny policies). The GCP administrator creates the account and its roles on the folder (script from task T37 and from "Readiness") (values: GCP project ID)
+    "gcp_folder_project": null
   },
 
   // Workload repositories: names, branches, policies, starter files.
   "repositories": {
     // default branch of new repositories (skeleton, environment PRs, triggers) (values: branch name)
-    "default_branch": "main"
+    "default_branch": "main",
+    "folder_iam": {
+      // Folder repository: for a GCP project with the iam type also create the -iam repository of the parent folder (folder dev-aaa-01 → dev-aaa-01-iam) with its own pipeline, state and account; request: --no-folder-repo / folder_repo: false (tasks.en.md, "Folder repository") (values: true / false)
+      "enabled": true,
+      // apply approvers of the folder repository (e.g. the platform / security team): Azure DevOps — Approval check in the folder repository's Environment; GitHub — Environment reviewers and write (push) on the repository. Workload groups and teams get no access to the folder repository (values: list of UPNs / Azure DevOps groups or GitHub team slugs)
+      "approvers": [],
+      // Azure DevOps project of folder repositories (values: Azure DevOps project name)
+      "ado_project": null
+    }
   },
 
   // App registrations (pipeline identities) created for a workload.

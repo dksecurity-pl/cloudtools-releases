@@ -265,6 +265,56 @@ Przykłady błędne: <code>Sklep</code> (wielka litera), <code>01-xyz</code> (za
 </tr>
 </tbody>
 </table>
+<h3 id="repozytorium-folderu-projekt-gcp-z-typem-iam">Repozytorium folderu (projekt GCP z typem <code>iam</code>)</h3>
+<p>Folder nadrzędny projektu i jego repozytorium <code>-iam</code> z własnym pipeline'em, state'em i kontem poza folderem. Klucz
+<code>folder_repo</code> jest wspólny z permission-analyzer — zmieniaj go w <code>naming.json</code> (<code>patterns</code>), a nie w <code>naming.yaml</code>,
+żeby oba moduły szukały tego samego repozytorium.</p>
+<table>
+<thead>
+<tr>
+<th>Zasób</th>
+<th>Wzorzec (klucz)</th>
+<th>Przykład</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Folder GCP (tylko sprawdzany)</td>
+<td><code>{env}-{name}</code> (<code>folder_name</code>)</td>
+<td><code>test-xyz-01</code></td>
+</tr>
+<tr>
+<td>Repozytorium</td>
+<td><code>{folder_name}-iam</code> (<code>folder_repo</code>)</td>
+<td><code>test-xyz-01-iam</code></td>
+</tr>
+<tr>
+<td>Pipeline (definicja)</td>
+<td><code>deploy-{folder_name}-folder-iam</code> (<code>folder_pipeline</code>)</td>
+<td><code>deploy-test-xyz-01-folder-iam</code></td>
+</tr>
+<tr>
+<td>Konto GCP pipeline'u (poza folderem)</td>
+<td><code>sa-{folder_name}-fld@{folder_project}.iam.gserviceaccount.com</code> (<code>folder_gcp_service_account</code>; <code>{folder_project}</code> = <code>pipelines.gcp_folder_project</code>; ID konta skracane do 30 znaków)</td>
+<td><code>sa-test-xyz-01-fld@prj-platform-01.iam.gserviceaccount.com</code></td>
+</tr>
+<tr>
+<td>Plik pipeline'u / workflow</td>
+<td>stały: <code>.azure-pipelines/deploy.yml</code>, <code>.github/workflows/deploy.yml</code> (korzeń repozytorium)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Environment Azure DevOps</td>
+<td>nazwa repozytorium (zatwierdzający folderu)</td>
+<td><code>test-xyz-01-iam</code></td>
+</tr>
+<tr>
+<td>App registration, service connection, kontener state'u, variable group</td>
+<td>wzorce workloadu z <code>{type}</code> = <code>folder-iam</code></td>
+<td><code>ado-pr-test-xyz-01-folder-iam</code></td>
+</tr>
+</tbody>
+</table>
 <h2 id="przykład-kompletny">Przykład kompletny</h2>
 <p>Wejście: <code>pr</code>, <code>test</code>, <code>xyz-01</code>, typy <code>iam</code>, <code>infra</code>.</p>
 <pre><code>Repozytoria:          pr-all-xyz-01-iam, pr-all-xyz-01-infra

@@ -553,6 +553,16 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td><code>iam.serviceAccounts.setIamPolicy</code> na koncie (projekt GCP: konto pipeline'u; subskrypcja Azure: konto state'u) i <code>iam.workloadIdentityPoolProviders.get</code> (odczyt providera)</td>
 </tr>
 <tr>
+<td>Repozytorium folderu: numer folderu (rodzic projektu), folder, polityka IAM folderu</td>
+<td>T37 (tylko odczyt)</td>
+<td><code>resourcemanager.projects.get</code> w projekcie, <code>resourcemanager.folders.get</code> i <code>resourcemanager.folders.getIamPolicy</code> na folderze (np. <strong>Folder Viewer</strong> + <strong>Browser</strong>)</td>
+</tr>
+<tr>
+<td>Repozytorium folderu: konto pipeline'u <code>sa-&lt;folder&gt;-fld</code> w <code>pipelines.gcp_folder_project</code> i jego role <strong>Folder IAM Admin</strong> (<code>roles/resourcemanager.folderIamAdmin</code>) i <strong>Deny Admin</strong> (<code>roles/iam.denyAdmin</code>) na folderze</td>
+<td>administrator GCP — skrypt z T37 / „Gotowości”</td>
+<td><strong>Service Account Admin</strong> w projekcie kont folderów, <strong>Folder Admin</strong> albo <strong>Folder IAM Admin</strong> na folderze; narzędzie tylko federację (T34 / G25: <code>iam.serviceAccounts.setIamPolicy</code> na koncie)</td>
+</tr>
+<tr>
 <td>Pula i provider dla Azure DevOps (raz)</td>
 <td>skrypt <code>scripts/gcp-ado-federation</code></td>
 <td><strong>Workload Identity Pool Admin</strong> w projekcie puli</td>

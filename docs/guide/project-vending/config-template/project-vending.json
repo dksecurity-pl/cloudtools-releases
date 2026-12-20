@@ -30,10 +30,16 @@
     "environment_per_project": false,
     "approval": "manual",
     "approvers": [],
-    "variants": []
+    "variants": [],
+    "gcp_folder_project": null
   },
   "repositories": {
-    "default_branch": "main"
+    "default_branch": "main",
+    "folder_iam": {
+      "enabled": true,
+      "approvers": [],
+      "ado_project": null
+    }
   },
   "app_registrations": {
     "secretless": true,

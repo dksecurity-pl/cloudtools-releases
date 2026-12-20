@@ -553,6 +553,16 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td><code>iam.serviceAccounts.setIamPolicy</code> on the account (GCP project: the pipeline account; Azure subscription: the state account) and <code>iam.workloadIdentityPoolProviders.get</code> (reading the provider)</td>
 </tr>
 <tr>
+<td>Folder repository: folder number (project parent), folder, folder IAM policy</td>
+<td>T37 (read only)</td>
+<td><code>resourcemanager.projects.get</code> in the project, <code>resourcemanager.folders.get</code> and <code>resourcemanager.folders.getIamPolicy</code> on the folder (e.g. <strong>Folder Viewer</strong> + <strong>Browser</strong>)</td>
+</tr>
+<tr>
+<td>Folder repository: pipeline account <code>sa-&lt;folder&gt;-fld</code> in <code>pipelines.gcp_folder_project</code> and its <strong>Folder IAM Admin</strong> (<code>roles/resourcemanager.folderIamAdmin</code>) and <strong>Deny Admin</strong> (<code>roles/iam.denyAdmin</code>) roles on the folder</td>
+<td>GCP administrator — script from T37 / "Readiness"</td>
+<td><strong>Service Account Admin</strong> in the folder accounts project, <strong>Folder Admin</strong> or <strong>Folder IAM Admin</strong> on the folder; the tool only grants the federation (T34 / G25: <code>iam.serviceAccounts.setIamPolicy</code> on the account)</td>
+</tr>
+<tr>
 <td>Pool and provider for Azure DevOps (once)</td>
 <td>script <code>scripts/gcp-ado-federation</code></td>
 <td><strong>Workload Identity Pool Admin</strong> in the pool project</td>

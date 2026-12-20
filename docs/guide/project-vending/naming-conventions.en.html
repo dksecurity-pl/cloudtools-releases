@@ -265,6 +265,56 @@ Invalid examples: <code>Sklep</code> (uppercase letter), <code>01-xyz</code> (st
 </tr>
 </tbody>
 </table>
+<h3 id="folder-repository-gcp-project-with-the-iam-type">Folder repository (GCP project with the <code>iam</code> type)</h3>
+<p>The project's parent folder and its <code>-iam</code> repository with its own pipeline, state and account outside the folder. The
+<code>folder_repo</code> key is shared with permission-analyzer — change it in <code>naming.json</code> (<code>patterns</code>), not in <code>naming.yaml</code>, so
+both modules look for the same repository.</p>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Pattern (key)</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GCP folder (only checked)</td>
+<td><code>{env}-{name}</code> (<code>folder_name</code>)</td>
+<td><code>test-xyz-01</code></td>
+</tr>
+<tr>
+<td>Repository</td>
+<td><code>{folder_name}-iam</code> (<code>folder_repo</code>)</td>
+<td><code>test-xyz-01-iam</code></td>
+</tr>
+<tr>
+<td>Pipeline (definition)</td>
+<td><code>deploy-{folder_name}-folder-iam</code> (<code>folder_pipeline</code>)</td>
+<td><code>deploy-test-xyz-01-folder-iam</code></td>
+</tr>
+<tr>
+<td>GCP pipeline account (outside the folder)</td>
+<td><code>sa-{folder_name}-fld@{folder_project}.iam.gserviceaccount.com</code> (<code>folder_gcp_service_account</code>; <code>{folder_project}</code> = <code>pipelines.gcp_folder_project</code>; account ID shortened to 30 characters)</td>
+<td><code>sa-test-xyz-01-fld@prj-platform-01.iam.gserviceaccount.com</code></td>
+</tr>
+<tr>
+<td>Pipeline / workflow file</td>
+<td>fixed: <code>.azure-pipelines/deploy.yml</code>, <code>.github/workflows/deploy.yml</code> (repository root)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Azure DevOps Environment</td>
+<td>the repository name (folder approvers)</td>
+<td><code>test-xyz-01-iam</code></td>
+</tr>
+<tr>
+<td>App registration, service connection, state container, variable group</td>
+<td>workload patterns with <code>{type}</code> = <code>folder-iam</code></td>
+<td><code>ado-pr-test-xyz-01-folder-iam</code></td>
+</tr>
+</tbody>
+</table>
 <h2 id="complete-example">Complete example</h2>
 <p>Input: <code>pr</code>, <code>test</code>, <code>xyz-01</code>, types <code>iam</code>, <code>infra</code>.</p>
 <pre><code>Repositories:         pr-all-xyz-01-iam, pr-all-xyz-01-infra

@@ -103,6 +103,10 @@ tak samo. Gdy używasz też platform-foundation, project-vending bierze z niego 
 <li>Zostaw tylko to, co zmieniasz. Zwykle: typy repozytoriów i ich projekty (<code>repo_types</code>), state (<code>state</code>), service
    connection (<code>service_connection</code>), szablony pipeline'ów (<code>pipelines</code>), GCP / Azure (<code>gcp</code>, <code>azure</code>). Tenant i
    organizacja Azure DevOps pochodzą ze środowiska w <code>cloudtools.json</code>.</li>
+<li>Projekty GCP: repozytorium <code>-iam</code> folderu nadrzędnego (np. folder <code>dev-aaa-01</code> → <code>dev-aaa-01-iam</code>) powstaje razem
+   z typem <code>iam</code> — ustaw <code>pipelines.gcp_folder_project</code> (projekt kont pipeline'ów folderów, poza folderami workloadów)
+   i <code>repositories.folder_iam.approvers</code> (zatwierdzający zmiany folderu); bez repozytorium folderu:
+   <code>repositories.folder_iam.enabled: false</code>. Opis: <a href="naming-conventions.html">konwencje nazw</a>.</li>
 <li>GitHub zamiast Azure DevOps: <code>cloudtools.json</code> → <code>"scm": {"platform": "github", …}</code> i sekcja <code>github</code> — <a href="github.html">GitHub</a>.</li>
 <li>Sprawdź: <code>cloudtools --config-dir &lt;klon repozytorium konfiguracji&gt; config validate</code>, potem Pull Request.</li>
 </ol>

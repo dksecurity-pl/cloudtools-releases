@@ -78,13 +78,23 @@
     // zatwierdzający apply przy approval: manual (Azure DevOps) (wartości: lista UPN / grup Azure DevOps ([Projekt]\\Grupa))
     "approvers": [],
     // Faza 7: warianty pipeline'ów (Azure DevOps, templates/pipelines/catalog.yaml: deploy-v4, deploy-cloud-tools, state-management) i workflow (GitHub, templates/workflows/catalog.yaml: deploy) tworzone domyślnie w każdym repozytorium. Warianty z tej samej grupy (deploy) wykluczają się: w GUI lista rozwijana; pozostałe (np. state-management) to pola wyboru, dowolna liczba. Wariant, który nie pasuje do celu (np. deploy-v4 przy state'cie w GCS), jest zastępowany domyślnym pasującym wariantem tej grupy. Stare ID deploy = domyślny wariant grupy deploy. Każdy wariant to osobny plik w repozytorium i (Azure DevOps) osobna definicja pipeline'u z autoryzacjami. Dla wniosku: --pipelines deploy-v4,state-management albo --pipelines iam=deploy-cloud-tools, w pliku wniosku pipelines. Nowy wariant: wpis w katalogu + szablon (własne templates_dir), bez zmian w kodzie (repo-template.md) (wartości: lista ID z katalogu)
-    "variants": []
+    "variants": [],
+    // Repozytorium folderu: projekt GCP kont pipeline'ów repozytoriów -iam folderów (sa-<folder>-fld@<projekt>) — poza folderami workloadów, np. projekt platformy (konto w projekcie w folderze dałoby właścicielowi projektu dostęp do blokad folderu). Konto i jego role na folderze zakłada administrator GCP (skrypt z zadania T37 i z „Gotowości”) (wartości: ID projektu GCP)
+    "gcp_folder_project": null
   },
 
   // Repozytoria workloadu: nazwy, gałęzie, polityki, pliki startowe.
   "repositories": {
     // gałąź domyślna nowych repozytoriów (szkielet, PR środowisk, triggery) (wartości: nazwa gałęzi)
-    "default_branch": "main"
+    "default_branch": "main",
+    "folder_iam": {
+      // Repozytorium folderu: dla projektu GCP z typem iam zakładaj też repozytorium -iam folderu nadrzędnego (folder dev-aaa-01 → dev-aaa-01-iam) z własnym pipeline'em, state'em i kontem; wniosek: --no-folder-repo / folder_repo: false (tasks.md, „Repozytorium folderu”) (wartości: true / false)
+      "enabled": true,
+      // zatwierdzający apply repozytorium folderu (np. zespół platformy / bezpieczeństwa): Azure DevOps — check Approval w Environment repozytorium folderu; GitHub — akceptujący Environment i zapis (push) do repozytorium. Grupy i zespoły workloadu nie dostają dostępu do repozytorium folderu (wartości: lista UPN / grup Azure DevOps albo slugów zespołów GitHub)
+      "approvers": [],
+      // projekt Azure DevOps repozytoriów folderów (wartości: nazwa projektu Azure DevOps)
+      "ado_project": null
+    }
   },
 
   // App registrations (tożsamości pipeline'ów) zakładane dla workloadu.

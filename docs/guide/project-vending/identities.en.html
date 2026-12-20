@@ -120,6 +120,16 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td><code>ct-gcp</code></td>
 </tr>
 <tr>
+<td>GCP folder repository: reading the folder and the account's roles (T37), federation of the folder account (T34 / G25)</td>
+<td>your account (<code>gcloud</code>)</td>
+<td><code>ct-gcp</code></td>
+</tr>
+<tr>
+<td>folder repository pipeline account <code>sa-&lt;folder&gt;-fld</code> and its <em>Folder IAM Admin</em>, <em>Deny Admin</em> roles on the folder</td>
+<td>the GCP administrator (script from T37 / "Readiness")</td>
+<td>the GCP administrator</td>
+</tr>
+<tr>
 <td>GitHub repositories, rulesets, Environments, teams and secrets (G10–G27)</td>
 <td>your account (<code>gh</code>) or a GitHub App</td>
 <td>by default <strong>the administrator by hand, outside cloud-tools</strong> (cloud-tools prints the commands and checks the result); optionally <code>ct-github</code> (GitHub App)</td>
@@ -189,7 +199,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>ct-gcp</code></td>
 <td>Google Cloud</td>
-<td><em>Service Account Admin</em> in the bucket project, <em>Storage Folder Admin</em> on the bucket, <code>iam.serviceAccounts.setIamPolicy</code> on pipeline accounts</td>
+<td><em>Service Account Admin</em> in the bucket project, <em>Storage Folder Admin</em> on the bucket, <code>iam.serviceAccounts.setIamPolicy</code> on pipeline accounts (also folder repository accounts); reading the project and folder (<code>resourcemanager.projects.get</code>, <code>folders.get</code>, <code>folders.getIamPolicy</code>) for folder repositories</td>
 <td>the GCP administrator at the start</td>
 </tr>
 <tr>
