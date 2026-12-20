@@ -44,7 +44,9 @@
     // region passed to the GCP project pipeline (TF_VAR_region) (values: GCP region)
     "region": "europe-central2",
     // Workload Identity Federation provider in GCP for Azure DevOps; the pipeline exchanges the service connection token for a GCP account with it. Created once with scripts/gcp-ado-federation; T34 grants each service connection access to its GCP account (with pipelines.gcp_auth: oidc) (values: full provider name or per-project)
-    "workload_identity_provider": ""
+    "workload_identity_provider": "",
+    // parent folder of the GCP workload projects: the GCP administrator grants the ct-gcp account the custom role cloudtoolsProjectVending there (only the permissions needed; the role lives in the environment's organization — gcp_org_id in cloudtools.json). Without it "Readiness" reports the missing setting and the GCP script cannot grant the role (values: folders/<number>)
+    "workloads_parent": ""
   },
 
   // Azure workload settings (subscription, location).

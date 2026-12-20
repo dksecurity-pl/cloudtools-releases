@@ -122,6 +122,14 @@ you also use platform-foundation, project-vending takes its defaults (state, age
 <p>GUI → <strong>Readiness</strong>: accounts <code>ct-ado</code> / <code>ct-github</code>, <code>ct-entra</code>, <code>ct-azure</code> (and <code>-plan</code> in pipeline mode), their
 roles (Graph, Azure DevOps, RBAC), service connections — with "Create" or a script for the area administrator
 (<code>cloudtools ready --script entra|azure-devops|azure|gcp|github</code>). Accounts shared with platform-foundation are created once.</p>
+<p>GCP projects in pipeline mode: set <code>gcp.workloads_parent</code> (the parent folder of the workload projects, <code>folders/&lt;number&gt;</code>)
+and the environment's <code>gcp_org_id</code> in <code>cloudtools.json</code> — the GCP script creates the <code>ct-gcp</code> account, the custom role
+<code>cloudtoolsProjectVending</code> (only the permissions needed) on that folder, roles on buckets and account projects, and the
+federation with <code>sc-ct-gcp</code>. The issuer and subject of that service connection are passed when running it
+(<code>CT_ADO_ISSUER</code>, <code>CT_ADO_SUBJECT</code>) when the script does not have them — <a href="identities.en.html">accounts and permissions</a>.</p>
+<p>Actions of area administrators done with their own account, not technical accounts: people's access level in the Azure
+DevOps organization and members of <code>sg-ado-…</code> groups (in pipeline mode — in the portal, not a request), and assigning
+WIF groups to Entra ID applications (T35 gives a script for the Entra ID administrator).</p>
 <h2 id="6-first-workload">6. First workload</h2>
 <p>GUI → <strong>project-vending → New workload / environment</strong>: project, environment, repository types; the preview shows what
 will be created, then the run (in pipeline mode a request in a pull request is created).</p>

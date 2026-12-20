@@ -105,9 +105,19 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td><code>ct-ado</code></td>
 </tr>
 <tr>
-<td>Entra ID app registrations, service principals, federated credentials, groups (T20–T24, T35); the landing zone pipeline account</td>
+<td>Entra ID app registrations, service principals, federated credentials, groups (T20–T24); the landing zone pipeline account</td>
 <td>your account</td>
 <td><code>ct-entra</code> (only objects it owns)</td>
+</tr>
+<tr>
+<td>assigning WIF groups to Entra ID applications (T35)</td>
+<td>your account (<em>Cloud Application Administrator</em> or application owner)</td>
+<td>the Entra ID administrator — <code>az rest</code> script from the T35 result (<code>ct-entra</code> has no <code>AppRoleAssignment.ReadWrite.All</code>)</td>
+</tr>
+<tr>
+<td>people's access level in the Azure DevOps organization (<code>ado users grant</code>), members of <code>sg-ado-…</code> groups (<code>ado members add/remove</code>)</td>
+<td>your account (<em>Project Collection Administrators</em>; Entra ID group members — <em>Groups Administrator</em> or group owner)</td>
+<td>the area administrator in the portal — the commands are not requests (technical accounts do not have these permissions)</td>
 </tr>
 <tr>
 <td><em>Storage Blob Data Contributor</em> on state containers, <em>Reader</em> on the login subscription (T25, T29)</td>
@@ -199,8 +209,8 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>ct-gcp</code></td>
 <td>Google Cloud</td>
-<td><em>Service Account Admin</em> in the bucket project, <em>Storage Folder Admin</em> on the bucket, <code>iam.serviceAccounts.setIamPolicy</code> on pipeline accounts (also folder repository accounts); reading the project and folder (<code>resourcemanager.projects.get</code>, <code>folders.get</code>, <code>folders.getIamPolicy</code>) for folder repositories</td>
-<td>the GCP administrator at the start</td>
+<td>keyless account in the accounts project (project from the <code>identities</code> registry, <code>execution.platform.executors.gcp.service_account</code> or the state bucket project); custom role <code>cloudtoolsProjectVending</code> (only the permissions needed: <code>iam.serviceAccounts.get/getIamPolicy/setIamPolicy</code>, <code>resourcemanager.projects.get</code>, <code>folders.get</code>, <code>folders.getIamPolicy</code>) in the environment's organization (<code>gcp_org_id</code>), granted on the parent folder of the workloads (<code>gcp.workloads_parent</code>); <em>Service Account Admin</em> in the state bucket projects and in the folder accounts project (<code>pipelines.gcp_folder_project</code>); <em>Storage Folder Admin</em> and <em>Storage Legacy Bucket Reader</em> on the state buckets; <em>Workload Identity Pool Viewer</em> in the workload WIF pool project; sign-in through WIF: pool <code>azure-devops</code> + provider <code>ado-oidc</code> and <em>Workload Identity User</em> for the <code>sc-ct-gcp</code> service connection (GitHub: pool <code>github</code> and the configuration repository workflow); APIs <code>sts</code>, <code>iamcredentials</code>, <code>iam</code>, <code>cloudresourcemanager</code> enabled in the accounts project (CloudTools does not enable them)</td>
+<td>the GCP administrator at the start: <code>cloudtools ready project-vending --script gcp</code></td>
 </tr>
 <tr>
 <td><code>ct-github</code> (option)</td>
@@ -216,6 +226,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 </tr>
 </tbody>
 </table>
+<p>The GCP script needs the issuer and subject of the <code>sc-ct-gcp</code> service connection (Azure DevOps → Project settings → Service connections → <code>sc-ct-gcp</code> → <em>Workload Identity federation details</em>). When "Readiness" read them live (an <code>az</code> session), they are in the script; otherwise the GCP administrator passes them when running it: <code>CT_ADO_ISSUER=… CT_ADO_SUBJECT=… bash &lt;script&gt;</code> (PowerShell: <code>$env:CT_ADO_ISSUER</code>, <code>$env:CT_ADO_SUBJECT</code>). Without them the script creates the rest and reports the provider and the federation as skipped. The <code>ct-gcp-plan</code> account — in step R1c (shared with platform-foundation).</p>
 <p>Objects created by technical accounts are owned by the executor account — not by the person filing the request. The ct-* accounts themselves are owned by two platform administrators (Entra ID does not allow a group as an owner). Every system has its own account; <code>ct-azure</code> and the landing zone pipeline account are two different accounts. <code>pipeline</code> mode removes no function — table in ADR-0021 item 9.</p>
 <h2 id="people">People</h2>
 <table>

@@ -369,6 +369,272 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 </tbody>
 </table>
 <p>Check before the start: <code>cloudtools project-vending preflight</code> and <code>cloud-tools doctor</code> (landing zone: <code>cloud-tools doctor landing_zone</code> and <code>cloudtools platform-foundation lz check</code>).</p>
+<h3 id="technical-accounts-pipeline-mode">Technical accounts (pipeline mode)</h3>
+<p>Permissions of the <code>ct-*</code> accounts from the module inventory (the same ones the readiness administrator scripts grant);
+"person running it" rows — area administrator actions with their own account (no technical accounts). GCP: the custom
+role <code>cloudtoolsProjectVending</code> on the <code>gcp.workloads_parent</code> folder and the federation —
+<a href="identities.en.html">English</a>:</p>
+<!-- cloudtools:permissions:begin -->
+<table>
+<thead>
+<tr>
+<th>Account (role)</th>
+<th>Area</th>
+<th>Scope</th>
+<th>Grant</th>
+<th>Kind</th>
+<th>Mode</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>person running it</td>
+<td>entra</td>
+<td>tenant</td>
+<td><code>Cloud Application Administrator</code></td>
+<td>role</td>
+<td>lab</td>
+<td>T35</td>
+</tr>
+<tr>
+<td>person running it</td>
+<td>entra</td>
+<td>tenant</td>
+<td><code>Groups Administrator</code></td>
+<td>role</td>
+<td>lab</td>
+<td>cli:ado members</td>
+</tr>
+<tr>
+<td>ct-entra (<code>entra-executor</code>)</td>
+<td>entra</td>
+<td>tenant</td>
+<td><code>Application.Read.All</code></td>
+<td>graph</td>
+<td>pipeline</td>
+<td>T21, T22, T35, cli:doctor</td>
+</tr>
+<tr>
+<td>ct-entra (<code>entra-executor</code>)</td>
+<td>entra</td>
+<td>tenant</td>
+<td><code>Application.ReadWrite.OwnedBy</code></td>
+<td>graph</td>
+<td>pipeline</td>
+<td>T21, T22, T24, G24</td>
+</tr>
+<tr>
+<td>ct-entra (<code>entra-executor</code>)</td>
+<td>entra</td>
+<td>tenant</td>
+<td><code>Group.Create</code></td>
+<td>graph</td>
+<td>pipeline</td>
+<td>T14, T20, G11, cli:ado groups</td>
+</tr>
+<tr>
+<td>ct-entra (<code>entra-executor</code>)</td>
+<td>entra</td>
+<td>tenant</td>
+<td><code>GroupMember.Read.All</code></td>
+<td>graph</td>
+<td>pipeline</td>
+<td>T14, T20, T35, G11, cli:ado groups, cli:github sync-teams</td>
+</tr>
+<tr>
+<td>person running it</td>
+<td>azure-devops</td>
+<td>ado-organization</td>
+<td><code>Project Collection Administrators</code></td>
+<td>azure-devops</td>
+<td>lab</td>
+<td>cli:ado users, cli:ado members</td>
+</tr>
+<tr>
+<td>ct-ado (<code>azure-devops-executor</code>)</td>
+<td>azure-devops</td>
+<td>ado-project</td>
+<td><code>Project Administrators</code></td>
+<td>azure-devops</td>
+<td>pipeline</td>
+<td>T10, T11, T12, T13, T14, T23, T26, T27, T28, T30, T31, T36, cli:ado groups, cli:request run</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>github</td>
+<td>github-organization</td>
+<td><code>administration:write</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>T02, G10, G12, G13, G26</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>github</td>
+<td>github-organization</td>
+<td><code>contents:write</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>T02, T27, T30, T36, G10, G29</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>github</td>
+<td>github-organization</td>
+<td><code>environments:write</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>G27</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>github</td>
+<td>github-organization</td>
+<td><code>members:write</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>G11, G14, G26, cli:github sync-teams, cli:github members</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>github</td>
+<td>github-organization</td>
+<td><code>metadata:read</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>T02, G10, G24, cli:doctor</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>github</td>
+<td>github-organization</td>
+<td><code>pull_requests:write</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>T27, T36, G29</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>github</td>
+<td>github-organization</td>
+<td><code>workflows:write</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>G10, G29</td>
+</tr>
+<tr>
+<td>ct-azure (<code>azure-executor</code>)</td>
+<td>azure</td>
+<td>storage-account</td>
+<td><code>Role Based Access Control Administrator</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>T02, T25, T36</td>
+</tr>
+<tr>
+<td>ct-azure (<code>azure-executor</code>)</td>
+<td>azure</td>
+<td>subscription</td>
+<td><code>Role Based Access Control Administrator</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>T29</td>
+</tr>
+<tr>
+<td>ct-gcp (<code>gcp-executor</code>)</td>
+<td>gcp</td>
+<td>bucket:state</td>
+<td><code>roles/storage.folderAdmin</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>S25</td>
+</tr>
+<tr>
+<td>ct-gcp (<code>gcp-executor</code>)</td>
+<td>gcp</td>
+<td>bucket:state</td>
+<td><code>roles/storage.legacyBucketReader</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>T02</td>
+</tr>
+<tr>
+<td>ct-gcp (<code>gcp-executor</code>)</td>
+<td>gcp</td>
+<td>folder:workloads</td>
+<td><code>cloudtoolsProjectVending</code></td>
+<td>custom-role</td>
+<td>pipeline</td>
+<td>T02, T10, T11, T12, T13, T23, T26, T27, T28, T30, T31, T34, T37, G25</td>
+</tr>
+<tr>
+<td>ct-gcp (<code>gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:accounts</td>
+<td><code>cloudresourcemanager.googleapis.com</code></td>
+<td>api</td>
+<td>pipeline</td>
+<td>T37</td>
+</tr>
+<tr>
+<td>ct-gcp (<code>gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:accounts</td>
+<td><code>iam.googleapis.com</code></td>
+<td>api</td>
+<td>pipeline</td>
+<td>T02, T34, T37, G25, S24, S26</td>
+</tr>
+<tr>
+<td>ct-gcp (<code>gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:accounts</td>
+<td><code>iamcredentials.googleapis.com</code></td>
+<td>api</td>
+<td>pipeline</td>
+<td>cli:request run</td>
+</tr>
+<tr>
+<td>ct-gcp (<code>gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:accounts</td>
+<td><code>sts.googleapis.com</code></td>
+<td>api</td>
+<td>pipeline</td>
+<td>cli:request run</td>
+</tr>
+<tr>
+<td>ct-gcp (<code>gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:folder-accounts</td>
+<td><code>roles/iam.serviceAccountAdmin</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>T34, T37, G25</td>
+</tr>
+<tr>
+<td>ct-gcp (<code>gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:state-accounts</td>
+<td><code>roles/iam.serviceAccountAdmin</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>S24, S25, S26</td>
+</tr>
+<tr>
+<td>ct-gcp (<code>gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:wif</td>
+<td><code>roles/iam.workloadIdentityPoolViewer</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>T02, T34</td>
+</tr>
+</tbody>
+</table>
+<!-- cloudtools:permissions:end -->
+
 <h2 id="6-network-landing-zone">6. Network <em>(landing zone)</em></h2>
 <ul>
 <li><strong>Addressing:</strong> a range for the landing zone VNet that doesn't clash with the company network and hub; <strong>not <code>172.17.0.0/16</code></strong> (used internally by Managed DevOps Pools). The agent subnet must hold the maximum number of agents + 5 addresses reserved by Azure; it is used by one pool only.</li>

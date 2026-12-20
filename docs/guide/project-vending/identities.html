@@ -105,9 +105,19 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td><code>ct-ado</code></td>
 </tr>
 <tr>
-<td>app registrations, service principale, federated credentials, grupy Entra ID (T20–T24, T35); konto pipeline'u landing zone</td>
+<td>app registrations, service principale, federated credentials, grupy Entra ID (T20–T24); konto pipeline'u landing zone</td>
 <td>Twoje konto</td>
 <td><code>ct-entra</code> (tylko obiekty, których jest właścicielem)</td>
+</tr>
+<tr>
+<td>przypisanie grup WIF do aplikacji Entra ID (T35)</td>
+<td>Twoje konto (<em>Cloud Application Administrator</em> albo właściciel aplikacji)</td>
+<td>administrator Entra ID — skrypt <code>az rest</code> z wyniku T35 (<code>ct-entra</code> nie ma <code>AppRoleAssignment.ReadWrite.All</code>)</td>
+</tr>
+<tr>
+<td>poziom dostępu osób do organizacji Azure DevOps (<code>ado users grant</code>), członkowie grup <code>sg-ado-…</code> (<code>ado members add/remove</code>)</td>
+<td>Twoje konto (<em>Project Collection Administrators</em>; członkowie grup Entra ID — <em>Groups Administrator</em> albo właściciel grupy)</td>
+<td>administrator obszaru w portalu — polecenia nie są wnioskiem (konta techniczne nie mają tych uprawnień)</td>
 </tr>
 <tr>
 <td><em>Storage Blob Data Contributor</em> na kontenerach state'u, <em>Reader</em> na subskrypcji logowania (T25, T29)</td>
@@ -199,8 +209,8 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>ct-gcp</code></td>
 <td>Google Cloud</td>
-<td><em>Service Account Admin</em> w projekcie bucketu, <em>Storage Folder Admin</em> na buckecie, <code>iam.serviceAccounts.setIamPolicy</code> na kontach pipeline'ów (także kont repozytoriów folderów); odczyt projektu i folderu (<code>resourcemanager.projects.get</code>, <code>folders.get</code>, <code>folders.getIamPolicy</code>) dla repozytoriów folderów</td>
-<td>administrator GCP przy starcie</td>
+<td>konto bez kluczy w projekcie kont (projekt z rejestru <code>identities</code>, <code>execution.platform.executors.gcp.service_account</code> albo projekt bucketu state'u); rola custom <code>cloudtoolsProjectVending</code> (tylko potrzebne uprawnienia: <code>iam.serviceAccounts.get/getIamPolicy/setIamPolicy</code>, <code>resourcemanager.projects.get</code>, <code>folders.get</code>, <code>folders.getIamPolicy</code>) w organizacji środowiska (<code>gcp_org_id</code>), nadana na folderze nadrzędnym workloadów (<code>gcp.workloads_parent</code>); <em>Service Account Admin</em> w projektach bucketów state'u i w projekcie kont folderów (<code>pipelines.gcp_folder_project</code>); <em>Storage Folder Admin</em> i <em>Storage Legacy Bucket Reader</em> na bucketach state'u; <em>Workload Identity Pool Viewer</em> w projekcie puli WIF workloadów; logowanie przez WIF: pula <code>azure-devops</code> + provider <code>ado-oidc</code> i <em>Workload Identity User</em> dla service connection <code>sc-ct-gcp</code> (GitHub: pula <code>github</code> i workflow repozytorium konfiguracji); API <code>sts</code>, <code>iamcredentials</code>, <code>iam</code>, <code>cloudresourcemanager</code> włączone w projekcie kont (CloudTools ich nie włącza)</td>
+<td>administrator GCP przy starcie: <code>cloudtools ready project-vending --script gcp</code></td>
 </tr>
 <tr>
 <td><code>ct-github</code> (opcja)</td>
@@ -216,6 +226,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 </tr>
 </tbody>
 </table>
+<p>Skrypt GCP potrzebuje issuer i subject service connection <code>sc-ct-gcp</code> (Azure DevOps → Project settings → Service connections → <code>sc-ct-gcp</code> → <em>Workload Identity federation details</em>). Gdy „Gotowość” odczytała je na żywo (sesja <code>az</code>), są w skrypcie; inaczej administrator GCP podaje je przy uruchomieniu: <code>CT_ADO_ISSUER=… CT_ADO_SUBJECT=… bash &lt;skrypt&gt;</code> (PowerShell: <code>$env:CT_ADO_ISSUER</code>, <code>$env:CT_ADO_SUBJECT</code>). Bez nich skrypt zakłada resztę, a provider i federację zgłasza jako pominięte. Konto <code>ct-gcp-plan</code> — w kroku R1c (wspólne z platform-foundation).</p>
 <p>Właścicielem obiektów zakładanych przez konta techniczne jest konto wykonawcy — nie osoba składająca wniosek. Same konta ct-* mają jako właścicieli dwóch administratorów platformy (Entra ID nie pozwala na grupę jako właściciela). Każdy system ma osobne konto; <code>ct-azure</code> i konto pipeline'u landing zone to dwa różne konta. Tryb <code>pipeline</code> nie usuwa żadnej funkcji — tabela w ADR-0021 pkt 9.</p>
 <h2 id="ludzie">Ludzie</h2>
 <table>

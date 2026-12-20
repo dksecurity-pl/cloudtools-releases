@@ -15,7 +15,8 @@
   },
   "gcp": {
     "region": "europe-central2",
-    "workload_identity_provider": ""
+    "workload_identity_provider": "",
+    "workloads_parent": ""
   },
   "azure": {
     "location": null,

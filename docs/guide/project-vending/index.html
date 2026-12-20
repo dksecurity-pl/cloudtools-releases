@@ -121,6 +121,14 @@ tak samo. Gdy używasz też platform-foundation, project-vending bierze z niego 
 <p>GUI → <strong>Gotowość</strong>: konta <code>ct-ado</code> / <code>ct-github</code>, <code>ct-entra</code>, <code>ct-azure</code> (i <code>-plan</code> w trybie pipeline), ich role
 (Graph, Azure DevOps, RBAC), service connections — z „Załóż” albo skryptem dla administratora obszaru
 (<code>cloudtools ready --script entra|azure-devops|azure|gcp|github</code>). Konta wspólne z platform-foundation zakłada się raz.</p>
+<p>Projekty GCP w trybie pipeline: ustaw <code>gcp.workloads_parent</code> (folder nadrzędny projektów workloadów, <code>folders/&lt;numer&gt;</code>)
+i <code>gcp_org_id</code> środowiska w <code>cloudtools.json</code> — skrypt GCP zakłada konto <code>ct-gcp</code>, rolę custom
+<code>cloudtoolsProjectVending</code> (tylko potrzebne uprawnienia) na tym folderze, role na bucketach i projektach kont oraz
+federację z <code>sc-ct-gcp</code>. Issuer i subject tej service connection podaje się przy uruchomieniu (<code>CT_ADO_ISSUER</code>,
+<code>CT_ADO_SUBJECT</code>), gdy skrypt ich nie ma — <a href="identities.html">konta i uprawnienia</a>.</p>
+<p>Działania administratorów obszarów wykonywane ich kontem, nie kontami technicznymi: poziom dostępu osób do organizacji
+Azure DevOps i członkowie grup <code>sg-ado-…</code> (w trybie pipeline — w portalu, nie wnioskiem) oraz przypisanie grup WIF do
+aplikacji Entra ID (T35 daje skrypt dla administratora Entra ID).</p>
 <h2 id="6-pierwszy-workload">6. Pierwszy workload</h2>
 <p>GUI → <strong>project-vending → Nowy workload / środowisko</strong>: projekt, środowisko, typy repozytoriów; podgląd pokazuje, co
 powstanie, potem uruchomienie (w trybie pipeline powstaje wniosek w Pull Requeście).</p>

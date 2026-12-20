@@ -129,7 +129,10 @@ modules is created once.</p>
    script — run it again after the merge.
 5. <strong>License</strong> — the owner enters the value of the secret <code>CLOUDTOOLS_LICENSE</code> (content of <code>cloudtools.license</code>) in
    Pipelines → Library → <code>cloudtools</code> (the script creates the variable empty; nobody reads it).
-6. <strong>Requests</strong> — <code>cloudtools project-vending request create --reason "…" -- &lt;command&gt;</code> or the button in the GUI.</p>
+6. <strong>Requests</strong> — <code>cloudtools project-vending request create --reason "…" -- &lt;command&gt;</code> or the button in the GUI.
+   Exception: <code>ado users grant</code> and <code>ado members add/remove</code> are done by the area administrator with their own account
+   (in the portal) — they are not requests, because technical accounts do not have these permissions
+   (<a href="identities.en.html">English</a>).</p>
 <p>GitHub (<code>scm: github</code>): instead of service connections and a variable group — GitHub environments <code>platform-plan</code> /
 <code>platform-apply</code> (approved by the team named <code>approvers_group</code>, when it exists), the secret <code>CLOUDTOOLS_LICENSE</code>
 (repository or organization), the workflow <code>.github/workflows/cloudtools-platform.yml</code> and account federation with the

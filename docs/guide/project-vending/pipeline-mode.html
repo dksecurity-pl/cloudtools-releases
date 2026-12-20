@@ -128,7 +128,9 @@ powstaje raz.</p>
    do połączeń, środowisk i grupy oraz politykę gałęzi zakłada skrypt Azure DevOps — uruchom go ponownie po scaleniu.
 5. <strong>Licencja</strong> — wartość zmiennej tajnej <code>CLOUDTOOLS_LICENSE</code> (zawartość <code>cloudtools.license</code>) wpisuje właściciel
    w Pipelines → Library → <code>cloudtools</code> (skrypt zakłada zmienną pustą, nikt jej nie odczytuje).
-6. <strong>Wnioski</strong> — <code>cloudtools project-vending request create --reason "…" -- &lt;polecenie&gt;</code> albo przycisk w GUI.</p>
+6. <strong>Wnioski</strong> — <code>cloudtools project-vending request create --reason "…" -- &lt;polecenie&gt;</code> albo przycisk w GUI.
+   Wyjątek: <code>ado users grant</code> i <code>ado members add/remove</code> wykonuje administrator obszaru swoim kontem (w portalu) — nie
+   są wnioskiem, bo konta techniczne nie mają tych uprawnień (<a href="identities.html">Polski</a>).</p>
 <p>GitHub (<code>scm: github</code>): zamiast service connections i grupy zmiennych — środowiska GitHub <code>platform-plan</code> /
 <code>platform-apply</code> (zatwierdza zespół o nazwie <code>approvers_group</code>, gdy istnieje), sekret <code>CLOUDTOOLS_LICENSE</code>
 (repozytorium albo organizacja), workflow <code>.github/workflows/cloudtools-platform.yml</code> i federacja kont z tokenami
