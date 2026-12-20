@@ -351,6 +351,12 @@
     // backend.tf in the environment folder: none | gcs | azurerm. Required with TerraformTaskV4 (otherwise state stays on the agent).
     // e.g. gcs
     "state_backend": "none",
+    // -iam repository URL of a GCP folder; variables {repo}, {folder_name}, {folder_id}. Empty — url_pattern with the folder repository name (naming convention pattern folder_repo, default {prefix}-folder-{folder_name}-iam).
+    "folder_url_pattern": null,
+    // E-mail of the folder technical account: deploys folder -iam repositories (roles, delegation, deny policies on the folder); added as an exception in folder deny policies. Project accounts get no folder deny rights.
+    "folder_executor": "",
+    // Local working folder of a folder repository: folders/{folder_name}.
+    "local_folder_dir": "folders/{folder_name}",
     // PR target branch.
     "base_branch": "main",
     // PR branch prefix.

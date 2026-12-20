@@ -701,6 +701,24 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td><code>gcs</code></td>
 </tr>
 <tr>
+<td><code>iam_repositories.folder_url_pattern</code></td>
+<td><code>null</code></td>
+<td>Adres repozytorium -iam folderu GCP; zmienne {repo}, {folder_name}, {folder_id}. Puste — url_pattern z nazwą repozytorium folderu (wzorzec folder_repo konwencji nazw, domyślnie {prefix}-folder-{folder_name}-iam).</td>
+<td></td>
+</tr>
+<tr>
+<td><code>iam_repositories.folder_executor</code></td>
+<td><code>''</code></td>
+<td>E-mail konta technicznego folderów: wdraża repozytoria -iam folderów (role, delegacja, blokady na folderze); dodawany jako wyjątek w blokadach folderu. Konta projektów nie dostają uprawnień do blokad folderu.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>iam_repositories.local_folder_dir</code></td>
+<td><code>folders/{folder_name}</code></td>
+<td>Folder roboczy repozytorium folderu na dysku: folders/{folder_name}.</td>
+<td></td>
+</tr>
+<tr>
 <td><code>iam_repositories.base_branch</code></td>
 <td><code>main</code></td>
 <td>Gałąź docelowa PR.</td>

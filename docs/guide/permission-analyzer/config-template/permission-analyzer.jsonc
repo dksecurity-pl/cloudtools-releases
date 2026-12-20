@@ -351,6 +351,12 @@
     // backend.tf w folderze środowiska: none | gcs | azurerm. Wymagane przy TerraformTaskV4 (inaczej state na agencie).
     // np. gcs
     "state_backend": "none",
+    // Adres repozytorium -iam folderu GCP; zmienne {repo}, {folder_name}, {folder_id}. Puste — url_pattern z nazwą repozytorium folderu (wzorzec folder_repo konwencji nazw, domyślnie {prefix}-folder-{folder_name}-iam).
+    "folder_url_pattern": null,
+    // E-mail konta technicznego folderów: wdraża repozytoria -iam folderów (role, delegacja, blokady na folderze); dodawany jako wyjątek w blokadach folderu. Konta projektów nie dostają uprawnień do blokad folderu.
+    "folder_executor": "",
+    // Folder roboczy repozytorium folderu na dysku: folders/{folder_name}.
+    "local_folder_dir": "folders/{folder_name}",
     // Gałąź docelowa PR.
     "base_branch": "main",
     // Prefiks gałęzi PR.
