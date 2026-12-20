@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konwencje nazw — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Dokumentacja · dksecurity.pl</span><nav><a href="../index.html">Wszystkie części</a><a href="../../#pl">Instalacja</a><a href="naming-conventions.en.html">English</a></nav></header>
+<aside><h2>Project vending</h2><ul><li><a href="index.html">project-vending — przewodnik krok po kroku</a></li><li><a href="requirements.html">Wymagania: co trzeba wiedzieć i przygotować przed użyciem cloud-tools</a></li><li><a href="permissions.html">Wymagane uprawnienia</a></li><li><a href="identities.html">Konta i uprawnienia: kto co wykonuje</a></li><li><a href="pipeline-mode.html">Tryb pipeline: konfiguracja i konta techniczne krok po kroku</a></li><li><a href="github.html">GitHub jako platforma repozytoriów (Faza 4)</a></li><li><a class="on" href="naming-conventions.html">Konwencje nazw</a></li></ul></aside>
+<article>
+<h1 id="konwencje-nazw">Konwencje nazw</h1>
+<p>🇬🇧 English: <a href="naming-conventions.en.html">English</a></p>
+<p>Wszystkie nazwy są wyprowadzane z czterech wartości wejściowych. Wzorce i reguły walidacji są w pliku <code>naming.yaml</code> (opis formatu na końcu dokumentu), a ten dokument je opisuje.</p>
+<h2 id="konwencja-centralna-namingjson">Konwencja centralna (<code>naming.json</code>)</h2>
+<p>Gdy repozytorium konfiguracji CloudTools ma plik <code>naming.json</code> (przewodnik menedżera, „Konwencja nazw”), zastępuje on
+w <code>naming.yaml</code>:</p>
+<table>
+<thead>
+<tr>
+<th><code>naming.json</code></th>
+<th>zastępuje w <code>naming.yaml</code></th>
+<th>Uwagi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>environments[].code</code></td>
+<td><code>values.env</code></td>
+<td>skróty do nowych nazw; <code>aliases</code> — rozpoznawane w istniejących nazwach</td>
+</tr>
+<tr>
+<td><code>prefixes</code> (<code>gcp</code>, <code>azure</code>)</td>
+<td><code>values.kinds</code></td>
+<td><code>prefix_aliases</code> — dawne prefiksy, rozpoznawane</td>
+</tr>
+<tr>
+<td><code>target</code>, <code>target_regex</code></td>
+<td><code>patterns.target</code></td>
+<td>kolejność i separatory dowolne, np. <code>{env}-{prefix}-{name}</code></td>
+</tr>
+<tr>
+<td><code>patterns.&lt;klucz&gt;</code></td>
+<td><code>patterns.&lt;klucz&gt;</code></td>
+<td>te same klucze co niżej (<code>repo</code>, <code>container</code>, <code>entra_group</code> …); inne klucze są pomijane</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>rules.name.max_length</code></td>
+<td>liczony od najdłuższego skrótu i prefiksu (zamiast 19 / 45)</td>
+</tr>
+</tbody>
+</table>
+<p>Środowisko podane osobno (<code>--env prod</code>) — rola, skrót albo alias — daje skrót z konwencji (<code>prd</code>). Nazwa celu podana
+wprost (<code>pr-prod-sklep</code>) zachowuje swój prefiks i skrót, więc nazwy istniejącego workloadu się nie zmieniają. Bez
+<code>naming.json</code> obowiązuje <code>naming.yaml</code> (wartości niżej). Własny <code>naming.yaml</code> z innymi skrótami przy <code>naming.json</code> →
+uwaga w diagnostyce: przenieś skróty do <code>naming.json</code>.</p>
+<h2 id="wartości-wejściowe">Wartości wejściowe</h2>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Znaczenie</th>
+<th>Dozwolone wartości</th>
+<th>Przykład</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{prefix}</code></td>
+<td>rodzaj celu</td>
+<td><code>pr</code> (projekt GCP), <code>sub</code> (subskrypcja Azure)</td>
+<td><code>pr</code></td>
+</tr>
+<tr>
+<td><code>{env}</code></td>
+<td>środowisko</td>
+<td><code>lab</code>, <code>dev</code>, <code>test</code>, <code>preprod</code>, <code>prod</code></td>
+<td><code>test</code></td>
+</tr>
+<tr>
+<td><code>{name}</code></td>
+<td>nazwa workloadu</td>
+<td>patrz reguły niżej</td>
+<td><code>xyz-01</code></td>
+</tr>
+<tr>
+<td><code>{type}</code></td>
+<td>typ repozytorium</td>
+<td><code>iam</code>, <code>infra</code>, <code>net</code></td>
+<td><code>iam</code></td>
+</tr>
+</tbody>
+</table>
+<p>Wartość <code>all</code> jest zarezerwowana (zastępuje <code>{env}</code> w nazwach wspólnych dla środowisk) i nie może być użyta jako środowisko.</p>
+<h2 id="nazwa-celu">Nazwa celu</h2>
+<p>Zwykle podaje się jedną nazwę celu, np. <code>pr-test-xyz-01</code>, a narzędzie rozkłada ją na wartości wejściowe:</p>
+<pre><code>pr  -  test  -  xyz-01
+│      │        └── {name}: wszystko po drugim myślniku
+│      └── {env}: drugi człon, jedna z values.env
+└── {prefix}: pierwszy człon; pr → gcp, sub → azure (values.kinds)
+</code></pre>
+<p>Przykłady: <code>pr-prod-lalala-01</code> → GCP, <code>prod</code>, <code>lalala-01</code>; <code>sub-dev-trutututu-002</code> → Azure, <code>dev</code>, <code>trutututu-002</code>. Nieznany prefiks lub środowisko jest błędem walidacji.</p>
+<h2 id="reguły-dla-name">Reguły dla <code>{name}</code></h2>
+<ul>
+<li>małe litery, cyfry i pojedyncze myślniki: <code>^[a-z][a-z0-9]*(-[a-z0-9]+)*$</code></li>
+<li>zaczyna się od litery, nie kończy się myślnikiem, bez podwójnych myślników (te ostatnie są też niedozwolone w nazwach kontenerów Azure Storage),</li>
+<li>długość zależna od rodzaju celu: <strong>GCP maksymalnie 19 znaków</strong> (limit 30 znaków ID projektu GCP przy najdłuższym środowisku: <code>pr-preprod-</code> ma 11 znaków), <strong>Azure maksymalnie 45 znaków</strong> (limit 63 znaków nazwy kontenera state'u <code>sub-preprod-&lt;nazwa&gt;-infra</code>; sama nazwa subskrypcji może mieć do 64). Nazwa dłuższa niż 19 znaków działa więc tylko dla subskrypcji Azure.</li>
+</ul>
+<p>Przykłady poprawne: <code>xyz-01</code>, <code>sklep</code>, <code>allegro-01</code>, <code>system-kolejowy-01</code>.
+Przykłady błędne: <code>Sklep</code> (wielka litera), <code>01-xyz</code> (zaczyna się cyfrą), <code>xyz--01</code> (podwójny myślnik), <code>bardzo-dluga-nazwa-systemu</code> (26 znaków).</p>
+<h2 id="nazwy-wyprowadzane">Nazwy wyprowadzane</h2>
+<h3 id="wspólne-dla-wszystkich-środowisk-raz-na-workload-i-typ-repo">Wspólne dla wszystkich środowisk (raz na workload i typ repo)</h3>
+<table>
+<thead>
+<tr>
+<th>Zasób</th>
+<th>Wzorzec</th>
+<th>Przykład</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repozytorium Azure DevOps</td>
+<td><code>{prefix}-all-{name}-{type}</code></td>
+<td><code>pr-all-xyz-01-iam</code></td>
+</tr>
+<tr>
+<td>Folder pipeline'ów</td>
+<td><code>\{prefix}-all-{name}-{type}</code></td>
+<td><code>\pr-all-xyz-01-iam</code></td>
+</tr>
+<tr>
+<td>Grupy Azure DevOps (tylko <code>ado_groups.repo_types</code>, domyślnie <code>infra</code>)</td>
+<td><code>sg-ado-{prefix}-all-{name}-{type}-{role}</code></td>
+<td><code>sg-ado-pr-all-xyz-01-infra-approvers</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>{role}</code> dla grup Azure DevOps: <code>approvers</code>, <code>readonly</code>, <code>readwrite</code>.</p>
+<h3 id="per-środowisko-raz-na-workload-i-środowisko">Per środowisko (raz na workload i środowisko)</h3>
+<table>
+<thead>
+<tr>
+<th>Zasób</th>
+<th>Wzorzec</th>
+<th>Przykład</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cel (projekt GCP / subskrypcja)</td>
+<td><code>{prefix}-{env}-{name}</code></td>
+<td><code>pr-test-xyz-01</code></td>
+</tr>
+<tr>
+<td>Grupy Entra ID</td>
+<td><code>sg-wif-int-{prefix}-{env}-{name}-{suffix}</code></td>
+<td><code>sg-wif-int-pr-test-xyz-01-admins</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>{suffix}</code> domyślnie: <code>admins</code>, <code>viewer</code>, plus dodatkowe z konfiguracji lub wejścia (ta sama reguła co <code>{name}</code>, maks. 20 znaków). Fragment <code>sg-wif-int</code> jest ustawiany w konfiguracji.</p>
+<h3 id="per-środowisko-i-typ-repo">Per środowisko i typ repo</h3>
+<table>
+<thead>
+<tr>
+<th>Zasób</th>
+<th>Wzorzec</th>
+<th>Przykład</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App registration</td>
+<td><code>ado-{prefix}-{env}-{name}-{type}</code></td>
+<td><code>ado-pr-test-xyz-01-iam</code></td>
+</tr>
+<tr>
+<td>Service connection</td>
+<td>jak app registration</td>
+<td><code>ado-pr-test-xyz-01-iam</code></td>
+</tr>
+<tr>
+<td>Federated credential (nazwa)</td>
+<td>jak app registration</td>
+<td><code>ado-pr-test-xyz-01-iam</code></td>
+</tr>
+<tr>
+<td>Kontener storage (state)</td>
+<td><code>{prefix}-{env}-{name}-{type}</code></td>
+<td><code>pr-test-xyz-01-iam</code></td>
+</tr>
+<tr>
+<td>Plik state'u</td>
+<td><code>{prefix}-{env}-{name}-{type}.terraform.tfstate</code></td>
+<td><code>pr-test-xyz-01-iam.terraform.tfstate</code></td>
+</tr>
+<tr>
+<td>Variable group</td>
+<td><code>{prefix}-{env}-{name}-{type}</code></td>
+<td><code>pr-test-xyz-01-iam</code></td>
+</tr>
+<tr>
+<td>Pipeline (definicja)</td>
+<td><code>deploy-{prefix}-{env}-{name}-{type}</code></td>
+<td><code>deploy-pr-test-xyz-01-iam</code></td>
+</tr>
+<tr>
+<td>Plik pipeline'u w repo</td>
+<td><code>.azure-pipelines/deploy-{env}.yml</code></td>
+<td><code>.azure-pipelines/deploy-test.yml</code></td>
+</tr>
+<tr>
+<td>Folder środowiska w repo</td>
+<td><code>{env}/</code></td>
+<td><code>test/</code></td>
+</tr>
+<tr>
+<td>Branch dla PR</td>
+<td><code>cloud-tools/add-{env}</code></td>
+<td><code>cloud-tools/add-test</code></td>
+</tr>
+<tr>
+<td>Konto GCP pipeline'u (domyślne, tylko GCP)</td>
+<td><code>sa-{prefix}-{env}-{name}-{type}@{prefix}-{env}-{name}.iam.gserviceaccount.com</code></td>
+<td><code>sa-pr-test-xyz-01-iam@pr-test-xyz-01.iam.gserviceaccount.com</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="przykład-kompletny">Przykład kompletny</h2>
+<p>Wejście: <code>pr</code>, <code>test</code>, <code>xyz-01</code>, typy <code>iam</code>, <code>infra</code>.</p>
+<pre><code>Repozytoria:          pr-all-xyz-01-iam, pr-all-xyz-01-infra
+Foldery pipeline'ów:  \pr-all-xyz-01-iam, \pr-all-xyz-01-infra
+Grupy Azure DevOps:   sg-ado-pr-all-xyz-01-infra-{approvers,readonly,readwrite}   (tylko -infra)
+Grupy Entra ID:       sg-wif-int-pr-test-xyz-01-admins, sg-wif-int-pr-test-xyz-01-viewer
+App registrations:    ado-pr-test-xyz-01-iam, ado-pr-test-xyz-01-infra
+Service connections:  ado-pr-test-xyz-01-iam, ado-pr-test-xyz-01-infra
+Kontenery:            pr-test-xyz-01-iam, pr-test-xyz-01-infra
+Variable groups:      pr-test-xyz-01-iam, pr-test-xyz-01-infra
+Pipeline'y:           deploy-pr-test-xyz-01-iam   (w \pr-all-xyz-01-iam)
+                      deploy-pr-test-xyz-01-infra (w \pr-all-xyz-01-infra)
+</code></pre>
+<p>Kolejne uruchomienie dla <code>dev</code> doda zasoby per środowisko (<code>…-dev-…</code>) i pipeline'y <code>deploy-pr-dev-xyz-01-*</code> w tych samych folderach. Zasoby wspólne będą miały status <code>EXISTS</code>.</p>
+<h2 id="plik-namingyaml">Plik <code>naming.yaml</code></h2>
+<p>Wbudowany plik jest w pakiecie: <code>src/cloud_tools/templates/naming.yaml</code>. Własną wersję wskazuje się przez <code>templates_dir</code> w konfiguracji (katalog musi zawierać cały zestaw szablonów). Format:</p>
+<pre><code class="language-yaml">values:
+  kinds:            # rodzaj celu → {prefix}
+    gcp: pr
+    azure: sub
+  env: [lab, dev, test, preprod, prod]
+  type: [iam, infra, net]
+  reserved_env: all
+
+rules:
+  name:
+    pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
+    max_length: {gcp: 19, azure: 45}
+  group_suffix:
+    pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
+    max_length: 20
+
+patterns:
+  target:               '{prefix}-{env}-{name}'
+  repo:                 '{prefix}-all-{name}-{type}'
+  pipeline_folder:      '\{prefix}-all-{name}-{type}'
+  ado_group:            'sg-ado-{prefix}-all-{name}-{type}-{role}'
+  entra_group:          '{entra_group_prefix}-{prefix}-{env}-{name}-{suffix}'
+  app_registration:     'ado-{prefix}-{env}-{name}-{type}'
+  service_connection:   'ado-{prefix}-{env}-{name}-{type}'
+  federated_credential: 'ado-{prefix}-{env}-{name}-{type}'
+  container:            '{prefix}-{env}-{name}-{type}'
+  state_file:           '{prefix}-{env}-{name}-{type}.terraform.tfstate'
+  variable_group:       '{prefix}-{env}-{name}-{type}'
+  pipeline:             'deploy-{prefix}-{env}-{name}-{type}'
+  pipeline_file:        '.azure-pipelines/deploy-{env}.yml'
+  env_folder:           '{env}'
+  pr_branch:            'cloud-tools/add-{env}'
+  ado_environment:      '{env}'          # Environment Azure DevOps (T28)
+  state_name:           '{prefix}-{env}-{name}-{type}'   # gcs: plik &lt;folder&gt;/&lt;state_name&gt;.tfstate; nadpisanie --state-name
+  ado_environment_per_project: '{env}-{name}'   # przy pipelines.environment_per_project: true
+  gcp_service_account:  'sa-{prefix}-{env}-{name}-{type}@{prefix}-{env}-{name}.iam.gserviceaccount.com'   # opcjonalny
+
+limits:   # sprawdzane po wyprowadzeniu nazw
+  target_gcp:       {max_length: 30}   # ID projektu GCP (tylko kind: gcp)
+  repo:             {max_length: 64}
+  container:        {min_length: 3, max_length: 63}
+  app_registration: {max_length: 120}
+  entra_group:      {max_length: 256}
+  ado_group:        {max_length: 256}
+</code></pre>
+<p>Wzorzec <code>gcp_service_account</code> jest opcjonalny: bez niego konta GCP trzeba zawsze podawać jawnie (<code>--gcp-sa</code>). ID konta z wzorca (część przed <code>@</code>) musi mieć 6–30 znaków.</p>
+<p>Zmienne dostępne we wzorcach: <code>{prefix}</code>, <code>{env}</code>, <code>{name}</code>, <code>{type}</code>, <code>{role}</code> (tylko <code>ado_group</code>; role = klucze <code>ado_groups.roles</code> w konfiguracji), <code>{suffix}</code> (tylko <code>entra_group</code>), <code>{entra_group_prefix}</code> (z <code>entra_groups.prefix</code>). Wzorzec z nieznaną zmienną jest błędem konfiguracji.</p>
+<p>Walidacja przebiega w dwóch krokach: najpierw reguły dla wartości wejściowych, potem limity dla każdej wyprowadzonej nazwy. Błąd na którymkolwiek kroku zatrzymuje uruchomienie przed pierwszym wywołaniem API.</p>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>
