@@ -219,14 +219,38 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td>administrator GitHub; klucz prywatny sam wgrywa do Key Vault / Secret Manager</td>
 </tr>
 <tr>
-<td>konta „-plan”</td>
-<td>wszystkie</td>
-<td>tylko odczyt</td>
-<td>jak konta wykonawcze</td>
+<td><code>ct-github</code> — klucz GitHub App</td>
+<td>Azure</td>
+<td><em>Key Vault Secrets User</em> na sekrecie <code>github.app.private_key_secret</code> (gdy <code>github.manage_repositories: true</code>; konto Entra ID <code>ct-github</code> czyta klucz w pipeline'ie)</td>
+<td>administrator Azure (<code>--script azure</code>)</td>
+</tr>
+<tr>
+<td><code>ct-ado-plan</code></td>
+<td>Azure DevOps</td>
+<td>grupa <em>Readers</em> w projektach typów repozytoriów (konto w organizacji, poziom <em>Basic</em>)</td>
+<td>administrator Azure DevOps (<code>--script azure-devops</code>)</td>
+</tr>
+<tr>
+<td><code>ct-entra-plan</code></td>
+<td>Microsoft Graph</td>
+<td><code>Application.Read.All</code>, <code>GroupMember.Read.All</code></td>
+<td>administrator Entra ID (<code>--script entra</code>)</td>
+</tr>
+<tr>
+<td><code>ct-azure-plan</code></td>
+<td>Azure</td>
+<td><em>Reader</em> na storage'ach state'u spoza subskrypcji landing zone (w niej — platform-foundation)</td>
+<td>administrator Azure (<code>--script azure</code>)</td>
+</tr>
+<tr>
+<td><code>ct-gcp-plan</code></td>
+<td>Google Cloud</td>
+<td>rola custom <code>cloudtoolsProjectVendingRead</code> (tylko <code>get</code> / <code>getIamPolicy</code> z roli wykonawczej) na folderze workloadów; <em>Service Account Viewer</em> w projektach kont; <em>Storage Object Viewer</em> i <em>Storage Legacy Bucket Reader</em> na bucketach state'u; <em>Workload Identity Pool Viewer</em>; logowanie przez <strong>osobne</strong> połączenie <code>sc-ct-gcp-plan</code> (<em>Workload Identity User</em> tylko dla niego — etap PR nie może użyć konta zapisu)</td>
+<td>administrator GCP (<code>--script gcp</code>)</td>
 </tr>
 </tbody>
 </table>
-<p>Skrypt GCP potrzebuje issuer i subject service connection <code>sc-ct-gcp</code> (Azure DevOps → Project settings → Service connections → <code>sc-ct-gcp</code> → <em>Workload Identity federation details</em>). Gdy „Gotowość” odczytała je na żywo (sesja <code>az</code>), są w skrypcie; inaczej administrator GCP podaje je przy uruchomieniu: <code>CT_ADO_ISSUER=… CT_ADO_SUBJECT=… bash &lt;skrypt&gt;</code> (PowerShell: <code>$env:CT_ADO_ISSUER</code>, <code>$env:CT_ADO_SUBJECT</code>). Bez nich skrypt zakłada resztę, a provider i federację zgłasza jako pominięte. Konto <code>ct-gcp-plan</code> — w kroku R1c (wspólne z platform-foundation).</p>
+<p>Skrypt GCP potrzebuje issuer i subject service connection <code>sc-ct-gcp</code> (Azure DevOps → Project settings → Service connections → <code>sc-ct-gcp</code> → <em>Workload Identity federation details</em>). Gdy „Gotowość” odczytała je na żywo (sesja <code>az</code>), są w skrypcie; inaczej administrator GCP podaje je przy uruchomieniu: <code>CT_ADO_ISSUER=… CT_ADO_SUBJECT=… bash &lt;skrypt&gt;</code> (PowerShell: <code>$env:CT_ADO_ISSUER</code>, <code>$env:CT_ADO_SUBJECT</code>). Bez nich skrypt zakłada resztę, a provider i federację zgłasza jako pominięte. Konto <code>ct-gcp-plan</code> ufa tylko połączeniu <code>sc-ct-gcp-plan</code> (<code>execution.platform.executors.gcp.plan_service_connection</code>): jego subject — <code>CT_ADO_SUBJECT_PLAN</code>. W pipeline'ie platformy etap <code>plan</code> używa <code>sc-ct-gcp-plan</code>, etap <code>apply</code> — <code>sc-ct-gcp</code>. Konta <code>-plan</code> działają tylko w trybie pipeline (etap PR — sprawdzenie wniosku); pełna lista w <a href="requirements.html">Polski</a>.</p>
 <p>Właścicielem obiektów zakładanych przez konta techniczne jest konto wykonawcy — nie osoba składająca wniosek. Same konta ct-* mają jako właścicieli dwóch administratorów platformy (Entra ID nie pozwala na grupę jako właściciela). Każdy system ma osobne konto; <code>ct-azure</code> i konto pipeline'u landing zone to dwa różne konta. Tryb <code>pipeline</code> nie usuwa żadnej funkcji — tabela w ADR-0021 pkt 9.</p>
 <h2 id="ludzie">Ludzie</h2>
 <table>

@@ -195,7 +195,8 @@
           "service_account": "",
           "plan_service_account": "",
           "workload_identity_provider": "",
-          "service_connection": ""
+          "service_connection": "",
+          "plan_service_connection": ""
         },
         "github": {
           "client_id": "",

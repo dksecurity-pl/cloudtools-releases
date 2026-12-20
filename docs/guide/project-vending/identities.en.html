@@ -219,14 +219,38 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td>the GitHub administrator; uploads the private key to Key Vault / Secret Manager themselves</td>
 </tr>
 <tr>
-<td>"-plan" accounts</td>
-<td>all</td>
-<td>read only</td>
-<td>as the executor accounts</td>
+<td><code>ct-github</code> — GitHub App key</td>
+<td>Azure</td>
+<td><em>Key Vault Secrets User</em> on the <code>github.app.private_key_secret</code> secret (with <code>github.manage_repositories: true</code>; the <code>ct-github</code> Entra ID account reads the key in the pipeline)</td>
+<td>Azure administrator (<code>--script azure</code>)</td>
+</tr>
+<tr>
+<td><code>ct-ado-plan</code></td>
+<td>Azure DevOps</td>
+<td><em>Readers</em> group in the repository type projects (organization account, <em>Basic</em>)</td>
+<td>Azure DevOps administrator (<code>--script azure-devops</code>)</td>
+</tr>
+<tr>
+<td><code>ct-entra-plan</code></td>
+<td>Microsoft Graph</td>
+<td><code>Application.Read.All</code>, <code>GroupMember.Read.All</code></td>
+<td>Entra ID administrator (<code>--script entra</code>)</td>
+</tr>
+<tr>
+<td><code>ct-azure-plan</code></td>
+<td>Azure</td>
+<td><em>Reader</em> on state storage accounts outside the landing zone subscription (inside it — platform-foundation)</td>
+<td>Azure administrator (<code>--script azure</code>)</td>
+</tr>
+<tr>
+<td><code>ct-gcp-plan</code></td>
+<td>Google Cloud</td>
+<td>custom role <code>cloudtoolsProjectVendingRead</code> (only <code>get</code> / <code>getIamPolicy</code> of the executor role) on the workloads folder; <em>Service Account Viewer</em> in the account projects; <em>Storage Object Viewer</em> and <em>Storage Legacy Bucket Reader</em> on state buckets; <em>Workload Identity Pool Viewer</em>; signs in through a <strong>separate</strong> <code>sc-ct-gcp-plan</code> connection (<em>Workload Identity User</em> only for it — the PR stage cannot use the write account)</td>
+<td>GCP administrator (<code>--script gcp</code>)</td>
 </tr>
 </tbody>
 </table>
-<p>The GCP script needs the issuer and subject of the <code>sc-ct-gcp</code> service connection (Azure DevOps → Project settings → Service connections → <code>sc-ct-gcp</code> → <em>Workload Identity federation details</em>). When "Readiness" read them live (an <code>az</code> session), they are in the script; otherwise the GCP administrator passes them when running it: <code>CT_ADO_ISSUER=… CT_ADO_SUBJECT=… bash &lt;script&gt;</code> (PowerShell: <code>$env:CT_ADO_ISSUER</code>, <code>$env:CT_ADO_SUBJECT</code>). Without them the script creates the rest and reports the provider and the federation as skipped. The <code>ct-gcp-plan</code> account — in step R1c (shared with platform-foundation).</p>
+<p>The GCP script needs the issuer and subject of the <code>sc-ct-gcp</code> service connection (Azure DevOps → Project settings → Service connections → <code>sc-ct-gcp</code> → <em>Workload Identity federation details</em>). When "Readiness" read them live (an <code>az</code> session), they are in the script; otherwise the GCP administrator passes them when running it: <code>CT_ADO_ISSUER=… CT_ADO_SUBJECT=… bash &lt;script&gt;</code> (PowerShell: <code>$env:CT_ADO_ISSUER</code>, <code>$env:CT_ADO_SUBJECT</code>). Without them the script creates the rest and reports the provider and the federation as skipped. The <code>ct-gcp-plan</code> account trusts only the <code>sc-ct-gcp-plan</code> connection (<code>execution.platform.executors.gcp.plan_service_connection</code>): its subject — <code>CT_ADO_SUBJECT_PLAN</code>. In the platform pipeline the <code>plan</code> stage uses <code>sc-ct-gcp-plan</code>, the <code>apply</code> stage <code>sc-ct-gcp</code>. <code>-plan</code> accounts work only in pipeline mode (PR stage — checking the request); full list in <a href="requirements.en.html">English</a>.</p>
 <p>Objects created by technical accounts are owned by the executor account — not by the person filing the request. The ct-* accounts themselves are owned by two platform administrators (Entra ID does not allow a group as an owner). Every system has its own account; <code>ct-azure</code> and the landing zone pipeline account are two different accounts. <code>pipeline</code> mode removes no function — table in ADR-0021 item 9.</p>
 <h2 id="people">People</h2>
 <table>

@@ -367,7 +367,9 @@
           // provider WIF w GCP dla tokenów pipeline'u platformy (wartości: tekst)
           "workload_identity_provider": "",
           // Azure DevOps: service connection, której token wymienia GCP (wartości: tekst)
-          "service_connection": ""
+          "service_connection": "",
+          // Azure DevOps: osobna service connection konta ct-gcp-plan (etap PR); puste = sc-ct-gcp-plan (wartości: tekst)
+          "plan_service_connection": ""
         },
         "github": {
           // konto wykonawcze: odczyt klucza GitHub App z Key Vault (ct-github) (wartości: Application ID)

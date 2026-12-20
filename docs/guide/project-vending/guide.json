@@ -8,5 +8,5 @@
     "pl": "Nowe projekty bez ręcznej pracy: dla workloadu zakłada repozytoria, tożsamości, uprawnienia i pipeline'y w Azure DevOps albo GitHub, z subskrypcją Azure lub projektem GCP. Dla zespołów platformy, które obsługują wnioski o nowe środowiska.",
     "en": "New projects without manual work: for a workload it creates repositories, identities, permissions and pipelines in Azure DevOps or GitHub, with an Azure subscription or a GCP project. For platform teams handling requests for new environments."
   },
-  "version": "0.2.0b14"
+  "version": "0.2.0b15"
 }
