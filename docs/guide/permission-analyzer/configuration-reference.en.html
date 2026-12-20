@@ -187,7 +187,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>execution.platform.executors.gcp.workload_identity_provider</code></td>
 <td><code>''</code></td>
-<td>Workload Identity Federation provider trusted by GCP (Azure DevOps or GitHub Actions issuer).</td>
+<td>Workload Identity Federation provider trusted by GCP (Azure DevOps or GitHub Actions issuer). Empty — the readiness script creates the azure-devops pool and the ado-oidc provider in the pa-gcp account project (shared with project-vending); then enter their full name here.</td>
 <td><code>projects/123456789/locations/global/workloadIdentityPools/pa-platform/providers/ado</code></td>
 </tr>
 <tr>
@@ -710,6 +710,12 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td><code>iam_repositories.folder_executor</code></td>
 <td><code>''</code></td>
 <td>E-mail of the folder technical account: deploys folder -iam repositories (roles, delegation, deny policies on the folder); added as an exception in folder deny policies. Project accounts get no folder deny rights.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>iam_repositories.folders</code></td>
+<td><code>[]</code></td>
+<td>GCP folder numbers that have folder -iam repositories. Readiness (pipeline mode) checks the folder account roles on them (Folder IAM Admin, Deny Admin) and that the project account has no Deny Admin on the folder.</td>
 <td></td>
 </tr>
 <tr>

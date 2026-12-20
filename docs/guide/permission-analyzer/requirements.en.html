@@ -80,7 +80,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td><strong><code>pa-gcp</code> account project</strong></td>
 <td>pipeline mode only</td>
 <td><code>execution.platform.executors.gcp</code></td>
-<td>the <code>pa-gcp</code> service account and the Workload Identity Federation pool (<code>pa-platform</code> / <code>ado-oidc</code>), WIF APIs</td>
+<td>the <code>pa-gcp</code> service account and the Workload Identity Federation pool (by default <code>azure-devops</code> / <code>ado-oidc</code> — shared with project-vending), WIF APIs</td>
 </tr>
 <tr>
 <td><strong><code>-iam</code> repositories</strong></td>
@@ -304,15 +304,15 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 </tr>
 <tr>
 <td><code>pa-ado-plan</code></td>
-<td>Basic; Read in those projects</td>
+<td>Basic; Read in those projects (PR stage, <code>--dry-run</code>)</td>
 </tr>
 <tr>
 <td><code>pa-gcp</code></td>
-<td><code>roles/iam.workloadIdentityUser</code> only for the <code>sc-pa-gcp</code> connection; <code>roles/serviceusage.serviceUsageConsumer</code> in the quota project; on the organization <code>iam.securityReviewer</code>, <code>cloudasset.viewer</code>, <code>browser</code>; in analysed projects the <code>analyzer.reader_roles</code> roles via <code>discovery enable</code> → PR to <code>-iam</code></td>
+<td><code>roles/iam.workloadIdentityUser</code> only for the <code>sc-pa-gcp</code> connection; <code>roles/serviceusage.serviceUsageConsumer</code> in the quota project; on the organization <code>iam.securityReviewer</code>, <code>cloudasset.viewer</code>, <code>browser</code>; in analysed projects the <code>analyzer.reader_roles</code> roles via <code>discovery enable</code> → PR to <code>-iam</code> (readiness checks that the account is in <code>analyzer.reader_members</code>)</td>
 </tr>
 <tr>
 <td><code>pa-github</code> (optional)</td>
-<td>GitHub App: Contents and Pull requests: write in the <code>-iam</code> and <code>permission-analyzer-logs</code> repositories; <code>pa-gcp</code>: <code>secretAccessor</code> on the key secret</td>
+<td>GitHub App: Contents and Pull requests: write in the <code>-iam</code> and <code>permission-analyzer-logs</code> repositories (the <code>github</code> script checks the installation); <code>pa-gcp</code>: <code>secretAccessor</code> on the key secret; <code>pa-gcp</code> sign-in from GitHub Actions — the <code>github</code> pool shared with project-vending</td>
 </tr>
 <tr>
 <td>Build Service of the configuration repository project</td>
@@ -320,6 +320,315 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 </tr>
 </tbody>
 </table>
+<h2 id="permission-inventory-from-the-module-code">Permission inventory (from the module code)</h2>
+<p>The table below is generated from the module permission inventory (<code>permission_analyzer/inventory.py</code>, ADR-0008) — the
+same one “Readiness” builds requirements and administrator scripts from (<code>cloudtools ready --script
+gcp|entra|azure-devops|github</code>). A module test checks that every Google API request and every repository call in the
+code has a permission here and that the table is current. permission-analyzer accounts are <strong>always separate</strong> from the
+<code>ct-*</code> accounts (project-vending, platform-foundation) — logical roles <code>permission-analyzer-…</code>; shared with other modules
+are the WIF pool and provider (by default <code>azure-devops</code> / <code>ado-oidc</code> when the accounts are in the same project), APIs in
+a project and the platform pipeline elements — the script creates them once. Scopes: <code>organization</code> — the environment
+organization; <code>project:billing</code> — the quota project (<code>analyzer.quota_project</code>); <code>project:accounts</code> — the <code>pa-gcp</code>
+account project; <code>project:secret</code> — the project of the GitHub App key secret; <code>project:analyzed</code> — every analysed
+project (the role is granted by <code>discovery enable</code> when the account is in <code>analyzer.reader_members</code>); <code>folder:iam</code> — the
+folders in <code>iam_repositories.folders</code>; <code>ado-project</code> — Azure DevOps projects with <code>-iam</code> and analysis-result repositories.</p>
+<!-- cloudtools:permissions:begin -->
+<table>
+<thead>
+<tr>
+<th>Account (role)</th>
+<th>Area</th>
+<th>Scope</th>
+<th>Grant</th>
+<th>Kind</th>
+<th>Mode</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>person running it</td>
+<td>azure-devops</td>
+<td>ado-project</td>
+<td><code>Contributors</code></td>
+<td>azure-devops</td>
+<td>lab</td>
+<td>lab: iam publish, analyze publish, iam projects, analyze schedule check</td>
+</tr>
+<tr>
+<td>pa-ado (<code>permission-analyzer-azure-devops-executor</code>)</td>
+<td>azure-devops</td>
+<td>ado-project</td>
+<td><code>Git: Read, Contribute, Create branch, Contribute to PR</code></td>
+<td>azure-devops</td>
+<td>pipeline</td>
+<td>cli:iam publish, cli:iam folder publish, cli:analyze publish, cli:analyze daily</td>
+</tr>
+<tr>
+<td>pa-ado-plan (<code>permission-analyzer-azure-devops-executor-plan</code>)</td>
+<td>azure-devops</td>
+<td>ado-project</td>
+<td><code>Git: Read</code></td>
+<td>azure-devops</td>
+<td>pipeline</td>
+<td>cli:request run</td>
+</tr>
+<tr>
+<td>person running it</td>
+<td>github</td>
+<td>organization</td>
+<td><code>write (repozytoria -iam i wyników)</code></td>
+<td>other</td>
+<td>lab</td>
+<td>lab: iam publish, analyze publish, iam projects</td>
+</tr>
+<tr>
+<td>pa-github (<code>permission-analyzer-github-executor</code>)</td>
+<td>github</td>
+<td>organization</td>
+<td><code>contents:write</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>cli:iam publish, cli:iam folder publish, cli:analyze publish, cli:analyze daily</td>
+</tr>
+<tr>
+<td>pa-github (<code>permission-analyzer-github-executor</code>)</td>
+<td>github</td>
+<td>organization</td>
+<td><code>pull_requests:write</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>cli:iam publish, cli:iam folder publish, cli:analyze publish, cli:analyze daily</td>
+</tr>
+<tr>
+<td>person running it</td>
+<td>gcp</td>
+<td>organization</td>
+<td><code>roles/browser</code></td>
+<td>role</td>
+<td>lab</td>
+<td>lab: analiza (hierarchia)</td>
+</tr>
+<tr>
+<td>person running it</td>
+<td>gcp</td>
+<td>project</td>
+<td><code>roles/cloudasset.viewer</code></td>
+<td>role</td>
+<td>lab</td>
+<td>lab: analiza</td>
+</tr>
+<tr>
+<td>person running it</td>
+<td>gcp</td>
+<td>project</td>
+<td><code>roles/iam.securityReviewer</code></td>
+<td>role</td>
+<td>lab</td>
+<td>lab: analiza, iam import, iam projects</td>
+</tr>
+<tr>
+<td>person running it</td>
+<td>gcp</td>
+<td>project:accounts</td>
+<td><code>roles/iam.workloadIdentityPoolViewer</code></td>
+<td>role</td>
+<td>lab</td>
+<td>cli:analyze schedule check</td>
+</tr>
+<tr>
+<td>person running it</td>
+<td>gcp</td>
+<td>project:analyzed</td>
+<td><code>roles/logging.privateLogViewer</code></td>
+<td>role</td>
+<td>lab</td>
+<td>lab: analiza</td>
+</tr>
+<tr>
+<td>person running it</td>
+<td>gcp</td>
+<td>project:billing</td>
+<td><code>roles/serviceusage.serviceUsageConsumer</code></td>
+<td>role</td>
+<td>lab</td>
+<td>lab: wszystkie zapytania</td>
+</tr>
+<tr>
+<td>person running it</td>
+<td>gcp</td>
+<td>project:vertex</td>
+<td><code>roles/aiplatform.user</code></td>
+<td>role</td>
+<td>lab</td>
+<td>cli:analyze explain</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>organization</td>
+<td><code>roles/browser</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>cli:analyze run, cli:analyze daily</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>organization</td>
+<td><code>roles/cloudasset.viewer</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>cli:analyze run, cli:analyze daily (analyzer.inspect_scope)</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>organization</td>
+<td><code>roles/iam.securityReviewer</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>cli:analyze run, cli:analyze daily</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:accounts</td>
+<td><code>cloudresourcemanager.googleapis.com</code></td>
+<td>api</td>
+<td>pipeline</td>
+<td>pipeline: logowanie pa-gcp (WIF)</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:accounts</td>
+<td><code>iam.googleapis.com</code></td>
+<td>api</td>
+<td>pipeline</td>
+<td>pipeline: logowanie pa-gcp (WIF)</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:accounts</td>
+<td><code>iamcredentials.googleapis.com</code></td>
+<td>api</td>
+<td>pipeline</td>
+<td>pipeline: logowanie pa-gcp (WIF)</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:accounts</td>
+<td><code>sts.googleapis.com</code></td>
+<td>api</td>
+<td>pipeline</td>
+<td>pipeline: logowanie pa-gcp (WIF)</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:analyzed</td>
+<td><code>roles/logging.privateLogViewer</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>cli:analyze run, cli:analyze daily, cli:discovery enable</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:billing</td>
+<td><code>cloudasset.googleapis.com</code></td>
+<td>api</td>
+<td>pipeline</td>
+<td>cli:analyze run (analyzer.inspect_scope)</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:billing</td>
+<td><code>cloudresourcemanager.googleapis.com</code></td>
+<td>api</td>
+<td>pipeline</td>
+<td>cli:analyze run, cli:analyze daily</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:billing</td>
+<td><code>iam.googleapis.com</code></td>
+<td>api</td>
+<td>pipeline</td>
+<td>cli:analyze run, cli:analyze daily</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:billing</td>
+<td><code>logging.googleapis.com</code></td>
+<td>api</td>
+<td>pipeline</td>
+<td>cli:analyze run, cli:analyze daily</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:billing</td>
+<td><code>policytroubleshooter.googleapis.com</code></td>
+<td>api</td>
+<td>pipeline</td>
+<td>cli:analyze run (analyzer.troubleshoot)</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:billing</td>
+<td><code>roles/serviceusage.serviceUsageConsumer</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>cli:analyze run, cli:analyze daily</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>project:secret</td>
+<td><code>roles/secretmanager.secretAccessor</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>pipeline: token pa-github</td>
+</tr>
+<tr>
+<td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
+<td>gcp</td>
+<td>service-account:self</td>
+<td><code>roles/iam.workloadIdentityUser</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>pipeline: logowanie pa-gcp (WIF)</td>
+</tr>
+<tr>
+<td>konto folderów / folder account (<code>permission-analyzer-gcp-folder-executor</code>)</td>
+<td>gcp</td>
+<td>folder:iam</td>
+<td><code>roles/iam.denyAdmin</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>pipeline repozytorium -iam folderu</td>
+</tr>
+<tr>
+<td>konto folderów / folder account (<code>permission-analyzer-gcp-folder-executor</code>)</td>
+<td>gcp</td>
+<td>folder:iam</td>
+<td><code>roles/resourcemanager.folderIamAdmin</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>pipeline repozytorium -iam folderu</td>
+</tr>
+</tbody>
+</table>
+<!-- cloudtools:permissions:end -->
+
 <h2 id="analysis-permissions--what-for-and-how-to-grant">Analysis permissions — what for and how to grant</h2>
 <p>The read-only roles of <code>pa-gcp</code> on the organization are checked by the module readiness (<code>cloudtools ready permission-analyzer</code>) and granted by the <code>cloudtools ready --script gcp</code> script. Logs in analysed projects — via <code>discovery enable</code> (PR to <code>-iam</code>; an administrator command, not in the GUI) or by hand on the organization (below). Whether a project meets the conditions: <code>analyze check</code> (GUI: Overview → “Check project”). All roles are read-only; CloudTools never enables APIs.</p>
 <table>

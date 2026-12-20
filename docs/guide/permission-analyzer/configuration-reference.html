@@ -187,7 +187,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>execution.platform.executors.gcp.workload_identity_provider</code></td>
 <td><code>''</code></td>
-<td>Provider Workload Identity Federation, któremu GCP ufa (issuer Azure DevOps albo GitHub Actions).</td>
+<td>Provider Workload Identity Federation, któremu GCP ufa (issuer Azure DevOps albo GitHub Actions). Puste — skrypt gotowości zakłada pulę azure-devops i provider ado-oidc w projekcie konta pa-gcp (wspólne z project-vending); potem wpisz tu ich pełną nazwę.</td>
 <td><code>projects/123456789/locations/global/workloadIdentityPools/pa-platform/providers/ado</code></td>
 </tr>
 <tr>
@@ -710,6 +710,12 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td><code>iam_repositories.folder_executor</code></td>
 <td><code>''</code></td>
 <td>E-mail konta technicznego folderów: wdraża repozytoria -iam folderów (role, delegacja, blokady na folderze); dodawany jako wyjątek w blokadach folderu. Konta projektów nie dostają uprawnień do blokad folderu.</td>
+<td></td>
+</tr>
+<tr>
+<td><code>iam_repositories.folders</code></td>
+<td><code>[]</code></td>
+<td>Numery folderów GCP, które mają repozytoria -iam folderów. Gotowość (tryb pipeline) sprawdza na nich role konta folderów (Folder IAM Admin, Deny Admin) i to, że konto projektów nie ma Deny Admin na folderze.</td>
 <td></td>
 </tr>
 <tr>

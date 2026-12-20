@@ -191,6 +191,7 @@
     "state_backend": "none",
     "folder_url_pattern": null,
     "folder_executor": "",
+    "folders": [],
     "local_folder_dir": "folders/{folder_name}",
     "base_branch": "main",
     "branch_prefix": "permission-analyzer/",

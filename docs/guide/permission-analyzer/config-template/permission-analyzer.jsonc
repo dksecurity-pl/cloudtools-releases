@@ -66,7 +66,7 @@
         },
         // pa-gcp: odczyt logów Data Access i polityki IAM projektów objętych analizą (role nadaje discovery enable przez analyzer.reader_members — per projekt).
         "gcp": {
-          // Provider Workload Identity Federation, któremu GCP ufa (issuer Azure DevOps albo GitHub Actions).
+          // Provider Workload Identity Federation, któremu GCP ufa (issuer Azure DevOps albo GitHub Actions). Puste — skrypt gotowości zakłada pulę azure-devops i provider ado-oidc w projekcie konta pa-gcp (wspólne z project-vending); potem wpisz tu ich pełną nazwę.
           // np. projects/123456789/locations/global/workloadIdentityPools/pa-platform/providers/ado
           "workload_identity_provider": "",
           // Konto serwisowe pa-gcp (impersonacja przez federację, bez klucza).
@@ -355,6 +355,8 @@
     "folder_url_pattern": null,
     // E-mail konta technicznego folderów: wdraża repozytoria -iam folderów (role, delegacja, blokady na folderze); dodawany jako wyjątek w blokadach folderu. Konta projektów nie dostają uprawnień do blokad folderu.
     "folder_executor": "",
+    // Numery folderów GCP, które mają repozytoria -iam folderów. Gotowość (tryb pipeline) sprawdza na nich role konta folderów (Folder IAM Admin, Deny Admin) i to, że konto projektów nie ma Deny Admin na folderze.
+    "folders": [],
     // Folder roboczy repozytorium folderu na dysku: folders/{folder_name}.
     "local_folder_dir": "folders/{folder_name}",
     // Gałąź docelowa PR.
