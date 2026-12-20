@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>platform-foundation: wymagania („Gotowość”) — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Dokumentacja · dksecurity.pl</span><nav><a href="../index.html">Wszystkie części</a><a href="../../#pl">Instalacja</a><a href="requirements.en.html">English</a></nav></header>
+<aside><h2>Platform foundation</h2><ul><li><a href="index.html">platform-foundation — przewodnik krok po kroku</a></li><li><a class="on" href="requirements.html">platform-foundation: wymagania („Gotowość”)</a></li><li><a href="permissions.html">platform-foundation: uprawnienia</a></li><li><a href="identities.html">platform-foundation: konta — kto co wykonuje</a></li><li><a href="landing-zone/README.html">Landing zone: infrastruktura na state Terraform i agentów</a></li><li><a href="landing-zone/deployment.html">Landing zone: wdrożenie infrastruktury pod state Terraform</a></li><li><a href="landing-zone/permissions.html">Landing zone: minimalne uprawnienia</a></li><li><a href="landing-zone/management-groups.html">Management groups: gdzie umieścić subskrypcję state&#x27;u</a></li><li><a href="landing-zone/network-endpoints.html">Landing zone: adresy, które musi przepuścić firewall</a></li><li><a href="pipeline-mode.html">Tryb pipeline: wnioski platform-foundation</a></li><li><a href="terraform-modules.html">Moduły Terraform generowane dla firmy</a></li></ul></aside>
+<article>
+<h1 id="platform-foundation-wymagania-gotowość">platform-foundation: wymagania („Gotowość”)</h1>
+<p>🇬🇧 English: <a href="requirements.en.html">English</a></p>
+<p>Przed każdą operacją moduł sprawdza swoje wymagania. Stan pokazuje strona „Gotowość” w CloudTools i polecenie
+<code>cloudtools ready platform-foundation</code>; brakujące elementy zakładają skrypty administratorów obszarów
+(<code>cloudtools ready --script &lt;obszar&gt;</code>) albo „Załóż” w „Gotowości” (rejestracja istniejącego konta). Po uruchomieniu
+skryptów wszystkich obszarów moduł działa w pełni.</p>
+<table>
+<thead>
+<tr>
+<th>Wymaganie</th>
+<th>Obszar</th>
+<th>Kiedy</th>
+<th>Kto przygotowuje</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>subskrypcja landing zone w konfiguracji (<code>landing_zone.subscription_id</code>)</td>
+<td>—</td>
+<td>zawsze</td>
+<td>zespół platformy (repozytorium konfiguracji)</td>
+</tr>
+<tr>
+<td>konto <code>ct-azure</code></td>
+<td>Entra ID</td>
+<td>zawsze (w trybie lab „niewymagane”)</td>
+<td>administrator Entra ID</td>
+</tr>
+<tr>
+<td>konto <code>ct-azure-plan</code> (tylko odczyt, etap PR)</td>
+<td>Entra ID</td>
+<td>tryb pipeline</td>
+<td>administrator Entra ID</td>
+</tr>
+<tr>
+<td>konto <code>ct-ado</code></td>
+<td>Entra ID</td>
+<td>Azure DevOps</td>
+<td>administrator Entra ID</td>
+</tr>
+<tr>
+<td>konto <code>ct-entra</code> (konto pipeline'u landing zone)</td>
+<td>Entra ID</td>
+<td>zawsze (w trybie lab „niewymagane”)</td>
+<td>administrator Entra ID</td>
+</tr>
+<tr>
+<td>konto <code>ct-github</code> (GitHub App)</td>
+<td>rejestr kont</td>
+<td>repozytoria na GitHub</td>
+<td>właściciel organizacji GitHub zakłada aplikację, „Załóż” rejestruje ją w <code>identities</code></td>
+</tr>
+<tr>
+<td>role <code>ct-azure</code> na subskrypcji landing zone (<em>Contributor</em> albo role funkcyjne, <em>RBAC Administrator</em> z warunkiem, rola własna blokad)</td>
+<td>Azure</td>
+<td>zawsze</td>
+<td>administrator Azure</td>
+</tr>
+<tr>
+<td>dostawcy zasobów zarejestrowani w subskrypcji</td>
+<td>Azure</td>
+<td>zawsze</td>
+<td>administrator Azure (CloudTools tylko sprawdza)</td>
+</tr>
+<tr>
+<td>uprawnienia Microsoft Graph <code>ct-entra</code></td>
+<td>Entra ID</td>
+<td>tryb pipeline</td>
+<td>administrator Entra ID (zgoda)</td>
+</tr>
+<tr>
+<td><code>ct-ado</code> w <em>Project Administrators</em> i jako <em>Administrator</em> puli agentów</td>
+<td>Azure DevOps</td>
+<td>tryb pipeline, Azure DevOps</td>
+<td>administrator Azure DevOps</td>
+</tr>
+<tr>
+<td>uprawnienia GitHub App <code>ct-github</code></td>
+<td>GitHub</td>
+<td>tryb pipeline, repozytoria na GitHub</td>
+<td>właściciel aplikacji / organizacji</td>
+</tr>
+<tr>
+<td>federacja konta pipeline'u landing zone z service connection</td>
+<td>Entra ID</td>
+<td>Azure DevOps</td>
+<td><code>lz repo-setup</code> (wymaganie nie blokuje poleceń)</td>
+</tr>
+<tr>
+<td>zatwierdzający apply landing zone widoczni w Azure DevOps</td>
+<td>Azure DevOps</td>
+<td><code>approval: manual</code></td>
+<td>administrator Azure DevOps</td>
+</tr>
+<tr>
+<td>pipeline platformy w repozytorium konfiguracji (service connections, środowiska, grupa zmiennych, definicja, polityka gałęzi)</td>
+<td>Azure DevOps / GitHub</td>
+<td>tryb pipeline</td>
+<td>administratorzy obszarów (wspólne dla wszystkich modułów)</td>
+</tr>
+</tbody>
+</table>
+<p>W trybie lab konta techniczne i ich uprawnienia są „niewymagane” — zmiany wykonuje konto osoby uruchamiającej (role:
+<a href="landing-zone/permissions.html">Polski</a>). Sprawdzenia na żywo działają z istniejącą sesją <code>az</code>;
+bez niej stan to „nie wiadomo”, a skrypt i tak sprawdza każdy element przed zmianą.</p>
+<h2 id="uprawnienia-kont-technicznych">Uprawnienia kont technicznych</h2>
+<p>Inwentarz uprawnień modułu (opis wierszy: <a href="permissions.html">Polski</a>, konta: <a href="identities.html">Polski</a>):</p>
+<!-- cloudtools:permissions:begin -->
+<table>
+<thead>
+<tr>
+<th>Konto (rola)</th>
+<th>Obszar</th>
+<th>Zakres</th>
+<th>Nadanie</th>
+<th>Rodzaj</th>
+<th>Tryb</th>
+<th>Używa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ct-entra (<code>entra-executor</code>)</td>
+<td>entra</td>
+<td>tenant</td>
+<td><code>Application.Read.All</code></td>
+<td>graph</td>
+<td>pipeline</td>
+<td>cli:lz pr, cli:lz bootstrap</td>
+</tr>
+<tr>
+<td>ct-entra (<code>entra-executor</code>)</td>
+<td>entra</td>
+<td>tenant</td>
+<td><code>Application.ReadWrite.OwnedBy</code></td>
+<td>graph</td>
+<td>pipeline</td>
+<td>cli:lz repo-setup, cli:lz pr</td>
+</tr>
+<tr>
+<td>ct-entra-plan (<code>entra-executor-plan</code>)</td>
+<td>entra</td>
+<td>tenant</td>
+<td><code>Application.Read.All</code></td>
+<td>graph</td>
+<td>pipeline</td>
+<td>cli:request run</td>
+</tr>
+<tr>
+<td>osoba uruchamiająca</td>
+<td>azure-devops</td>
+<td>ado-organization</td>
+<td><code>Project Collection Administrators</code></td>
+<td>azure-devops</td>
+<td>lab</td>
+<td>cli:lz repo-setup</td>
+</tr>
+<tr>
+<td>ct-ado (<code>azure-devops-executor</code>)</td>
+<td>azure-devops</td>
+<td>ado-agent-pool</td>
+<td><code>Administrator</code></td>
+<td>azure-devops</td>
+<td>pipeline</td>
+<td>cli:lz repo-setup</td>
+</tr>
+<tr>
+<td>ct-ado (<code>azure-devops-executor</code>)</td>
+<td>azure-devops</td>
+<td>ado-project</td>
+<td><code>Project Administrators</code></td>
+<td>azure-devops</td>
+<td>pipeline</td>
+<td>cli:lz repo-setup, cli:lz pr, cli:lz run-pipeline, cli:lz pipeline-status, cli:request run, cli:terraform-modules publish, cli:terraform-modules tag, cli:lz sentinel publish-catalog, cli:lz sentinel tag-catalog</td>
+</tr>
+<tr>
+<td>ct-ado-plan (<code>azure-devops-executor-plan</code>)</td>
+<td>azure-devops</td>
+<td>ado-project</td>
+<td><code>Readers</code></td>
+<td>azure-devops</td>
+<td>pipeline</td>
+<td>cli:request run</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>github</td>
+<td>github-organization</td>
+<td><code>actions:read</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>cli:lz pipeline-status, cli:lz pr</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>github</td>
+<td>github-organization</td>
+<td><code>administration:write</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>cli:lz repo-setup, cli:terraform-modules publish</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>github</td>
+<td>github-organization</td>
+<td><code>contents:write</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>cli:lz pr, cli:terraform-modules publish, cli:terraform-modules tag, cli:lz sentinel publish-catalog, cli:lz sentinel tag-catalog</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>github</td>
+<td>github-organization</td>
+<td><code>environments:write</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>cli:lz repo-setup</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>github</td>
+<td>github-organization</td>
+<td><code>metadata:read</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>cli:lz repo-setup</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>github</td>
+<td>github-organization</td>
+<td><code>pull_requests:write</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>cli:lz pr, cli:terraform-modules publish</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>github</td>
+<td>github-organization</td>
+<td><code>workflows:write</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>cli:lz pr, cli:terraform-modules publish</td>
+</tr>
+<tr>
+<td>ct-azure (<code>azure-executor</code>)</td>
+<td>azure</td>
+<td>subscription</td>
+<td><code>Contributor</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>cli:lz bootstrap, cli:lz preflight, cli:lz state, cli:lz inventory, cli:request run</td>
+</tr>
+<tr>
+<td>ct-azure (<code>azure-executor</code>)</td>
+<td>azure</td>
+<td>subscription</td>
+<td><code>Landing Zone Lock Operator</code></td>
+<td>custom-role</td>
+<td>pipeline</td>
+<td>cli:lz bootstrap, cli:request run</td>
+</tr>
+<tr>
+<td>ct-azure (<code>azure-executor</code>)</td>
+<td>azure</td>
+<td>subscription</td>
+<td><code>Role Based Access Control Administrator</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>cli:lz bootstrap, cli:lz preflight, cli:lz state, cli:lz inventory, cli:request run</td>
+</tr>
+<tr>
+<td>ct-azure-plan (<code>azure-executor-plan</code>)</td>
+<td>azure</td>
+<td>subscription</td>
+<td><code>Reader</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>cli:request run</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>azure</td>
+<td>key-vault-secret</td>
+<td><code>Key Vault Secrets User</code></td>
+<td>role</td>
+<td>pipeline</td>
+<td>cli:request run</td>
+</tr>
+</tbody>
+</table>
+<!-- cloudtools:permissions:end -->
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

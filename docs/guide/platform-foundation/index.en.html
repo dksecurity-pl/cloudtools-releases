@@ -44,7 +44,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <body>
 <div class="wrap">
 <header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../index.en.html">All parts</a><a href="../../#en">Installation</a><a href="index.html">Polski</a></nav></header>
-<aside><h2>Platform foundation</h2><ul><li><a class="on" href="index.en.html">platform-foundation — step-by-step guide</a></li><li><a href="landing-zone/README.en.html">Landing zone: infrastructure for Terraform state and agents</a></li><li><a href="landing-zone/deployment.en.html">Landing zone: deploying the Terraform state infrastructure</a></li><li><a href="landing-zone/permissions.en.html">Landing zone: minimal permissions</a></li><li><a href="landing-zone/management-groups.en.html">Management groups: where to place the state subscription</a></li><li><a href="landing-zone/network-endpoints.en.html">Landing zone: endpoints the firewall must allow</a></li><li><a href="pipeline-mode.en.html">Pipeline mode: platform-foundation requests</a></li><li><a href="terraform-modules.en.html">Terraform modules generated for the organization</a></li></ul></aside>
+<aside><h2>Platform foundation</h2><ul><li><a class="on" href="index.en.html">platform-foundation — step-by-step guide</a></li><li><a href="requirements.en.html">platform-foundation: requirements (&quot;Readiness&quot;)</a></li><li><a href="permissions.en.html">platform-foundation: permissions</a></li><li><a href="identities.en.html">platform-foundation: accounts — who does what</a></li><li><a href="landing-zone/README.en.html">Landing zone: infrastructure for Terraform state and agents</a></li><li><a href="landing-zone/deployment.en.html">Landing zone: deploying the Terraform state infrastructure</a></li><li><a href="landing-zone/permissions.en.html">Landing zone: minimal permissions</a></li><li><a href="landing-zone/management-groups.en.html">Management groups: where to place the state subscription</a></li><li><a href="landing-zone/network-endpoints.en.html">Landing zone: endpoints the firewall must allow</a></li><li><a href="pipeline-mode.en.html">Pipeline mode: platform-foundation requests</a></li><li><a href="terraform-modules.en.html">Terraform modules generated for the organization</a></li></ul></aside>
 <article>
 <h1 id="platform-foundation--step-by-step-guide">platform-foundation — step-by-step guide</h1>
 <p>🇵🇱 Polski: <a href="index.html">Polski</a> · CloudTools start: <a href="../cloudtools/index.en.html">manager guide</a></p>
@@ -113,9 +113,12 @@ takes state and agents from it). If you already have your own state and agents, 
   technical accounts — <a href="pipeline-mode.en.html">pipeline mode</a>.</li>
 </ul>
 <h2 id="5-accounts-and-permissions">5. Accounts and permissions</h2>
-<p>GUI → <strong>Readiness</strong>: accounts <code>ct-azure</code> (and <code>ct-azure-plan</code> in pipeline mode), <code>ct-ado</code>, their roles on the
-subscription, service connection federation, approvers, resource providers — with "Create" or a script for the area
-administrator (<code>cloudtools ready --script azure|entra|azure-devops</code>).</p>
+<p>GUI → <strong>Readiness</strong>: accounts <code>ct-azure</code> (and <code>ct-azure-plan</code> in pipeline mode), <code>ct-ado</code>, <code>ct-entra</code> (<code>ct-github</code>
+with repositories on GitHub), their permissions (subscription roles with the custom lock role, <em>Project
+Administrators</em>, the agent pool role, Microsoft Graph), service connection federation, approvers, resource providers —
+with "Create" or a script for the area administrator (<code>cloudtools ready --script azure|entra|azure-devops|github</code>).
+Full list: <a href="requirements.en.html">requirements</a>, <a href="permissions.en.html">account permissions</a>,
+<a href="identities.en.html">accounts</a>.</p>
 <h2 id="6-deploying-the-landing-zone">6. Deploying the landing zone</h2>
 <p>GUI → <strong>platform-foundation → Landing zone</strong>: stages 0–4 (state bootstrap, network and storage, agents, monitoring,
 security) with the missing items and the state of each stage — guide: <a href="landing-zone/deployment.en.html">deployment</a>.

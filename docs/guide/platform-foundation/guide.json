@@ -8,5 +8,5 @@
     "pl": "Fundament platformy w Azure: landing zone (state Terraform i agenci pipeline'ów), firmowe moduły Terraform i reguły Sentinel. Potrzebny raz na organizację, zanim zespoły zaczną zakładać projekty przez project-vending.",
     "en": "Azure platform foundation: landing zone (Terraform state and pipeline agents), your company Terraform modules and Sentinel rules. Needed once per organization, before teams start creating projects with project-vending."
   },
-  "version": "0.2.0b10"
+  "version": "0.2.0b11"
 }

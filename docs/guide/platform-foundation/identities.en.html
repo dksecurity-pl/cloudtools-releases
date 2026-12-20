@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>platform-foundation: accounts — who does what — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../index.en.html">All parts</a><a href="../../#en">Installation</a><a href="identities.html">Polski</a></nav></header>
+<aside><h2>Platform foundation</h2><ul><li><a href="index.en.html">platform-foundation — step-by-step guide</a></li><li><a href="requirements.en.html">platform-foundation: requirements (&quot;Readiness&quot;)</a></li><li><a href="permissions.en.html">platform-foundation: permissions</a></li><li><a class="on" href="identities.en.html">platform-foundation: accounts — who does what</a></li><li><a href="landing-zone/README.en.html">Landing zone: infrastructure for Terraform state and agents</a></li><li><a href="landing-zone/deployment.en.html">Landing zone: deploying the Terraform state infrastructure</a></li><li><a href="landing-zone/permissions.en.html">Landing zone: minimal permissions</a></li><li><a href="landing-zone/management-groups.en.html">Management groups: where to place the state subscription</a></li><li><a href="landing-zone/network-endpoints.en.html">Landing zone: endpoints the firewall must allow</a></li><li><a href="pipeline-mode.en.html">Pipeline mode: platform-foundation requests</a></li><li><a href="terraform-modules.en.html">Terraform modules generated for the organization</a></li></ul></aside>
+<article>
+<h1 id="platform-foundation-accounts--who-does-what">platform-foundation: accounts — who does what</h1>
+<p>🇵🇱 Polski: <a href="identities.html">Polski</a></p>
+<p>Account permissions: <a href="permissions.en.html">English</a> · "Readiness" requirements:
+<a href="requirements.en.html">English</a> · landing zone roles in Azure: <a href="landing-zone/permissions.en.html">English</a>.</p>
+<h2 id="who-makes-which-change">Who makes which change</h2>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>lab mode</th>
+<th>pipeline mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>landing zone — stage 0 (<code>lz bootstrap</code>: resource groups, state storage and containers, network, Log Analytics, locks)</td>
+<td>your account (<code>identity.mode: user</code>) or a technical account with a secret (<code>service-principal</code>)</td>
+<td><code>ct-azure</code> in the platform pipeline</td>
+</tr>
+<tr>
+<td>landing zone — stages 1–5</td>
+<td>landing zone pipeline (federation)</td>
+<td>unchanged</td>
+</tr>
+<tr>
+<td>landing zone repository and pipeline, service connection, environment with approvers, branch policies, agent pool roles (<code>lz repo-setup</code>), stage PRs (<code>lz pr</code>)</td>
+<td>your account</td>
+<td><code>ct-ado</code> (Azure DevOps) or <code>ct-github</code> (GitHub)</td>
+</tr>
+<tr>
+<td>landing zone pipeline account: app registration, federated credential</td>
+<td>your account</td>
+<td><code>ct-entra</code> (only applications it owns)</td>
+</tr>
+<tr>
+<td>adding the landing zone pipeline account to the Azure DevOps organization (<em>Basic</em> access level)</td>
+<td>your account (<em>Project Collection Administrators</em>)</td>
+<td>the organization administrator in the portal — <code>lz repo-setup</code> shows the step</td>
+</tr>
+<tr>
+<td>Terraform module repositories: publishing, tags, Sentinel rule catalog</td>
+<td>your account</td>
+<td><code>ct-ado</code> or <code>ct-github</code></td>
+</tr>
+<tr>
+<td>checking a request in a Pull Request (plan stage)</td>
+<td>—</td>
+<td><code>-plan</code> accounts (read only, e.g. <code>ct-azure-plan</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="technical-accounts-pipeline-mode">Technical accounts (pipeline mode)</h2>
+<p>The accounts are shared by the CloudTools modules: the <code>identities</code> registry in <code>cloudtools.json</code> maps a logical role
+to an account (e.g. <code>azure-devops-executor</code> → <code>ct-ado</code>). An account created for project-vending is reused, and the
+administrator scripts add only the missing platform-foundation permissions. All accounts sign in through federation
+(Workload Identity Federation) — no passwords or keys.</p>
+<table>
+<thead>
+<tr>
+<th>Account (logical role)</th>
+<th>System</th>
+<th>Used by platform-foundation for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ct-azure</code> (<code>azure-executor</code>)</td>
+<td>Azure</td>
+<td>landing zone stage 0 on the landing zone subscription; roles in <a href="permissions.en.html">English</a></td>
+</tr>
+<tr>
+<td><code>ct-azure-plan</code> (<code>azure-executor-plan</code>)</td>
+<td>Azure</td>
+<td>reading when a request is checked in a Pull Request: <em>Reader</em> on the landing zone subscription</td>
+</tr>
+<tr>
+<td><code>ct-ado-plan</code> (<code>azure-devops-executor-plan</code>)</td>
+<td>Azure DevOps</td>
+<td>the same: <em>Readers</em> group in the landing zone and Terraform module repository projects</td>
+</tr>
+<tr>
+<td><code>ct-entra-plan</code> (<code>entra-executor-plan</code>)</td>
+<td>Microsoft Graph</td>
+<td>the same: <code>Application.Read.All</code></td>
+</tr>
+<tr>
+<td><code>ct-ado</code> (<code>azure-devops-executor</code>)</td>
+<td>Azure DevOps</td>
+<td>landing zone repository, pipeline and environment, Terraform module repositories, agent pool roles</td>
+</tr>
+<tr>
+<td><code>ct-entra</code> (<code>entra-executor</code>)</td>
+<td>Microsoft Graph</td>
+<td>the landing zone pipeline account and its federation with the service connection</td>
+</tr>
+<tr>
+<td><code>ct-github</code> (<code>github-executor</code>)</td>
+<td>GitHub (GitHub App)</td>
+<td>the same as <code>ct-ado</code> when the repositories are on GitHub; the <code>ct-github</code> Entra ID account reads the GitHub App key from Key Vault (<em>Key Vault Secrets User</em> on the secret, <code>github.manage_repositories: true</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>The landing zone pipeline account (<code>landing_zone.identity</code>) is not a platform executor account: it deploys stages 1–5
+in the landing zone pipeline and works the same way in both modes.</p>
+<h2 id="people">People</h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>lab mode</th>
+<th>pipeline mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>operator</td>
+<td>identity B roles from <a href="landing-zone/permissions.en.html">English</a></td>
+<td>read access to the configuration repository, <em>Contribute</em> and Pull Requests with requests</td>
+</tr>
+<tr>
+<td>approver</td>
+<td>landing zone environment approvers (<code>landing_zone.approvers</code>)</td>
+<td>the same plus the platform pipeline approvers group</td>
+</tr>
+<tr>
+<td>area administrators</td>
+<td>grant roles to operators</td>
+<td>run their area's script once (<code>cloudtools ready --script &lt;area&gt;</code>)</td>
+</tr>
+</tbody>
+</table>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>
