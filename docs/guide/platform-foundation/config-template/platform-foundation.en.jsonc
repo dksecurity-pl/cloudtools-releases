@@ -95,11 +95,11 @@
     // change log (who, when, what) (values: true, false)
     "enabled": true,
     // change log file (values: path (relative to the configuration file))
-    "log_file": "cloud-tools-audit.log",
+    "log_file": "cloudtools-audit.log",
     // object registry: a Markdown table of every object created by cloud-tools (time, target, platform, type, task, object, name, ID, notes e.g. the full name of a shortened GCP account, who); viewing: cloudtools project-vending inventory --grep <text> (values: path or "" (disabled))
-    "inventory_file": "cloud-tools-inventory.md",
+    "inventory_file": "cloudtools-inventory.md",
     // landing zone event log: <folder>/<environment-workload>/<YYYY-MM-DD>/ — every action (stage 0, repository and pipeline, stage Pull Request) as <HHMMSS>-<action>.md with objects and permissions on the cloud side (Azure / GCP, Entra ID) and the repository side (Azure DevOps / GitHub), plus events.jsonl; resources from terraform apply are in the pipeline run (the log records the PR and link); empty = off (values: path (relative: from the configuration folder / current) or empty)
-    "landing_zone_log_folder": "cloud-tools-logs/landing-zone",
+    "landing_zone_log_folder": "cloudtools-logs/landing-zone",
     // every change log entry (all tabs: workload, Azure DevOps, GitHub, Tool, Terraform) also goes to the central.records repository: a separate file audit/<year>/<month>/<time>-<gui/cli>-<who>-<object>.log; a repository error doesn't stop the work (values: true, false)
     "push_to_records": true
   },

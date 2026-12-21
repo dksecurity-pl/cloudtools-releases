@@ -95,11 +95,11 @@
     // dziennik zmian (kto, kiedy, co) (wartości: true, false)
     "enabled": true,
     // plik dziennika zmian (wartości: ścieżka (względna od pliku konfiguracji))
-    "log_file": "cloud-tools-audit.log",
+    "log_file": "cloudtools-audit.log",
     // rejestr obiektów: tabela Markdown każdego obiektu utworzonego przez cloud-tools (czas, cel, platforma, typ, zadanie, obiekt, nazwa, ID, uwagi np. pełna nazwa skróconego konta GCP, kto); przeglądanie: cloudtools project-vending inventory --grep <tekst> (wartości: ścieżka albo "" (wyłączony))
-    "inventory_file": "cloud-tools-inventory.md",
+    "inventory_file": "cloudtools-inventory.md",
     // dziennik zdarzeń landing zone: <folder>/<środowisko-workload>/<RRRR-MM-DD>/ — każda akcja (etap 0, repozytorium i pipeline, Pull Request etapu) jako <GGMMSS>-<akcja>.md z obiektami i uprawnieniami po stronie chmury (Azure / GCP, Entra ID) i repozytorium (Azure DevOps / GitHub) oraz events.jsonl; zasoby z terraform apply są w przebiegu pipeline'u (dziennik zapisuje PR i link); puste = wyłączony (wartości: ścieżka (względna: od folderu konfiguracji / bieżącego) albo puste)
-    "landing_zone_log_folder": "cloud-tools-logs/landing-zone",
+    "landing_zone_log_folder": "cloudtools-logs/landing-zone",
     // każdy wpis dziennika zmian (wszystkie zakładki: workload, Azure DevOps, GitHub, Narzędzie, Terraform) także do repozytorium central.records: osobny plik audit/<rok>/<miesiąc>/<czas>-<gui/cli>-<kto>-<obiekt>.log; błąd repozytorium nie przerywa pracy (wartości: true, false)
     "push_to_records": true
   },
