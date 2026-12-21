@@ -44,7 +44,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <body>
 <div class="wrap">
 <header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../index.en.html">All parts</a><a href="../../#en">Installation</a><a href="index.html">Polski</a></nav></header>
-<aside><h2>CloudTools — manager</h2><ul><li><a class="on" href="index.en.html">CloudTools — step-by-step start</a></li><li><a href="config-template/README.en.html">CloudTools configuration repository template</a></li><li><a href="configuration-examples.en.html">CloudTools configuration by example</a></li><li><a href="naming-convention.en.html">Naming and environment convention</a></li><li><a href="pipelines.en.html">CloudTools in pipelines (Azure DevOps and GitHub Actions)</a></li></ul></aside>
+<aside><h2>CloudTools — manager</h2><ul><li><a class="on" href="index.en.html">CloudTools — step-by-step start</a></li><li><a href="customer/admin-scripts.en.html">Start: administrator scripts</a></li><li><a href="config-template/README.en.html">CloudTools configuration repository template</a></li><li><a href="configuration-examples.en.html">CloudTools configuration by example</a></li><li><a href="naming-convention.en.html">Naming and environment convention</a></li><li><a href="pipelines.en.html">CloudTools in pipelines (Azure DevOps and GitHub Actions)</a></li></ul></aside>
 <article>
 <h1 id="cloudtools--step-by-step-start">CloudTools — step-by-step start</h1>
 <p>🇵🇱 Polski: <a href="index.html">Polski</a></p>
@@ -189,6 +189,9 @@ federation, with the administrator area (Entra ID, Azure DevOps, Azure, GCP, Git
   already exists and add only the missing permissions to the existing accounts.</li>
 </ul>
 <p>A met requirement is green. "Unknown" usually means you are not signed in (<code>az login</code>, <code>gcloud auth login</code>).</p>
+<p>Who runs which script, in which order and what to do afterwards (registering accounts, Google Cloud script variables,
+a module bought later): <a href="customer/admin-scripts.en.html">Start: administrator scripts</a>. The <strong>Environment setup</strong> wizard shows this
+order in the "Accounts and permissions" step together with the script scope by license.</p>
 <h2 id="7-platform-pipeline-pipeline-mode-only">7. Platform pipeline (pipeline mode only)</h2>
 <p>One pipeline in the configuration repository runs the requests of all modules. CloudTools steps file:
 <code>cloudtools ci setup --platform azure-devops</code> or <code>--platform github</code> (also in the wizard, step 5). Description:

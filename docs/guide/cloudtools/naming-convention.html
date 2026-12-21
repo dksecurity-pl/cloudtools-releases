@@ -44,7 +44,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <body>
 <div class="wrap">
 <header><h1>CloudTools</h1><span class="by">Dokumentacja · dksecurity.pl</span><nav><a href="../index.html">Wszystkie części</a><a href="../../#pl">Instalacja</a><a href="naming-convention.en.html">English</a></nav></header>
-<aside><h2>CloudTools — menedżer</h2><ul><li><a href="index.html">CloudTools — start krok po kroku</a></li><li><a href="config-template/README.html">Szablon repozytorium konfiguracji CloudTools</a></li><li><a href="configuration-examples.html">Konfiguracja CloudTools na przykładach</a></li><li><a class="on" href="naming-convention.html">Konwencja nazw i środowisk</a></li><li><a href="pipelines.html">CloudTools w pipeline&#x27;ach (Azure DevOps i GitHub Actions)</a></li></ul></aside>
+<aside><h2>CloudTools — menedżer</h2><ul><li><a href="index.html">CloudTools — start krok po kroku</a></li><li><a href="customer/admin-scripts.html">Start: skrypty administratorów</a></li><li><a href="config-template/README.html">Szablon repozytorium konfiguracji CloudTools</a></li><li><a href="configuration-examples.html">Konfiguracja CloudTools na przykładach</a></li><li><a class="on" href="naming-convention.html">Konwencja nazw i środowisk</a></li><li><a href="pipelines.html">CloudTools w pipeline&#x27;ach (Azure DevOps i GitHub Actions)</a></li></ul></aside>
 <article>
 <h1 id="konwencja-nazw-i-środowisk">Konwencja nazw i środowisk</h1>
 <p><a href="naming-convention.en.html">English</a></p>
@@ -218,10 +218,9 @@ cyfr i pojedynczych myślników. Skrót nie może być w dwóch środowiskach na
   i folder środowiska). Według niej buduje też projekt docelowy propozycji (<code>analyzer.proposal_target_env: prod</code>
   daje skrót roli <code>prod</code>, np. <code>prd</code>) i sprawdza środowiska chronione oraz ograniczenia ról po roli. Dawne
   <code>iam_repositories.project_pattern</code> w pliku modułu nadal działa, ale z ostrzeżeniem. Repozytoria <code>-iam</code> folderów GCP
-  mają nazwę z nazwy folderu według wzorca <code>patterns.folder_repo</code> (w permission-analyzer do 0.2.0b27 domyślnie
-  <code>{prefix}-folder-{folder_name}-iam</code>). Repozytoria folderów zakłada project-vending z domyślnym wzorcem
-  <code>{folder_name}-iam</code> — dopóki permission-analyzer ma inny domyślny wzorzec, ustaw w <code>naming.json</code>
-  <code>"patterns": {"folder_repo": "{folder_name}-iam"}</code>, żeby oba moduły używały tego samego repozytorium.</li>
+  mają nazwę z nazwy folderu według wzorca <code>patterns.folder_repo</code> — domyślnie <code>{folder_name}-iam</code> w obu modułach
+  (permission-analyzer od 0.2.0b29; do 0.2.0b28 <code>{prefix}-folder-{folder_name}-iam</code>). Repozytoria folderów zakłada
+  project-vending; permission-analyzer otwiera w nich PR-y.</li>
 <li><strong>project-vending</strong> bierze z konwencji skróty środowisk, prefiksy i wzorzec nazwy celu. Nowy workload z
   <code>--env prod</code> dostaje skrót roli <code>prod</code> (np. <code>prj-prd-sklep</code>); istniejący cel podany nazwą (<code>pr-prod-sklep</code>) jest
   rozpoznawany przez aliasy i zachowuje swoje nazwy (repozytoria, grupy, kontenery state'u). Wzorce nazw zasobów

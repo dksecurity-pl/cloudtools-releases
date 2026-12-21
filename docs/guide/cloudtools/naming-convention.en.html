@@ -44,7 +44,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <body>
 <div class="wrap">
 <header><h1>CloudTools</h1><span class="by">Documentation · dksecurity.pl</span><nav><a href="../index.en.html">All parts</a><a href="../../#en">Installation</a><a href="naming-convention.html">Polski</a></nav></header>
-<aside><h2>CloudTools — manager</h2><ul><li><a href="index.en.html">CloudTools — step-by-step start</a></li><li><a href="config-template/README.en.html">CloudTools configuration repository template</a></li><li><a href="configuration-examples.en.html">CloudTools configuration by example</a></li><li><a class="on" href="naming-convention.en.html">Naming and environment convention</a></li><li><a href="pipelines.en.html">CloudTools in pipelines (Azure DevOps and GitHub Actions)</a></li></ul></aside>
+<aside><h2>CloudTools — manager</h2><ul><li><a href="index.en.html">CloudTools — step-by-step start</a></li><li><a href="customer/admin-scripts.en.html">Start: administrator scripts</a></li><li><a href="config-template/README.en.html">CloudTools configuration repository template</a></li><li><a href="configuration-examples.en.html">CloudTools configuration by example</a></li><li><a class="on" href="naming-convention.en.html">Naming and environment convention</a></li><li><a href="pipelines.en.html">CloudTools in pipelines (Azure DevOps and GitHub Actions)</a></li></ul></aside>
 <article>
 <h1 id="naming-and-environment-convention">Naming and environment convention</h1>
 <p><a href="naming-convention.html">Polski</a></p>
@@ -218,10 +218,9 @@ single hyphens. One code cannot belong to two environments.</p>
   environment folder). It also builds the proposal target project from it (<code>analyzer.proposal_target_env: prod</code> gives
   the code of the <code>prod</code> role, e.g. <code>prd</code>) and checks protected environments and role restrictions by role. The
   former <code>iam_repositories.project_pattern</code> in the module file still works, with a warning. GCP folder <code>-iam</code>
-  repositories are named from the folder name with the <code>patterns.folder_repo</code> pattern (in permission-analyzer up to
-  0.2.0b27 the default is <code>{prefix}-folder-{folder_name}-iam</code>). project-vending creates folder repositories with the
-  default <code>{folder_name}-iam</code> pattern — while permission-analyzer has a different default, set
-  <code>"patterns": {"folder_repo": "{folder_name}-iam"}</code> in <code>naming.json</code> so both modules use the same repository.</li>
+  repositories are named from the folder name with the <code>patterns.folder_repo</code> pattern — default <code>{folder_name}-iam</code> in both
+  modules (permission-analyzer from 0.2.0b29; up to 0.2.0b28 <code>{prefix}-folder-{folder_name}-iam</code>). project-vending
+  creates the folder repositories; permission-analyzer opens PRs in them.</li>
 <li><strong>project-vending</strong> takes environment codes, prefixes and the target name pattern from the convention. A new workload
   with <code>--env prod</code> gets the code of the <code>prod</code> role (e.g. <code>prj-prd-shop</code>); an existing target given by name
   (<code>pr-prod-shop</code>) is recognised through aliases and keeps its names (repositories, groups, state containers). Resource
