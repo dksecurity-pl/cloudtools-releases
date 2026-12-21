@@ -7,7 +7,7 @@
   "$schema": "../schemas/permission-analyzer.schema.json",
 
   // Wersja schematu pliku (dziś 3). Nie zmieniaj — CloudTools sam migruje starsze pliki.
-  "schema_version": 4,
+  "schema_version": 5,
 
   // Ścieżki (względem tego pliku), które plik lokalny stanowiska (local.json → modules.permission-analyzer) może zmienić. permission-analyzer domyślnie nie pozwala na zmiany lokalne: brak klucza albo [] = żadnych. Dopisywane do local_allowed z cloudtools.json (modules.permission-analyzer.…).
   // np. ["language", "iam_repositories", "analyzer.collect_days", "ai.max_tokens"]
@@ -371,8 +371,8 @@
     "local_root": ".",
     // Folder projektu na dysku: {project_id}/{env}.
     "local_folder": "{project_id}/{env}",
-    // Pliki Terraform w folderze środowiska. own: config.tf, main.tf, providers.tf, backend.tf. cloud-tools: locals i moduły w jednym permission-analyzer.tf z prefiksem pa_ obok cudzego kodu (np. main.tf od project-vending); providers.tf i backend.tf tylko wtedy, gdy cudzy kod ich nie deklaruje. auto: cloud-tools, gdy folder ma .tf spoza permission-analyzer. Pliku .tf spoza narzędzia nigdy nie nadpisuje. Układ wybierz raz na folder — zmiana po apply zmienia adresy w state.
-    // np. cloud-tools
+    // Pliki Terraform w folderze środowiska. own: config.tf, main.tf, providers.tf, backend.tf. cloudtools: locals i moduły w jednym permission-analyzer.tf z prefiksem pa_ obok cudzego kodu (np. main.tf od project-vending); providers.tf i backend.tf tylko wtedy, gdy cudzy kod ich nie deklaruje. auto: cloudtools, gdy folder ma .tf spoza permission-analyzer. Pliku .tf spoza narzędzia nigdy nie nadpisuje. Układ wybierz raz na folder — zmiana po apply zmienia adresy w state. Dawna wartość cloud-tools jest przyjmowana (alias).
+    // np. cloudtools
     "tf_layout": "auto",
     // Format, w jakim iam import --to iam zapisuje przypisania nadane poza kodem: permission-analyzer (iam-bindings/imported-*.json), google-modules (imported.tf z modułem projects_iam, mode = additive) albo auto — jak kod środowiska (sam Terraform → google-modules). --format w poleceniu nadpisuje.
     // np. google-modules

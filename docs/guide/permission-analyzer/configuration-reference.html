@@ -60,7 +60,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tbody>
 <tr>
 <td><code>schema_version</code></td>
-<td><code>4</code></td>
+<td><code>5</code></td>
 <td>Wersja schematu pliku (dziś 3). Nie zmieniaj — CloudTools sam migruje starsze pliki.</td>
 <td></td>
 </tr>
@@ -757,8 +757,8 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>iam_repositories.tf_layout</code></td>
 <td><code>auto</code></td>
-<td>Pliki Terraform w folderze środowiska. own: config.tf, main.tf, providers.tf, backend.tf. cloud-tools: locals i moduły w jednym permission-analyzer.tf z prefiksem pa_ obok cudzego kodu (np. main.tf od project-vending); providers.tf i backend.tf tylko wtedy, gdy cudzy kod ich nie deklaruje. auto: cloud-tools, gdy folder ma .tf spoza permission-analyzer. Pliku .tf spoza narzędzia nigdy nie nadpisuje. Układ wybierz raz na folder — zmiana po apply zmienia adresy w state.</td>
-<td><code>cloud-tools</code></td>
+<td>Pliki Terraform w folderze środowiska. own: config.tf, main.tf, providers.tf, backend.tf. cloudtools: locals i moduły w jednym permission-analyzer.tf z prefiksem pa_ obok cudzego kodu (np. main.tf od project-vending); providers.tf i backend.tf tylko wtedy, gdy cudzy kod ich nie deklaruje. auto: cloudtools, gdy folder ma .tf spoza permission-analyzer. Pliku .tf spoza narzędzia nigdy nie nadpisuje. Układ wybierz raz na folder — zmiana po apply zmienia adresy w state. Dawna wartość cloud-tools jest przyjmowana (alias).</td>
+<td><code>cloudtools</code></td>
 </tr>
 <tr>
 <td><code>iam_repositories.import_format</code></td>

@@ -7,7 +7,7 @@
   "$schema": "../schemas/permission-analyzer.schema.json",
 
   // File schema version (currently 3). Do not change — CloudTools migrates older files itself.
-  "schema_version": 4,
+  "schema_version": 5,
 
   // Paths (relative to this file) that the workstation local file (local.json → modules.permission-analyzer) may change. permission-analyzer allows no local changes by default: no key or [] = none. Added to local_allowed from cloudtools.json (modules.permission-analyzer.…).
   // e.g. ["language", "iam_repositories", "analyzer.collect_days", "ai.max_tokens"]
@@ -371,8 +371,8 @@
     "local_root": ".",
     // Project folder on disk: {project_id}/{env}.
     "local_folder": "{project_id}/{env}",
-    // Terraform files in the environment folder. own: config.tf, main.tf, providers.tf, backend.tf. cloud-tools: locals and modules in a single permission-analyzer.tf prefixed pa_ next to foreign code (e.g. main.tf from project-vending); providers.tf and backend.tf only when the foreign code does not declare them. auto: cloud-tools when the folder has .tf files not from permission-analyzer. A .tf file not from the tool is never overwritten. Pick the layout once per folder — changing it after apply changes state addresses.
-    // e.g. cloud-tools
+    // Terraform files in the environment folder. own: config.tf, main.tf, providers.tf, backend.tf. cloudtools: locals and modules in a single permission-analyzer.tf prefixed pa_ next to foreign code (e.g. main.tf from project-vending); providers.tf and backend.tf only when the foreign code does not declare them. auto: cloudtools when the folder has .tf files not from permission-analyzer. A .tf file not from the tool is never overwritten. Pick the layout once per folder — changing it after apply changes state addresses. The old value cloud-tools is accepted (alias).
+    // e.g. cloudtools
     "tf_layout": "auto",
     // Format in which iam import --to iam writes bindings granted outside code: permission-analyzer (iam-bindings/imported-*.json), google-modules (imported.tf with the projects_iam module, mode = additive) or auto — like the environment code (Terraform only → google-modules). --format on the command overrides it.
     // e.g. google-modules

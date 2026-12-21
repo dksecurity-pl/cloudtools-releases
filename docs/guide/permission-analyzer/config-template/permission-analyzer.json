@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/permission-analyzer.schema.json",
-  "schema_version": 4,
+  "schema_version": 5,
   "local_allowed": [],
   "execution": {
     "mode": "local",

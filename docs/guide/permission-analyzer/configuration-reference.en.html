@@ -60,7 +60,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tbody>
 <tr>
 <td><code>schema_version</code></td>
-<td><code>4</code></td>
+<td><code>5</code></td>
 <td>File schema version (currently 3). Do not change — CloudTools migrates older files itself.</td>
 <td></td>
 </tr>
@@ -757,8 +757,8 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>iam_repositories.tf_layout</code></td>
 <td><code>auto</code></td>
-<td>Terraform files in the environment folder. own: config.tf, main.tf, providers.tf, backend.tf. cloud-tools: locals and modules in a single permission-analyzer.tf prefixed pa_ next to foreign code (e.g. main.tf from project-vending); providers.tf and backend.tf only when the foreign code does not declare them. auto: cloud-tools when the folder has .tf files not from permission-analyzer. A .tf file not from the tool is never overwritten. Pick the layout once per folder — changing it after apply changes state addresses.</td>
-<td><code>cloud-tools</code></td>
+<td>Terraform files in the environment folder. own: config.tf, main.tf, providers.tf, backend.tf. cloudtools: locals and modules in a single permission-analyzer.tf prefixed pa_ next to foreign code (e.g. main.tf from project-vending); providers.tf and backend.tf only when the foreign code does not declare them. auto: cloudtools when the folder has .tf files not from permission-analyzer. A .tf file not from the tool is never overwritten. Pick the layout once per folder — changing it after apply changes state addresses. The old value cloud-tools is accepted (alias).</td>
+<td><code>cloudtools</code></td>
 </tr>
 <tr>
 <td><code>iam_repositories.import_format</code></td>
