@@ -60,7 +60,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tbody>
 <tr>
 <td><code>schema_version</code></td>
-<td><code>3</code></td>
+<td><code>4</code></td>
 <td>Wersja schematu pliku (dziś 3). Nie zmieniaj — CloudTools sam migruje starsze pliki.</td>
 <td></td>
 </tr>
@@ -297,6 +297,12 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td><code>null</code></td>
 <td>Konto pipeline'u repozytoriów -iam dopisywane do wyjątków blokad ({project_id} = ID projektu). Domyślnie brak: narzędzie nie zgaduje kont.</td>
 <td><code>"sa-{project_id}-iam@pr-prod-platform-01.iam.gserviceaccount.com"</code></td>
+</tr>
+<tr>
+<td><code>guardrails.folder_pipeline_service_account</code></td>
+<td><code>null</code></td>
+<td>Konto pipeline'u repozytorium -iam folderu dopisywane do wyjątków blokad folderu ({folder_name}, {folder_id}). Każde repozytorium folderu ma własne konto tylko na swoim folderze (zakłada je project-vending). Domyślnie brak: narzędzie nie zgaduje kont.</td>
+<td><code>"sa-{folder_name}-fld@pr-prod-platform-01.iam.gserviceaccount.com"</code></td>
 </tr>
 <tr>
 <td><code>guardrails.proposal_protected_envs</code></td>
@@ -703,19 +709,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>iam_repositories.folder_url_pattern</code></td>
 <td><code>null</code></td>
-<td>Adres repozytorium -iam folderu GCP; zmienne {repo}, {folder_name}, {folder_id}. Puste — url_pattern z nazwą repozytorium folderu (wzorzec folder_repo konwencji nazw, domyślnie {prefix}-folder-{folder_name}-iam).</td>
-<td></td>
-</tr>
-<tr>
-<td><code>iam_repositories.folder_executor</code></td>
-<td><code>''</code></td>
-<td>E-mail konta technicznego folderów: wdraża repozytoria -iam folderów (role, delegacja, blokady na folderze); dodawany jako wyjątek w blokadach folderu. Konta projektów nie dostają uprawnień do blokad folderu.</td>
-<td></td>
-</tr>
-<tr>
-<td><code>iam_repositories.folders</code></td>
-<td><code>[]</code></td>
-<td>Numery folderów GCP, które mają repozytoria -iam folderów. Gotowość (tryb pipeline) sprawdza na nich role konta folderów (Folder IAM Admin, Deny Admin) i to, że konto projektów nie ma Deny Admin na folderze.</td>
+<td>Adres repozytorium -iam folderu GCP; zmienne {repo}, {folder_name}, {folder_id}. Puste — url_pattern z nazwą repozytorium folderu (wzorzec folder_repo konwencji nazw, domyślnie {folder_name}-iam).</td>
 <td></td>
 </tr>
 <tr>

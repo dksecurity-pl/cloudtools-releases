@@ -429,8 +429,8 @@ z repozytoriami <code>-iam</code> i wynikami analizy.</p>
 <td>project</td>
 <td><code>roles/cloudasset.viewer</code></td>
 <td>role</td>
-<td>lab</td>
-<td>lab: analiza</td>
+<td>lab, pipeline</td>
+<td>lab: analiza, GUI: podpowiedzi zasobów (Zarządzaj uprawnieniami)</td>
 </tr>
 <tr>
 <td>osoba uruchamiająca</td>
@@ -622,22 +622,13 @@ z repozytoriami <code>-iam</code> i wynikami analizy.</p>
 <td>pipeline: logowanie pa-gcp (WIF)</td>
 </tr>
 <tr>
-<td>konto folderów / folder account (<code>permission-analyzer-gcp-folder-executor</code>)</td>
+<td>konto repozytorium -iam projektu / project -iam repository account (<code>permission-analyzer-iam-repository</code>)</td>
 <td>gcp</td>
-<td>folder:iam</td>
-<td><code>roles/iam.denyAdmin</code></td>
-<td>role</td>
+<td>project:iam-repository</td>
+<td><code>cloudtoolsResourceIam</code></td>
+<td>custom-role</td>
 <td>pipeline</td>
-<td>pipeline repozytorium -iam folderu</td>
-</tr>
-<tr>
-<td>konto folderów / folder account (<code>permission-analyzer-gcp-folder-executor</code>)</td>
-<td>gcp</td>
-<td>folder:iam</td>
-<td><code>roles/resourcemanager.folderIamAdmin</code></td>
-<td>role</td>
-<td>pipeline</td>
-<td>pipeline repozytorium -iam folderu</td>
+<td>pipeline repozytorium -iam projektu (resource-bindings/)</td>
 </tr>
 </tbody>
 </table>

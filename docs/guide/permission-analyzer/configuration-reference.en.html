@@ -60,7 +60,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tbody>
 <tr>
 <td><code>schema_version</code></td>
-<td><code>3</code></td>
+<td><code>4</code></td>
 <td>File schema version (currently 3). Do not change — CloudTools migrates older files itself.</td>
 <td></td>
 </tr>
@@ -297,6 +297,12 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td><code>null</code></td>
 <td>-iam repository pipeline account added to block exceptions ({project_id} = project ID). None by default: the tool does not guess accounts.</td>
 <td><code>"sa-{project_id}-iam@pr-prod-platform-01.iam.gserviceaccount.com"</code></td>
+</tr>
+<tr>
+<td><code>guardrails.folder_pipeline_service_account</code></td>
+<td><code>null</code></td>
+<td>Folder -iam repository pipeline account added to folder deny exceptions ({folder_name}, {folder_id}). Each folder repository has its own account on its folder only (created by project-vending). None by default: the tool does not guess accounts.</td>
+<td><code>"sa-{folder_name}-fld@pr-prod-platform-01.iam.gserviceaccount.com"</code></td>
 </tr>
 <tr>
 <td><code>guardrails.proposal_protected_envs</code></td>
@@ -703,19 +709,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>iam_repositories.folder_url_pattern</code></td>
 <td><code>null</code></td>
-<td>-iam repository URL of a GCP folder; variables {repo}, {folder_name}, {folder_id}. Empty — url_pattern with the folder repository name (naming convention pattern folder_repo, default {prefix}-folder-{folder_name}-iam).</td>
-<td></td>
-</tr>
-<tr>
-<td><code>iam_repositories.folder_executor</code></td>
-<td><code>''</code></td>
-<td>E-mail of the folder technical account: deploys folder -iam repositories (roles, delegation, deny policies on the folder); added as an exception in folder deny policies. Project accounts get no folder deny rights.</td>
-<td></td>
-</tr>
-<tr>
-<td><code>iam_repositories.folders</code></td>
-<td><code>[]</code></td>
-<td>GCP folder numbers that have folder -iam repositories. Readiness (pipeline mode) checks the folder account roles on them (Folder IAM Admin, Deny Admin) and that the project account has no Deny Admin on the folder.</td>
+<td>-iam repository URL of a GCP folder; variables {repo}, {folder_name}, {folder_id}. Empty — url_pattern with the folder repository name (naming convention pattern folder_repo, default {folder_name}-iam).</td>
 <td></td>
 </tr>
 <tr>

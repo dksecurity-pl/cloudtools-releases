@@ -7,7 +7,7 @@
   "$schema": "../schemas/permission-analyzer.schema.json",
 
   // Wersja schematu pliku (dziś 3). Nie zmieniaj — CloudTools sam migruje starsze pliki.
-  "schema_version": 3,
+  "schema_version": 4,
 
   // Ścieżki (względem tego pliku), które plik lokalny stanowiska (local.json → modules.permission-analyzer) może zmienić. permission-analyzer domyślnie nie pozwala na zmiany lokalne: brak klucza albo [] = żadnych. Dopisywane do local_allowed z cloudtools.json (modules.permission-analyzer.…).
   // np. ["language", "iam_repositories", "analyzer.collect_days", "ai.max_tokens"]
@@ -142,6 +142,9 @@
     // Konto pipeline'u repozytoriów -iam dopisywane do wyjątków blokad ({project_id} = ID projektu). Domyślnie brak: narzędzie nie zgaduje kont.
     // np. "sa-{project_id}-iam@pr-prod-platform-01.iam.gserviceaccount.com"
     "iam_pipeline_service_account": null,
+    // Konto pipeline'u repozytorium -iam folderu dopisywane do wyjątków blokad folderu ({folder_name}, {folder_id}). Każde repozytorium folderu ma własne konto tylko na swoim folderze (zakłada je project-vending). Domyślnie brak: narzędzie nie zgaduje kont.
+    // np. "sa-{folder_name}-fld@pr-prod-platform-01.iam.gserviceaccount.com"
+    "folder_pipeline_service_account": null,
     // Środowiska chronione przed propozycją z innego projektu: na projekt z tej listy nie wdraża się propozycji policzonej na innym projekcie (analyze apply / fix, iam adopt --to iam, GUI „Wdróż wyniki analizy” — kod 2, bez flagi omijającej). Prod analizuje się bezpośrednio. [] odblokowuje. Wpisz rolę środowiska (lab, dev, test, preprod, prod) albo skrót z konwencji nazw (naming.json, np. prd) — rola obejmuje wszystkie środowiska tej roli. Czytane TYLKO z konfiguracji centralnej (modules/permission-analyzer.json w repozytorium konfiguracji) — plik lokalny tego nie zmienia.
     // np. [prod, preprod]
     "proposal_protected_envs": ["prod"],
@@ -351,12 +354,8 @@
     // backend.tf w folderze środowiska: none | gcs | azurerm. Wymagane przy TerraformTaskV4 (inaczej state na agencie).
     // np. gcs
     "state_backend": "none",
-    // Adres repozytorium -iam folderu GCP; zmienne {repo}, {folder_name}, {folder_id}. Puste — url_pattern z nazwą repozytorium folderu (wzorzec folder_repo konwencji nazw, domyślnie {prefix}-folder-{folder_name}-iam).
+    // Adres repozytorium -iam folderu GCP; zmienne {repo}, {folder_name}, {folder_id}. Puste — url_pattern z nazwą repozytorium folderu (wzorzec folder_repo konwencji nazw, domyślnie {folder_name}-iam).
     "folder_url_pattern": null,
-    // E-mail konta technicznego folderów: wdraża repozytoria -iam folderów (role, delegacja, blokady na folderze); dodawany jako wyjątek w blokadach folderu. Konta projektów nie dostają uprawnień do blokad folderu.
-    "folder_executor": "",
-    // Numery folderów GCP, które mają repozytoria -iam folderów. Gotowość (tryb pipeline) sprawdza na nich role konta folderów (Folder IAM Admin, Deny Admin) i to, że konto projektów nie ma Deny Admin na folderze.
-    "folders": [],
     // Folder roboczy repozytorium folderu na dysku: folders/{folder_name}.
     "local_folder_dir": "folders/{folder_name}",
     // Gałąź docelowa PR.

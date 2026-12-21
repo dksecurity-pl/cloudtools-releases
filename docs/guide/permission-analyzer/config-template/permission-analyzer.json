@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/permission-analyzer.schema.json",
-  "schema_version": 3,
+  "schema_version": 4,
   "local_allowed": [],
   "execution": {
     "mode": "local",
@@ -68,6 +68,7 @@
     ],
     "deny_exception_principals": [],
     "iam_pipeline_service_account": null,
+    "folder_pipeline_service_account": null,
     "proposal_protected_envs": [
       "prod"
     ],
@@ -190,8 +191,6 @@
     "per_repository": {},
     "state_backend": "none",
     "folder_url_pattern": null,
-    "folder_executor": "",
-    "folders": [],
     "local_folder_dir": "folders/{folder_name}",
     "base_branch": "main",
     "branch_prefix": "permission-analyzer/",

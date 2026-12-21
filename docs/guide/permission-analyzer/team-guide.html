@@ -48,7 +48,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <article>
 <h1 id="permission-analyzer--instrukcja-dla-zespołu">permission-analyzer — instrukcja dla zespołu</h1>
 <blockquote>
-<p><strong>W CloudTools:</strong> ekrany są w GUI menedżera (<code>cloudtools gui</code>) → moduł <strong>permission-analyzer</strong>: „Zarządzaj uprawnieniami”, „Projekty”, „Import z projektu”, „Analiza”, „Codzienna analiza”. Każde działanie to polecenie <code>cloudtools permission-analyzer …</code> — GUI pokazuje je pod formularzem, więc to samo zrobisz w terminalu (<a href="cli.html">Polski</a>). Konfiguracja: <code>modules/permission-analyzer.json</code> w repozytorium konfiguracji CloudTools (<a href="configuration.html">Polski</a>); GUI nie zapisuje jej bezpośrednio — zmiany (np. lista codziennej analizy) proponuje Pull Requestem do tego repozytorium.</p>
+<p><strong>W CloudTools:</strong> ekrany są w GUI menedżera (<code>cloudtools gui</code>) → moduł <strong>permission-analyzer</strong>: „Uprawnienia: projekt” i „Uprawnienia: folder GCP” (strona „Zarządzaj uprawnieniami”), „Projekty”, „Import z projektu”, „Analiza”, „Codzienna analiza”. Każde działanie to polecenie <code>cloudtools permission-analyzer …</code> — GUI pokazuje je pod formularzem, więc to samo zrobisz w terminalu (<a href="cli.html">Polski</a>). Konfiguracja: <code>modules/permission-analyzer.json</code> w repozytorium konfiguracji CloudTools (<a href="configuration.html">Polski</a>); GUI nie zapisuje jej bezpośrednio — zmiany (np. lista codziennej analizy) proponuje Pull Requestem do tego repozytorium.</p>
 </blockquote>
 <p>🇬🇧 English: <a href="team-guide.en.html">English</a></p>
 <p>Krótka instrukcja codziennej pracy: nadawanie i odbieranie uprawnień w projektach GCP, blokady (deny policies) i wyjątki. Szczegóły techniczne są w dokumentach podlinkowanych na końcu.</p>
@@ -78,6 +78,7 @@ cloudtools gui
 <li><strong>Projekt GCP</strong> — wpisz ID projektu, np. <code>pr-dev-wiftest-01</code>, i kliknij <strong>„Wybierz i sprawdź repozytorium”</strong>. Pod polem zobaczysz środowisko, repozytorium <code>-iam</code> (czy istnieje), folder roboczy, format kodu (po pobraniu) i pliki folderu. Po lewej pojawia się <strong>menu kroków 1–9</strong> (jak w permission-analyzer 0.43): szare — do zrobienia, zielone — zrobione, czerwone — błąd, niebieskie — informacja; pod nim „Narzędzia” (wyjątki od blokad projektu, Terraform). Wybór kroku zwija panel projektu (przycisk „Pokaż szczegóły projektu” go rozwija), a formularz kroku pojawia się obok menu. Każdy krok ma formularz, <strong>polecenie terminala</strong> i <strong>„Uruchom”</strong> — pasek postępu z zegarem, wynik na bieżąco, „Przerwij”. Kroki opcjonalne mają „Pomiń ten krok”; „Pobierz z repozytorium”, „Sprawdzenie” i „Podgląd zmian” uruchamiają się same.</li>
 <li><strong>Pobierz z repozytorium</strong> — zawsze na początku; folder roboczy dostaje aktualny stan repozytorium. Kod 3 = w folderze są zmiany lokalne (nie zostały nadpisane).</li>
 <li><strong>Dodaj uprawnienia</strong> (dalej: 4. <strong>Odbierz uprawnienia</strong>, 5. <strong>Wdróż wyniki analizy</strong> — opcjonalne; „Podgląd kodu” pokazuje różnice bez zapisu):
+   - <strong>Na czym nadać</strong> — <strong>Cały projekt</strong> (domyślnie) albo <strong>Wybrane zasoby</strong> (patrz „Role na zasobach i na folderze GCP” niżej);
    - <strong>Konta (techniczne i osobowe)</strong> — jedno na linię, z rodzajem konta: <code>user:jan.kowalski@firma.pl</code>, <code>group:zespol@firma.pl</code>, <code>serviceAccount:sa-app@projekt.iam.gserviceaccount.com</code>;
    - <strong>Dodatkowe role</strong> — identyfikatory ról, np. <code>roles/storage.admin</code>. Nazwę z konsoli GCP (np. „Storage Admin”) zamienisz na identyfikator w „Znajdź rolę”;
    - <strong>„Dodaj kolejne konta i role”</strong> — inne konta z innymi rolami w tym samym zapisie (jeden PR);
@@ -92,7 +93,22 @@ cloudtools gui
 7. <strong>Podgląd zmian</strong> — lista plików i linii, które trafią do repozytorium (nic nie zapisuje).
 8. <strong>Wyślij PR</strong> — narzędzie tworzy gałąź i Pull Request; GUI prosi o potwierdzenie i wcześniej sprawdza gotowość modułu (brak → lista wymagań, jak Zarządzanie → Gotowość).
 9. <strong>Scal PR</strong> — zatwierdzający z grupy <code>sg-pa-platform-approvers</code> akceptuje PR; po scaleniu pipeline <code>-iam</code> nadaje uprawnienia w GCP.</p>
-<p>Krok <strong>„Terraform”</strong> odświeża pliki Terraform narzędzia i robi <code>terraform plan</code> Twoim kontem (tylko tryb lokalny, bez <code>backend.tf</code>).</p>
+<p>Krok <strong>„Terraform”</strong> odświeża pliki Terraform narzędzia i robi <code>terraform plan</code> Twoim kontem (tylko tryb lokalny, bez <code>backend.tf</code>).
+<strong>„Moduły Terraform”</strong> (Narzędzia) — lista modułów permission-analyzer i ich generowanie do pustego folderu
+(terraform-modules.md).</p>
+<h3 id="role-na-zasobach-i-na-folderze-gcp">Role na zasobach i na folderze GCP</h3>
+<ul>
+<li><strong>Zasoby projektu</strong> (bucket, folder zarządzany w zasobniku, sekret, konto usługi, zbiór danych BigQuery, temat
+  i subskrypcja Pub/Sub, klucz KMS, repozytorium Artifact Registry): w kroku 3 zaznacz <strong>„Na czym nadać: Wybrane
+  zasoby”</strong> i dodaj wiersze <em>typ + identyfikator</em>. Gdy jesteś zalogowany (<code>gcloud auth application-default login</code>),
+  pole podpowiada zasoby wybranego typu z projektu (Cloud Asset); bez sesji wpisz identyfikator. Role z „Dodatkowe
+  role” trafiają tylko na te zasoby (<code>resource-bindings/</code>); delegacja i blokady dotyczą całego projektu, więc przy
+  zasobach są ukryte. Wdraża repozytorium <code>-iam</code> projektu (env-folder.md).</li>
+<li><strong>Folder GCP</strong>: na górze strony <strong>„Zakres: Folder GCP”</strong> (w menu „Uprawnienia: folder GCP”). Krok 1 — numer i nazwa
+  folderu (repozytorium <code>&lt;nazwa folderu&gt;-iam</code>), dalej te same kroki: pobierz, dodaj role / delegację / blokady na
+  folderze, sprawdź, podgląd, PR. Blokada na folderze obejmuje wszystkie projekty w folderze i właściciel projektu jej
+  nie zmieni. Kroki 4 i 5 nie dotyczą folderu (usuń plik w folderze roboczym; wyniki analizy — tylko projekty).</li>
+</ul>
 <p><strong>Tryb pipeline</strong> (<code>execution.mode: pipeline</code>): „Wyślij PR” i inne działania zmieniające coś poza Twoim komputerem stają się <strong>wnioskiem</strong> — wpisz uzasadnienie i kliknij „Złóż wniosek (PR)” (<code>request create</code>); „Podgląd wniosku” pokazuje go bez zapisu. Zmiany w folderze roboczym (Nadaj, Odbierz) działają jak zwykle.</p>
 <p>Autor wniosku nie może sam zatwierdzić swojego PR.</p>
 <h2 id="odbieranie-uprawnień">Odbieranie uprawnień</h2>

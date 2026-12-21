@@ -7,7 +7,7 @@
   "$schema": "../schemas/permission-analyzer.schema.json",
 
   // File schema version (currently 3). Do not change — CloudTools migrates older files itself.
-  "schema_version": 3,
+  "schema_version": 4,
 
   // Paths (relative to this file) that the workstation local file (local.json → modules.permission-analyzer) may change. permission-analyzer allows no local changes by default: no key or [] = none. Added to local_allowed from cloudtools.json (modules.permission-analyzer.…).
   // e.g. ["language", "iam_repositories", "analyzer.collect_days", "ai.max_tokens"]
@@ -142,6 +142,9 @@
     // -iam repository pipeline account added to block exceptions ({project_id} = project ID). None by default: the tool does not guess accounts.
     // e.g. "sa-{project_id}-iam@pr-prod-platform-01.iam.gserviceaccount.com"
     "iam_pipeline_service_account": null,
+    // Folder -iam repository pipeline account added to folder deny exceptions ({folder_name}, {folder_id}). Each folder repository has its own account on its folder only (created by project-vending). None by default: the tool does not guess accounts.
+    // e.g. "sa-{folder_name}-fld@pr-prod-platform-01.iam.gserviceaccount.com"
+    "folder_pipeline_service_account": null,
     // Environments protected from a proposal of another project: a proposal computed on another project is not deployed to a project of these environments (analyze apply / fix, iam adopt --to iam, GUI “Deploy analysis results” — exit code 2, no override flag). Analyse prod directly. [] unlocks. Use an environment role (lab, dev, test, preprod, prod) or a code from the naming convention (naming.json, e.g. prd) — a role covers every environment of that role. Read ONLY from the central configuration (modules/permission-analyzer.json in the configuration repository) — the local file cannot change it.
     // e.g. [prod, preprod]
     "proposal_protected_envs": ["prod"],
@@ -351,12 +354,8 @@
     // backend.tf in the environment folder: none | gcs | azurerm. Required with TerraformTaskV4 (otherwise state stays on the agent).
     // e.g. gcs
     "state_backend": "none",
-    // -iam repository URL of a GCP folder; variables {repo}, {folder_name}, {folder_id}. Empty — url_pattern with the folder repository name (naming convention pattern folder_repo, default {prefix}-folder-{folder_name}-iam).
+    // -iam repository URL of a GCP folder; variables {repo}, {folder_name}, {folder_id}. Empty — url_pattern with the folder repository name (naming convention pattern folder_repo, default {folder_name}-iam).
     "folder_url_pattern": null,
-    // E-mail of the folder technical account: deploys folder -iam repositories (roles, delegation, deny policies on the folder); added as an exception in folder deny policies. Project accounts get no folder deny rights.
-    "folder_executor": "",
-    // GCP folder numbers that have folder -iam repositories. Readiness (pipeline mode) checks the folder account roles on them (Folder IAM Admin, Deny Admin) and that the project account has no Deny Admin on the folder.
-    "folders": [],
     // Local working folder of a folder repository: folders/{folder_name}.
     "local_folder_dir": "folders/{folder_name}",
     // PR target branch.
