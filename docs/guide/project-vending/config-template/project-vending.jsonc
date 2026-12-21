@@ -7,7 +7,7 @@
   "$schema": "../schemas/project-vending.schema.json",
 
   // Wersja schematu pliku. Nie zmieniaj.
-  "schema_version": 1,
+  "schema_version": 2,
 
   // Ścieżki (względem tego pliku), które plik lokalny stanowiska (local.json → modules.project-vending) może zmienić, np. ["auth", "pipelines.dry_run"]. null = wszystko poza kluczami z locked w cloudtools.json; [] = nic.
   "local_allowed": null,
@@ -60,7 +60,7 @@
   // Pipeline'y repozytoriów: szablony, gałęzie, agenci, logowanie do chmury.
   "pipelines": {
     // pola elementu:
-    //   repository: repozytorium Azure DevOps źródła szablonów <klucz>. Pole source wariantu w katalogu wskazuje źródło: v4 (produkcja: deploy-v4, state-management), cloud-tools (szablony testowe z bootstrap: deploy-cloud-tools) albo własna nazwa. Oba wbudowane źródła działają jednocześnie, wybór na liście rozwijanej „deploy” w GUI
+    //   repository: repozytorium Azure DevOps źródła szablonów <klucz>. Pole source wariantu w katalogu wskazuje źródło: v4 (produkcja: deploy-v4, state-management), cloud-tools (szablony testowe z bootstrap: deploy-cloudtools) albo własna nazwa. Oba wbudowane źródła działają jednocześnie, wybór na liście rozwijanej „deploy” w GUI
     //   ref: wersja repozytorium źródła; gałąź lub tag musi istnieć
     //   gcp_template: plik logiki dla projektów GCP (pr-…). Szablon cloud-tools musi mieć parametry stateBackend, gcsBucket, gcsPrefix, gcsStateName (state w GCS) i WIF dla GCP; v4 obsługuje tylko state w Azure Storage i logowanie do GCP kluczem (gcpSecureFile)
     //   azure_template: plik logiki dla subskrypcji Azure (sub-…)
@@ -79,7 +79,7 @@
     "approval": "manual",
     // zatwierdzający apply przy approval: manual (Azure DevOps) (wartości: lista UPN / grup Azure DevOps ([Projekt]\\Grupa))
     "approvers": [],
-    // Faza 7: warianty pipeline'ów (Azure DevOps, templates/pipelines/catalog.yaml: deploy-v4, deploy-cloud-tools, state-management) i workflow (GitHub, templates/workflows/catalog.yaml: deploy) tworzone domyślnie w każdym repozytorium. Warianty z tej samej grupy (deploy) wykluczają się: w GUI lista rozwijana; pozostałe (np. state-management) to pola wyboru, dowolna liczba. Wariant, który nie pasuje do celu (np. deploy-v4 przy state'cie w GCS), jest zastępowany domyślnym pasującym wariantem tej grupy. Stare ID deploy = domyślny wariant grupy deploy. Każdy wariant to osobny plik w repozytorium i (Azure DevOps) osobna definicja pipeline'u z autoryzacjami. Dla wniosku: --pipelines deploy-v4,state-management albo --pipelines iam=deploy-cloud-tools, w pliku wniosku pipelines. Nowy wariant: wpis w katalogu + szablon (własne templates_dir), bez zmian w kodzie (repo-template.md) (wartości: lista ID z katalogu)
+    // Faza 7: warianty pipeline'ów (Azure DevOps, templates/pipelines/catalog.yaml: deploy-v4, deploy-cloudtools, state-management) i workflow (GitHub, templates/workflows/catalog.yaml: deploy) tworzone domyślnie w każdym repozytorium. Warianty z tej samej grupy (deploy) wykluczają się: w GUI lista rozwijana; pozostałe (np. state-management) to pola wyboru, dowolna liczba. Wariant, który nie pasuje do celu (np. deploy-v4 przy state'cie w GCS), jest zastępowany domyślnym pasującym wariantem tej grupy. Stare ID deploy = domyślny wariant grupy deploy. Każdy wariant to osobny plik w repozytorium i (Azure DevOps) osobna definicja pipeline'u z autoryzacjami. Dla wniosku: --pipelines deploy-v4,state-management albo --pipelines iam=deploy-cloudtools, w pliku wniosku pipelines. Nowy wariant: wpis w katalogu + szablon (własne templates_dir), bez zmian w kodzie (repo-template.md) (wartości: lista ID z katalogu)
     "variants": [],
     // Repozytorium folderu: projekt GCP kont pipeline'ów repozytoriów -iam folderów (sa-<folder>-fld@<projekt>) — poza folderami workloadów, np. projekt platformy (konto w projekcie w folderze dałoby właścicielowi projektu dostęp do blokad folderu). Konto i jego role na folderze zakłada administrator GCP (skrypt z zadania T37 i z „Gotowości”) (wartości: ID projektu GCP)
     "gcp_folder_project": null
@@ -160,7 +160,7 @@
   // Gdzie zapisywać manifesty utworzonych zasobów.
   "output": {
     // folder manifestów z uruchomień; --output-dir (wartości: ścieżka)
-    "manifest_dir": "./cloud-tools-output"
+    "manifest_dir": "./cloudtools-output"
   },
 
   // Logowanie do Azure / Azure DevOps / GCP (tryb).
@@ -238,11 +238,11 @@
     // dziennik zmian (kto, kiedy, co) (wartości: true, false)
     "enabled": true,
     // plik dziennika zmian (wartości: ścieżka (względna od pliku konfiguracji))
-    "log_file": "cloud-tools-audit.log",
+    "log_file": "cloudtools-audit.log",
     // rejestr obiektów: tabela Markdown każdego obiektu utworzonego przez cloud-tools (czas, cel, platforma, typ, zadanie, obiekt, nazwa, ID, uwagi np. pełna nazwa skróconego konta GCP, kto); przeglądanie: cloudtools project-vending inventory --grep <tekst> (wartości: ścieżka albo "" (wyłączony))
-    "inventory_file": "cloud-tools-inventory.md",
+    "inventory_file": "cloudtools-inventory.md",
     // dziennik zdarzeń landing zone: <folder>/<środowisko-workload>/<RRRR-MM-DD>/ — każda akcja (etap 0, repozytorium i pipeline, Pull Request etapu) jako <GGMMSS>-<akcja>.md z obiektami i uprawnieniami po stronie chmury (Azure / GCP, Entra ID) i repozytorium (Azure DevOps / GitHub) oraz events.jsonl; zasoby z terraform apply są w przebiegu pipeline'u (dziennik zapisuje PR i link); puste = wyłączony (wartości: ścieżka (względna: od folderu konfiguracji / bieżącego) albo puste)
-    "landing_zone_log_folder": "cloud-tools-logs/landing-zone",
+    "landing_zone_log_folder": "cloudtools-logs/landing-zone",
     // każdy wpis dziennika zmian (wszystkie zakładki: workload, Azure DevOps, GitHub, Narzędzie, Terraform) także do repozytorium central.records: osobny plik audit/<rok>/<miesiąc>/<czas>-<gui/cli>-<kto>-<obiekt>.log; błąd repozytorium nie przerywa pracy (wartości: true, false)
     "push_to_records": true
   },

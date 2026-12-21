@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/project-vending.schema.json",
-  "schema_version": 1,
+  "schema_version": 2,
   "local_allowed": null,
   "organization": {
     "ado_org_url": "",
@@ -78,7 +78,7 @@
     ]
   },
   "output": {
-    "manifest_dir": "./cloud-tools-output"
+    "manifest_dir": "./cloudtools-output"
   },
   "auth": {
     "mode": "auto"
@@ -127,9 +127,9 @@
   },
   "audit": {
     "enabled": true,
-    "log_file": "cloud-tools-audit.log",
-    "inventory_file": "cloud-tools-inventory.md",
-    "landing_zone_log_folder": "cloud-tools-logs/landing-zone",
+    "log_file": "cloudtools-audit.log",
+    "inventory_file": "cloudtools-inventory.md",
+    "landing_zone_log_folder": "cloudtools-logs/landing-zone",
     "push_to_records": true
   },
   "central": {

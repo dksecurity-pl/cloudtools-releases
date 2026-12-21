@@ -255,8 +255,8 @@ Invalid examples: <code>Sklep</code> (uppercase letter), <code>01-xyz</code> (st
 </tr>
 <tr>
 <td>Branch for the PR</td>
-<td><code>cloud-tools/add-{env}</code></td>
-<td><code>cloud-tools/add-test</code></td>
+<td><code>cloudtools/add-{env}</code></td>
+<td><code>cloudtools/add-test</code></td>
 </tr>
 <tr>
 <td>Pipeline GCP account (default, GCP only)</td>
@@ -362,7 +362,7 @@ patterns:
   pipeline:             'deploy-{prefix}-{env}-{name}-{type}'
   pipeline_file:        '.azure-pipelines/deploy-{env}.yml'
   env_folder:           '{env}'
-  pr_branch:            'cloud-tools/add-{env}'
+  pr_branch:            'cloudtools/add-{env}'
   ado_environment:      '{env}'          # Azure DevOps Environment (T28)
   state_name:           '{prefix}-{env}-{name}-{type}'   # gcs: file &lt;folder&gt;/&lt;state_name&gt;.tfstate; override --state-name
   ado_environment_per_project: '{env}-{name}'   # with pipelines.environment_per_project: true
