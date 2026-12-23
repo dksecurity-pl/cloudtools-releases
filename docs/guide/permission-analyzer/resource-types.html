@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typy zasobów — role na pojedynczym zasobie — CloudTools</title>
+<style>
+:root { --ink: #16191D; --muted: #5B636D; --line: #E1E4E8; --accent: #2F6DB5; --bg: #F4F5F7; --card: #fff;
+  --code: #EEF0F3; }
+@media (prefers-color-scheme: dark) { :root { --ink: #E8EBEE; --muted: #9AA3AD; --line: #2E343B; --accent: #6FA3E0;
+  --bg: #15181C; --card: #1C2025; --code: #262B31; } }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  line-height: 1.6; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 250px 1fr;
+  gap: 28px; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 22px; margin: 0; } header .by { color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 8px; }
+header nav a, .btn { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; }
+aside { font-size: 14px; } aside ul { list-style: none; padding: 0; margin: 0; }
+aside li a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+aside li a.on { background: var(--card); border: 1px solid var(--line); font-weight: 600; }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px 10px; }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 26px 32px; min-width: 0; }
+article h1 { font-size: 26px; margin-top: 0; } article h2 { margin-top: 30px; font-size: 20px; }
+a { color: var(--accent); }
+code { background: var(--code); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+pre { background: #1C1F23; color: #E8EBEE; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; }
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); color: var(--muted); }
+img { max-width: 100%; }
+.cards { list-style: none; padding: 0; display: grid; gap: 14px; }
+.cards li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.cards li h2 { margin: 0 0 6px; font-size: 18px; } .muted { color: var(--muted); }
+footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+.wrap.single { grid-template-columns: 1fr; max-width: 900px; }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>CloudTools</h1><span class="by">Dokumentacja · dksecurity.pl</span><nav><a href="../index.html">Wszystkie części</a><a href="../../#pl">Instalacja</a><a href="resource-types.en.html">English</a></nav></header>
+<aside><h2>Permission analyzer</h2><ul><li><a href="index.html">permission-analyzer — przewodnik krok po kroku</a></li><li><a href="onboarding.html">Instalacja i pierwsze uruchomienie — krok po kroku</a></li><li><a href="requirements.html">Wymagane API i uprawnienia</a></li><li><a href="configuration-examples.html">permission-analyzer — konfiguracja na przykładach</a></li><li><a href="configuration.html">Konfiguracja: modules/permission-analyzer.json</a></li><li><a href="configuration-reference.html">Wszystkie opcje modules/permission-analyzer.json</a></li><li><a class="on" href="resource-types.html">Typy zasobów — role na pojedynczym zasobie</a></li><li><a href="quickstart.html">Szybki start: Editor z blokadami w projekcie GCP (lab, Twoje konto)</a></li><li><a href="team-guide.html">permission-analyzer — instrukcja dla zespołu</a></li><li><a href="analysis.html">Analiza: zbieranie logów, limity i skala</a></li><li><a href="daily-analysis.html">Codzienna analiza wybranych projektów (analyze daily)</a></li><li><a href="ai.html">Opis AI (na żądanie)</a></li><li><a href="cli.html">Polecenia</a></li></ul></aside>
+<article>
+<h1 id="typy-zasobów--role-na-pojedynczym-zasobie">Typy zasobów — role na pojedynczym zasobie</h1>
+<p><a href="resource-types.en.html">English</a></p>
+<!-- Plik generowany: tools/gen_resource_types_doc.py -->
+
+<p>Role można nadać na jednym zasobie zamiast na całym projekcie: w GUI krok 3 → „Na czym nadać: Wybrane zasoby”, w terminalu
+<code>iam init --resource TYP:IDENTYFIKATOR</code>, w repozytorium <code>resource-bindings/*.json</code> (env-folder.md).
+Obsługiwanych typów: 124.</p>
+<ul>
+<li><strong>Identyfikator</strong> — bez projektu (projekt wynika z repozytorium), części oddzielone <code>/</code>.</li>
+<li><strong>Warunek</strong> — czy nadanie może mieć warunek IAM (<code>condition</code>).</li>
+<li><strong>Podpowiedzi</strong> — czy GUI podpowiada zasoby z projektu i sprawdza, czy zasób istnieje (Cloud Asset, foldery
+  zarządzane: Cloud Storage). „—”: wpisz identyfikator ręcznie.</li>
+<li><strong>Provider</strong> — najniższa wersja providera Terraform <code>google</code>, która zna ten zasób (puste: 6.0). Typ nowszy niż
+  pozwala <code>terraform_modules.google_provider_version</code> (domyślnie <code>&gt;= 6.0.0, &lt; 8.0.0</code>) jest ukryty w GUI, pominięty w module
+  <code>resource-iam</code>, a w pliku daje błąd PA284. Moduł wymaga providera, który zna wszystkie jego zasoby (domyślnie<blockquote>
+<p>= 7.44.0); jeżeli <code>.terraform.lock.hcl</code> repozytorium <code>-iam</code> ma starszą wersję, uruchom <code>terraform init -upgrade</code>.</p>
+</blockquote>
+</li>
+</ul>
+<h2 id="agent-identity">Agent Identity</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent_identity_auth_provider</code></td>
+<td>Dostawca uwierzytelniania agentów</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-provider</code></td>
+<td>—</td>
+<td>tak</td>
+<td>8.9.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ai-applications">AI Applications</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discovery_engine_search_engine</code></td>
+<td>Aplikacja wyszukiwania (engine)</td>
+<td>lokalizacja/kolekcja/nazwa</td>
+<td><code>europe-west3/default_collection/my-engine</code></td>
+<td>—</td>
+<td>tak</td>
+<td>7.36.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="apigee">Apigee</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apigee_environment</code></td>
+<td>Środowisko Apigee</td>
+<td>nazwa</td>
+<td><code>my-environment</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="app-design-center">App Design Center</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>design_center_space</code></td>
+<td>Przestrzeń App Design Center</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-space</code></td>
+<td>—</td>
+<td>tak</td>
+<td>8.12.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="artifact-analysis">Artifact Analysis</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>container_analysis_note</code></td>
+<td>Notatka Artifact Analysis</td>
+<td>nazwa</td>
+<td><code>my-note</code></td>
+<td>—</td>
+<td>—</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="artifact-registry">Artifact Registry</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>artifact_registry_repository</code></td>
+<td>Repozytorium Artifact Registry</td>
+<td>lokalizacja/repozytorium</td>
+<td><code>europe-west3/images</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="beyondcorp">BeyondCorp</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>beyondcorp_security_gateway</code></td>
+<td>Brama bezpieczeństwa BeyondCorp</td>
+<td>lokalizacja/brama</td>
+<td><code>europe-west3/main</code></td>
+<td>tak</td>
+<td>—</td>
+<td>6.19.0</td>
+</tr>
+<tr>
+<td><code>beyondcorp_security_gateway_application</code></td>
+<td>Aplikacja bramy BeyondCorp</td>
+<td>brama/nazwa</td>
+<td><code>main/my-application</code></td>
+<td>tak</td>
+<td>—</td>
+<td>6.37.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="biglake">BigLake</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>biglake_hive_catalog</code></td>
+<td>Katalog BigLake Hive</td>
+<td>nazwa</td>
+<td><code>my-catalog</code></td>
+<td>—</td>
+<td>—</td>
+<td>8.2.0</td>
+</tr>
+<tr>
+<td><code>biglake_hive_database</code></td>
+<td>Baza danych BigLake Hive</td>
+<td>katalog/nazwa</td>
+<td><code>main/my-database</code></td>
+<td>—</td>
+<td>—</td>
+<td>8.2.0</td>
+</tr>
+<tr>
+<td><code>biglake_hive_table</code></td>
+<td>Tabela BigLake Hive</td>
+<td>katalog/baza/nazwa</td>
+<td><code>main/app/my-table</code></td>
+<td>—</td>
+<td>—</td>
+<td>8.2.0</td>
+</tr>
+<tr>
+<td><code>biglake_iceberg_catalog</code></td>
+<td>Katalog BigLake Iceberg</td>
+<td>nazwa</td>
+<td><code>my-catalog</code></td>
+<td>—</td>
+<td>—</td>
+<td>7.15.0</td>
+</tr>
+<tr>
+<td><code>biglake_iceberg_namespace</code></td>
+<td>Przestrzeń nazw BigLake Iceberg</td>
+<td>katalog/nazwa</td>
+<td><code>main/my-namespace</code></td>
+<td>—</td>
+<td>—</td>
+<td>7.20.0</td>
+</tr>
+<tr>
+<td><code>biglake_iceberg_table</code></td>
+<td>Tabela BigLake Iceberg</td>
+<td>katalog/przestrzeń/nazwa</td>
+<td><code>main/main/my-table</code></td>
+<td>—</td>
+<td>—</td>
+<td>7.24.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="bigquery">BigQuery</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bigquery_dataset</code></td>
+<td>Zbiór danych BigQuery</td>
+<td>ID zbioru danych (litery, cyfry i _)</td>
+<td><code>reports</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bigquery_analytics_hub_data_exchange</code></td>
+<td>Wymiana danych (Analytics Hub)</td>
+<td>lokalizacja/wymiana</td>
+<td><code>europe-west3/main</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bigquery_analytics_hub_listing</code></td>
+<td>Oferta danych (Analytics Hub)</td>
+<td>lokalizacja/wymiana/nazwa</td>
+<td><code>europe-west3/main/my-listing</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bigquery_connection</code></td>
+<td>Połączenie BigQuery</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-connection</code></td>
+<td>—</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bigquery_datapolicy_data_policy</code></td>
+<td>Zasada danych BigQuery</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-policy</code></td>
+<td>—</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bigquery_table</code></td>
+<td>Tabela BigQuery</td>
+<td>zbiór/nazwa</td>
+<td><code>reports/my-table</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="bigtable">Bigtable</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bigtable_instance</code></td>
+<td>Instancja Bigtable</td>
+<td>instancja</td>
+<td><code>main</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bigtable_table</code></td>
+<td>Tabela Bigtable</td>
+<td>instancja/nazwa</td>
+<td><code>main/my-table</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="binary-authorization">Binary Authorization</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>binary_authorization_attestor</code></td>
+<td>Atestator</td>
+<td>nazwa</td>
+<td><code>my-attestor</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="certificate-authority-service">Certificate Authority Service</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>privateca_ca_pool</code></td>
+<td>Pula urzędów certyfikacji (CA)</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-pool</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>privateca_certificate_template</code></td>
+<td>Szablon certyfikatu</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-template</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cloud-build">Cloud Build</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cloudbuildv2_connection</code></td>
+<td>Połączenie Cloud Build z repozytorium</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-connection</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cloud-deploy">Cloud Deploy</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clouddeploy_custom_target_type</code></td>
+<td>Własny typ celu Cloud Deploy</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-type</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>clouddeploy_delivery_pipeline</code></td>
+<td>Pipeline Cloud Deploy</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-pipeline</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>clouddeploy_target</code></td>
+<td>Cel Cloud Deploy</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-target</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cloud-dns">Cloud DNS</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dns_managed_zone</code></td>
+<td>Strefa DNS</td>
+<td>nazwa</td>
+<td><code>my-zone</code></td>
+<td>tak</td>
+<td>—</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cloud-endpoints">Cloud Endpoints</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>endpoints_service</code></td>
+<td>Usługa Cloud Endpoints</td>
+<td>nazwa</td>
+<td><code>my-service</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cloud-functions">Cloud Functions</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cloudfunctions2_function</code></td>
+<td>Funkcja (2. generacja)</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-function</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>cloudfunctions_function</code></td>
+<td>Funkcja (1. generacja)</td>
+<td>region/nazwa</td>
+<td><code>europe-west3/my-function</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cloud-healthcare">Cloud Healthcare</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>healthcare_consent_store</code></td>
+<td>Magazyn zgód</td>
+<td>lokalizacja/zbiór/nazwa</td>
+<td><code>europe-west3/main/my-store</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>healthcare_dataset</code></td>
+<td>Zbiór danych Healthcare</td>
+<td>lokalizacja/zbiór</td>
+<td><code>europe-west3/main</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>healthcare_dicom_store</code></td>
+<td>Magazyn DICOM</td>
+<td>lokalizacja/zbiór/nazwa</td>
+<td><code>europe-west3/main/my-store</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>healthcare_fhir_store</code></td>
+<td>Magazyn FHIR</td>
+<td>lokalizacja/zbiór/nazwa</td>
+<td><code>europe-west3/main/my-store</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>healthcare_hl7_v2_store</code></td>
+<td>Magazyn HL7v2</td>
+<td>lokalizacja/zbiór/nazwa</td>
+<td><code>europe-west3/main/my-store</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cloud-kms">Cloud KMS</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kms_crypto_key</code></td>
+<td>Klucz KMS</td>
+<td>pełna nazwa projects/…/locations/…/keyRings/…/cryptoKeys/…</td>
+<td><code>projects/pr-dev-xyz-01/locations/europe-west3/keyRings/main/cryptoKeys/data</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>kms_ekm_connection</code></td>
+<td>Połączenie z zewnętrznym menedżerem kluczy (EKM)</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-connection</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>kms_key_ring</code></td>
+<td>Pęk kluczy KMS (key ring)</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-ring</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cloud-logging">Cloud Logging</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>logging_log_view</code></td>
+<td>Widok logów</td>
+<td>lokalizacja/zasobnik-logów/nazwa</td>
+<td><code>europe-west3/_Default/my-view</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cloud-run">Cloud Run</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cloud_run_v2_instance</code></td>
+<td>Instancja Cloud Run</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-instance</code></td>
+<td>—</td>
+<td>—</td>
+<td>8.8.0</td>
+</tr>
+<tr>
+<td><code>cloud_run_v2_job</code></td>
+<td>Zadanie Cloud Run</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-job</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>cloud_run_v2_service</code></td>
+<td>Usługa Cloud Run</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-service</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>cloud_run_v2_worker_pool</code></td>
+<td>Pula workerów Cloud Run</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-pool</code></td>
+<td>—</td>
+<td>tak</td>
+<td>6.37.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cloud-source-repositories">Cloud Source Repositories</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sourcerepo_repository</code></td>
+<td>Repozytorium Cloud Source</td>
+<td>nazwa</td>
+<td><code>my-repository</code></td>
+<td>—</td>
+<td>—</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cloud-storage">Cloud Storage</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bucket</code></td>
+<td>Zasobnik (bucket)</td>
+<td>nazwa bucketu (małe litery, cyfry, kropki, myślniki)</td>
+<td><code>pr-dev-xyz-01-reports</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>managed_folder</code></td>
+<td>Folder zarządzany w zasobniku</td>
+<td>bucket/ścieżka/ (z ukośnikiem na końcu)</td>
+<td><code>pr-dev-xyz-01-reports/team-a/</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cloud-tasks">Cloud Tasks</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cloud_tasks_queue</code></td>
+<td>Kolejka Cloud Tasks</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-queue</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cloud-workstations">Cloud Workstations</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>workstations_workstation</code></td>
+<td>Stacja robocza</td>
+<td>lokalizacja/klaster/konfiguracja/nazwa</td>
+<td><code>europe-west3/main/dev/my-workstation</code></td>
+<td>—</td>
+<td>tak</td>
+<td>7.26.0</td>
+</tr>
+<tr>
+<td><code>workstations_workstation_config</code></td>
+<td>Konfiguracja stacji roboczych</td>
+<td>lokalizacja/klaster/konfiguracja</td>
+<td><code>europe-west3/main/dev</code></td>
+<td>—</td>
+<td>tak</td>
+<td>7.26.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="compute-engine">Compute Engine</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>compute_disk</code></td>
+<td>Dysk</td>
+<td>strefa/nazwa</td>
+<td><code>europe-west3-a/my-disk</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>compute_image</code></td>
+<td>Obraz dysku</td>
+<td>nazwa</td>
+<td><code>my-image</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>compute_instance</code></td>
+<td>Maszyna wirtualna</td>
+<td>strefa/instancja</td>
+<td><code>europe-west3-a/main</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>compute_instance_template</code></td>
+<td>Szablon maszyny wirtualnej</td>
+<td>nazwa</td>
+<td><code>my-template</code></td>
+<td>tak</td>
+<td>tak</td>
+<td>6.18.0</td>
+</tr>
+<tr>
+<td><code>compute_instant_snapshot</code></td>
+<td>Migawka natychmiastowa</td>
+<td>strefa/nazwa</td>
+<td><code>europe-west3-a/my-snapshot</code></td>
+<td>tak</td>
+<td>tak</td>
+<td>6.24.0</td>
+</tr>
+<tr>
+<td><code>compute_network_firewall_policy</code></td>
+<td>Globalna zasada zapory sieci</td>
+<td>nazwa</td>
+<td><code>my-policy</code></td>
+<td>—</td>
+<td>—</td>
+<td>7.39.0</td>
+</tr>
+<tr>
+<td><code>compute_region_disk</code></td>
+<td>Dysk regionalny</td>
+<td>region/nazwa</td>
+<td><code>europe-west3/my-disk</code></td>
+<td>—</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>compute_region_instant_snapshot</code></td>
+<td>Regionalna migawka natychmiastowa</td>
+<td>region/nazwa</td>
+<td><code>europe-west3/my-snapshot</code></td>
+<td>tak</td>
+<td>—</td>
+<td>7.32.0</td>
+</tr>
+<tr>
+<td><code>compute_region_network_firewall_policy</code></td>
+<td>Regionalna zasada zapory sieci</td>
+<td>region/nazwa</td>
+<td><code>europe-west3/my-policy</code></td>
+<td>—</td>
+<td>—</td>
+<td>7.39.0</td>
+</tr>
+<tr>
+<td><code>compute_snapshot</code></td>
+<td>Migawka dysku</td>
+<td>nazwa</td>
+<td><code>my-snapshot</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>compute_storage_pool</code></td>
+<td>Pula dysków</td>
+<td>strefa/nazwa</td>
+<td><code>europe-west3-a/my-pool</code></td>
+<td>tak</td>
+<td>tak</td>
+<td>6.31.0</td>
+</tr>
+<tr>
+<td><code>compute_subnetwork</code></td>
+<td>Podsieć</td>
+<td>region/nazwa</td>
+<td><code>europe-west3/my-subnetwork</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="data-catalog">Data Catalog</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data_catalog_entry_group</code></td>
+<td>Grupa wpisów Data Catalog</td>
+<td>region/nazwa</td>
+<td><code>europe-west3/my-group</code></td>
+<td>—</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>data_catalog_policy_tag</code></td>
+<td>Tag zasad (policy tag)</td>
+<td>lokalizacja/ID-taksonomii/ID-tagu</td>
+<td><code>europe-west3/123456789/987654321</code></td>
+<td>—</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>data_catalog_tag_template</code></td>
+<td>Szablon tagów Data Catalog</td>
+<td>region/nazwa</td>
+<td><code>europe-west3/my-template</code></td>
+<td>—</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>data_catalog_taxonomy</code></td>
+<td>Taksonomia tagów zasad</td>
+<td>region/ID-taksonomii</td>
+<td><code>europe-west3/123456789</code></td>
+<td>—</td>
+<td>—</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="data-fusion">Data Fusion</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data_fusion_instance</code></td>
+<td>Instancja Data Fusion</td>
+<td>region/nazwa</td>
+<td><code>europe-west3/my-instance</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="dataform">Dataform</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dataform_repository</code></td>
+<td>Repozytorium Dataform</td>
+<td>region/nazwa</td>
+<td><code>europe-west3/my-repository</code></td>
+<td>—</td>
+<td>tak</td>
+<td>7.44.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="dataplex">Dataplex</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dataplex_aspect_type</code></td>
+<td>Typ aspektu</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-type</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dataplex_asset</code></td>
+<td>Zasób strefy Dataplex</td>
+<td>lokalizacja/jezioro/strefa-danych/nazwa</td>
+<td><code>europe-west3/main/raw/my-asset</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dataplex_data_product</code></td>
+<td>Produkt danych</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-product</code></td>
+<td>—</td>
+<td>—</td>
+<td>7.36.0</td>
+</tr>
+<tr>
+<td><code>dataplex_datascan</code></td>
+<td>Skan danych</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-datascan</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dataplex_entry_group</code></td>
+<td>Grupa wpisów Dataplex</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-group</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dataplex_entry_type</code></td>
+<td>Typ wpisu</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-type</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dataplex_glossary</code></td>
+<td>Słownik pojęć</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-glossary</code></td>
+<td>—</td>
+<td>tak</td>
+<td>6.36.0</td>
+</tr>
+<tr>
+<td><code>dataplex_lake</code></td>
+<td>Jezioro danych (lake)</td>
+<td>lokalizacja/jezioro</td>
+<td><code>europe-west3/main</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dataplex_task</code></td>
+<td>Zadanie Dataplex</td>
+<td>lokalizacja/jezioro/nazwa</td>
+<td><code>europe-west3/main/my-task</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dataplex_zone</code></td>
+<td>Strefa danych Dataplex</td>
+<td>lokalizacja/jezioro/strefa-danych</td>
+<td><code>europe-west3/main/raw</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="dataproc">Dataproc</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dataproc_autoscaling_policy</code></td>
+<td>Zasada autoskalowania Dataproc</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-policy</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dataproc_cluster</code></td>
+<td>Klaster Dataproc</td>
+<td>region/nazwa</td>
+<td><code>europe-west3/my-cluster</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dataproc_job</code></td>
+<td>Zadanie Dataproc</td>
+<td>region/ID-zadania</td>
+<td><code>europe-west3/job-1</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dataproc_metastore_database</code></td>
+<td>Baza danych Metastore</td>
+<td>lokalizacja/usługa/baza</td>
+<td><code>europe-west3/main/app</code></td>
+<td>—</td>
+<td>—</td>
+<td>6.28.0</td>
+</tr>
+<tr>
+<td><code>dataproc_metastore_federation</code></td>
+<td>Federacja Metastore</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-federation</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dataproc_metastore_service</code></td>
+<td>Usługa Metastore</td>
+<td>lokalizacja/usługa</td>
+<td><code>europe-west3/main</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>dataproc_metastore_table</code></td>
+<td>Tabela Metastore</td>
+<td>lokalizacja/usługa/baza/nazwa</td>
+<td><code>europe-west3/main/app/my-table</code></td>
+<td>—</td>
+<td>—</td>
+<td>6.28.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="eventarc">Eventarc</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eventarc_pipeline</code></td>
+<td>Pipeline Eventarc</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-pipeline</code></td>
+<td>—</td>
+<td>tak</td>
+<td>8.1.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="gemini">Gemini</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gemini_data_analytics_data_agent</code></td>
+<td>Agent danych Gemini</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-agent</code></td>
+<td>—</td>
+<td>tak</td>
+<td>8.7.0</td>
+</tr>
+<tr>
+<td><code>gemini_repository_group</code></td>
+<td>Grupa repozytoriów Gemini Code Assist</td>
+<td>lokalizacja/indeks/nazwa</td>
+<td><code>europe-west3/main/my-group</code></td>
+<td>—</td>
+<td>—</td>
+<td>6.18.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="gke">GKE</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gke_backup_backup_plan</code></td>
+<td>Plan kopii zapasowych GKE</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-plan</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>gke_backup_restore_plan</code></td>
+<td>Plan odtwarzania GKE</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-plan</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>gke_hub_feature</code></td>
+<td>Funkcja floty GKE</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-feature</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>gke_hub_membership</code></td>
+<td>Członkostwo klastra we flocie GKE</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-membership</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>gke_hub_scope</code></td>
+<td>Zakres floty GKE</td>
+<td>nazwa</td>
+<td><code>my-scope</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="iam">IAM</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>service_account</code></td>
+<td>Konto usługi</td>
+<td>e-mail konta usługi</td>
+<td><code>sa-app@pr-dev-xyz-01.iam.gserviceaccount.com</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>iam_workload_identity_pool</code></td>
+<td>Pula tożsamości obciążeń (WIF)</td>
+<td>nazwa</td>
+<td><code>my-pool</code></td>
+<td>tak</td>
+<td>tak</td>
+<td>7.26.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="identity-aware-proxy">Identity-Aware Proxy</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>iap_app_engine_service</code></td>
+<td>IAP: usługa App Engine</td>
+<td>usługa</td>
+<td><code>default</code></td>
+<td>tak</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>iap_app_engine_version</code></td>
+<td>IAP: wersja usługi App Engine</td>
+<td>usługa/nazwa</td>
+<td><code>default/my-version</code></td>
+<td>tak</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>iap_tunnel_dest_group</code></td>
+<td>IAP: grupa docelowa tunelu</td>
+<td>region/nazwa</td>
+<td><code>europe-west3/my-group</code></td>
+<td>tak</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>iap_tunnel_instance</code></td>
+<td>IAP: tunel do maszyny wirtualnej</td>
+<td>strefa/instancja</td>
+<td><code>europe-west3-a/main</code></td>
+<td>tak</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>iap_web_backend_service</code></td>
+<td>IAP: globalna usługa backendu</td>
+<td>nazwa</td>
+<td><code>my-service</code></td>
+<td>tak</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>iap_web_cloud_run_service</code></td>
+<td>IAP: usługa Cloud Run</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-service</code></td>
+<td>tak</td>
+<td>—</td>
+<td>6.31.0</td>
+</tr>
+<tr>
+<td><code>iap_web_forwarding_rule_service</code></td>
+<td>IAP: globalna reguła przekierowania</td>
+<td>nazwa</td>
+<td><code>my-service</code></td>
+<td>tak</td>
+<td>—</td>
+<td>7.1.0</td>
+</tr>
+<tr>
+<td><code>iap_web_region_backend_service</code></td>
+<td>IAP: regionalna usługa backendu</td>
+<td>region/nazwa</td>
+<td><code>europe-west3/my-service</code></td>
+<td>tak</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>iap_web_region_forwarding_rule_service</code></td>
+<td>IAP: regionalna reguła przekierowania</td>
+<td>region/nazwa</td>
+<td><code>europe-west3/my-service</code></td>
+<td>tak</td>
+<td>—</td>
+<td>7.0.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="network-connectivity">Network Connectivity</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network_connectivity_hub</code></td>
+<td>Hub Network Connectivity Center</td>
+<td>nazwa</td>
+<td><code>my-hub</code></td>
+<td>—</td>
+<td>tak</td>
+<td>7.30.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="network-security">Network Security</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network_security_address_group</code></td>
+<td>Grupa adresów</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-group</code></td>
+<td>—</td>
+<td>—</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="pubsub">Pub/Sub</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pubsub_topic</code></td>
+<td>Temat Pub/Sub</td>
+<td>nazwa tematu (od litery, co najmniej 3 znaki)</td>
+<td><code>orders</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>pubsub_subscription</code></td>
+<td>Subskrypcja Pub/Sub</td>
+<td>nazwa subskrypcji (od litery, co najmniej 3 znaki)</td>
+<td><code>orders-worker</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>pubsub_schema</code></td>
+<td>Schemat Pub/Sub</td>
+<td>nazwa</td>
+<td><code>my-schema</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="resource-manager">Resource Manager</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tags_tag_key</code></td>
+<td>Klucz tagu (rodzic: projekt)</td>
+<td>numer klucza</td>
+<td><code>281475012345678</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>tags_tag_value</code></td>
+<td>Wartość tagu (rodzic: projekt)</td>
+<td>numer wartości</td>
+<td><code>281475012345679</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="secret-manager">Secret Manager</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>secret</code></td>
+<td>Sekret (Secret Manager)</td>
+<td>ID sekretu (litery, cyfry, _ i -)</td>
+<td><code>db-password</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>secret_manager_regional_secret</code></td>
+<td>Sekret regionalny</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-secret</code></td>
+<td>tak</td>
+<td>tak</td>
+<td>6.4.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="secure-source-manager">Secure Source Manager</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>secure_source_manager_instance</code></td>
+<td>Instancja Secure Source Manager</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-instance</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>secure_source_manager_repository</code></td>
+<td>Repozytorium Secure Source Manager</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-repository</code></td>
+<td>—</td>
+<td>—</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="service-directory">Service Directory</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>service_directory_namespace</code></td>
+<td>Przestrzeń nazw Service Directory</td>
+<td>lokalizacja/przestrzeń</td>
+<td><code>europe-west3/main</code></td>
+<td>—</td>
+<td>tak</td>
+<td>7.13.0</td>
+</tr>
+<tr>
+<td><code>service_directory_service</code></td>
+<td>Usługa Service Directory</td>
+<td>lokalizacja/przestrzeń/usługa</td>
+<td><code>europe-west3/main/default</code></td>
+<td>—</td>
+<td>tak</td>
+<td>7.13.0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="spanner">Spanner</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spanner_database</code></td>
+<td>Baza danych Spanner</td>
+<td>instancja/baza</td>
+<td><code>main/app</code></td>
+<td>tak</td>
+<td>tak</td>
+<td></td>
+</tr>
+<tr>
+<td><code>spanner_instance</code></td>
+<td>Instancja Spanner</td>
+<td>instancja</td>
+<td><code>main</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="vertex-ai">Vertex AI</h2>
+<table>
+<thead>
+<tr>
+<th>Typ</th>
+<th>Zasób</th>
+<th>Identyfikator</th>
+<th>Przykład</th>
+<th>Warunek</th>
+<th>Podpowiedzi</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>colab_runtime_template</code></td>
+<td>Szablon środowiska Colab Enterprise</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-template</code></td>
+<td>—</td>
+<td>tak</td>
+<td>6.18.0</td>
+</tr>
+<tr>
+<td><code>vertex_ai_reasoning_engine</code></td>
+<td>Agent Vertex AI (reasoning engine)</td>
+<td>region/ID</td>
+<td><code>europe-west3/1234567890</code></td>
+<td>—</td>
+<td>tak</td>
+<td>7.28.0</td>
+</tr>
+<tr>
+<td><code>workbench_instance</code></td>
+<td>Instancja Vertex AI Workbench</td>
+<td>lokalizacja/nazwa</td>
+<td><code>europe-west3/my-instance</code></td>
+<td>—</td>
+<td>tak</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</article>
+<footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
+</div>
+</body>
+</html>

@@ -44,7 +44,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <body>
 <div class="wrap">
 <header><h1>CloudTools</h1><span class="by">Dokumentacja · dksecurity.pl</span><nav><a href="../index.html">Wszystkie części</a><a href="../../#pl">Instalacja</a><a href="team-guide.en.html">English</a></nav></header>
-<aside><h2>Permission analyzer</h2><ul><li><a href="index.html">permission-analyzer — przewodnik krok po kroku</a></li><li><a href="onboarding.html">Instalacja i pierwsze uruchomienie — krok po kroku</a></li><li><a href="requirements.html">Wymagane API i uprawnienia</a></li><li><a href="configuration-examples.html">permission-analyzer — konfiguracja na przykładach</a></li><li><a href="configuration.html">Konfiguracja: modules/permission-analyzer.json</a></li><li><a href="configuration-reference.html">Wszystkie opcje modules/permission-analyzer.json</a></li><li><a href="quickstart.html">Szybki start: Editor z blokadami w projekcie GCP (lab, Twoje konto)</a></li><li><a class="on" href="team-guide.html">permission-analyzer — instrukcja dla zespołu</a></li><li><a href="analysis.html">Analiza: zbieranie logów, limity i skala</a></li><li><a href="daily-analysis.html">Codzienna analiza wybranych projektów (analyze daily)</a></li><li><a href="ai.html">Opis AI (na żądanie)</a></li><li><a href="cli.html">Polecenia</a></li></ul></aside>
+<aside><h2>Permission analyzer</h2><ul><li><a href="index.html">permission-analyzer — przewodnik krok po kroku</a></li><li><a href="onboarding.html">Instalacja i pierwsze uruchomienie — krok po kroku</a></li><li><a href="requirements.html">Wymagane API i uprawnienia</a></li><li><a href="configuration-examples.html">permission-analyzer — konfiguracja na przykładach</a></li><li><a href="configuration.html">Konfiguracja: modules/permission-analyzer.json</a></li><li><a href="configuration-reference.html">Wszystkie opcje modules/permission-analyzer.json</a></li><li><a href="resource-types.html">Typy zasobów — role na pojedynczym zasobie</a></li><li><a href="quickstart.html">Szybki start: Editor z blokadami w projekcie GCP (lab, Twoje konto)</a></li><li><a class="on" href="team-guide.html">permission-analyzer — instrukcja dla zespołu</a></li><li><a href="analysis.html">Analiza: zbieranie logów, limity i skala</a></li><li><a href="daily-analysis.html">Codzienna analiza wybranych projektów (analyze daily)</a></li><li><a href="ai.html">Opis AI (na żądanie)</a></li><li><a href="cli.html">Polecenia</a></li></ul></aside>
 <article>
 <h1 id="permission-analyzer--instrukcja-dla-zespołu">permission-analyzer — instrukcja dla zespołu</h1>
 <blockquote>
@@ -98,8 +98,8 @@ cloudtools gui
 (terraform-modules.md).</p>
 <h3 id="role-na-zasobach-i-na-folderze-gcp">Role na zasobach i na folderze GCP</h3>
 <ul>
-<li><strong>Zasoby projektu</strong> (bucket, folder zarządzany w zasobniku, sekret, konto usługi, zbiór danych BigQuery, temat
-  i subskrypcja Pub/Sub, klucz KMS, repozytorium Artifact Registry): w kroku 3 zaznacz <strong>„Na czym nadać: Wybrane
+<li><strong>Zasoby projektu</strong> (bucket, sekret, konto usługi, usługa Cloud Run, tabela BigQuery i ponad sto innych typów —
+  <a href="resource-types.html">Polski</a>): w kroku 3 zaznacz <strong>„Na czym nadać: Wybrane
   zasoby”</strong> i dodaj wiersze <em>typ + identyfikator</em>. Gdy jesteś zalogowany (<code>gcloud auth application-default login</code>),
   pole podpowiada zasoby wybranego typu z projektu (Cloud Asset); bez sesji wpisz identyfikator. Role z „Dodatkowe
   role” trafiają tylko na te zasoby (<code>resource-bindings/</code>); delegacja i blokady dotyczą całego projektu, więc przy
