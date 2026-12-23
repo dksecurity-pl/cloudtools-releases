@@ -59,6 +59,15 @@ repository (<code>CLOUDTOOLS_CONFIG_CHECKOUT</code>). Cloud: workload identity f
 <pre><code class="language-bash">cloudtools ci setup --platform azure-devops --module permission-analyzer --out cloudtools-steps.yml
 cloudtools ci setup --platform github --module permission-analyzer --out .github/workflows/cloudtools.yml
 </code></pre>
+<h3 id="dedicated-modules-private-release-catalog">Dedicated modules (private release catalog)</h3>
+<p>When the license covers a module prepared only for your organization, the install step needs a token for the private catalog:</p>
+<ul>
+<li>Azure DevOps: the secret variable <code>CLOUDTOOLS_RELEASES_TOKEN</code> in the <code>cloudtools</code> group and the parameter
+  <code>privateReleases: true</code> (<code>ci setup</code> with such a license writes it as the default);</li>
+<li>GitHub Actions: the <code>CLOUDTOOLS_RELEASES_TOKEN</code> secret (passed by <code>secrets: inherit</code>).</li>
+</ul>
+<p>The token goes only to the install step, not to the step with the module command. <code>ci setup --module</code> and <code>modules sync</code>
+reject a module the license does not let you see ("is not in the catalog").</p>
 <h2 id="azure-devops">Azure DevOps</h2>
 <p>One-time: the configuration repository as a pipeline resource (alias <code>cloudtools_config</code>); variable group
 <code>cloudtools</code> with the secret <code>CLOUDTOOLS_LICENSE</code> (ideally linked to Key Vault); a <strong>workload identity federation</strong>

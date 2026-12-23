@@ -145,6 +145,16 @@ file in the configuration repository — everyone and the pipelines get it (pipe
 <h2 id="4-modules">4. Modules</h2>
 <p>GUI → <strong>Add module</strong> (catalog: module description and version changes) or <code>cloudtools modules install &lt;module&gt;</code>. A
 module without a license installs but is blocked. Pinned versions for the whole company: <code>versions</code> in <code>cloudtools.json</code>.</p>
+<p>The catalog shows modules according to your license. <strong>Modules prepared only for your organization</strong> are in a private release
+catalog. Its address is in the license; access needs a token that dksecurity.pl gives you separately:</p>
+<ul>
+<li>workstation: GUI → <strong>License → Private catalog token</strong> or <code>cloudtools license token --set</code> (the token is saved in the user
+  profile, so everyone who installs these modules enters it); the workstation needs access to <code>api.github.com</code> and
+  <code>*.githubusercontent.com</code>;</li>
+<li>pipeline: the <code>CLOUDTOOLS_RELEASES_TOKEN</code> secret — <a href="pipelines.en.html">CloudTools in pipelines</a>.</li>
+</ul>
+<p>Do not put the token in the configuration repository. Without the token all other modules work; <code>cloudtools doctor</code> shows
+whether the private catalog is available.</p>
 <h2 id="5-module-work-mode">5. Module work mode</h2>
 <table>
 <thead>

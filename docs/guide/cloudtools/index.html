@@ -144,7 +144,17 @@ To samo w terminalu: <code>cloudtools setup</code>.</p>
 w repozytorium konfiguracji — wtedy mają go wszyscy i pipeline'y (w pipeline'ach także sekret <code>CLOUDTOOLS_LICENSE</code>).</p>
 <h2 id="4-moduły">4. Moduły</h2>
 <p>GUI → <strong>Dodaj moduł</strong> (katalog: opis modułu i zmiany wersji) albo <code>cloudtools modules install &lt;moduł&gt;</code>. Moduł bez
-licencji instaluje się, ale jest zablokowany. Przypięte wersje dla całej firmy: <code>versions</code> w <code>cloudtools.json</code>.</p>
+licencji instaluje się, ale jest zablokowany. Katalog pokazuje moduły według Twojej licencji. Przypięte wersje dla całej firmy: <code>versions</code> w <code>cloudtools.json</code>.</p>
+<p><strong>Moduły przygotowane tylko dla Twojej organizacji</strong> są w prywatnym katalogu wydań. Jego adres jest w licencji, a dostęp daje
+token, który dostajesz od dksecurity.pl osobno:</p>
+<ul>
+<li>stanowisko: GUI → <strong>Licencja → Token katalogu prywatnego</strong> albo <code>cloudtools license token --set</code> (token zapisuje się w
+  profilu użytkownika, więc wpisuje go każda osoba, która instaluje te moduły); stanowisko musi mieć dostęp do
+  <code>api.github.com</code> i <code>*.githubusercontent.com</code>;</li>
+<li>pipeline: sekret <code>CLOUDTOOLS_RELEASES_TOKEN</code> — <a href="pipelines.html">CloudTools w pipeline'ach</a>.</li>
+</ul>
+<p>Nie umieszczaj tokenu w repozytorium konfiguracji. Bez tokenu działają wszystkie pozostałe moduły; <code>cloudtools doctor</code>
+pokazuje, czy prywatny katalog jest dostępny.</p>
 <h2 id="5-tryb-pracy-modułów">5. Tryb pracy modułów</h2>
 <table>
 <thead>

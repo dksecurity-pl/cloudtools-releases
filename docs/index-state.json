@@ -1313,6 +1313,38 @@
       "part": "cloudtools",
       "version": "1.11.0",
       "yanked": false
+    },
+    {
+      "file": "cloudtools-1.12.0-cp312-cp312-manylinux_2_35_x86_64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/cloudtools-v1.12.0/cloudtools-1.12.0-cp312-cp312-manylinux_2_35_x86_64.whl",
+      "sha256": "daad307bc741b7e677aeaa343cf14d478f094096cd6911fe32687e2e84dd1855",
+      "part": "cloudtools",
+      "version": "1.12.0",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools-1.12.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/cloudtools-v1.12.0/cloudtools-1.12.0-cp312-cp312-macosx_11_0_arm64.whl",
+      "sha256": "4417f65fbf5477a6b6f962c50de6bac8c4ba999847448e6369151c1e0903fd96",
+      "part": "cloudtools",
+      "version": "1.12.0",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools-1.12.0-cp312-cp312-win_arm64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/cloudtools-v1.12.0/cloudtools-1.12.0-cp312-cp312-win_arm64.whl",
+      "sha256": "972c72b34696bd14d3475b263793f95b62f7cb4899c5daf669c75f50a623ca3c",
+      "part": "cloudtools",
+      "version": "1.12.0",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools-1.12.0-cp312-cp312-win_amd64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/cloudtools-v1.12.0/cloudtools-1.12.0-cp312-cp312-win_amd64.whl",
+      "sha256": "df87f8b7d87f680eabe9b64d972c55be25859f52afa37e3600f2790ac97a6565",
+      "part": "cloudtools",
+      "version": "1.12.0",
+      "yanked": false
     }
   ],
   "cloudtools-azure": [

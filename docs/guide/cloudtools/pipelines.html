@@ -63,6 +63,15 @@ cloudtools ci setup --platform github --module permission-analyzer --out .github
 </code></pre>
 <p>Wersja menedżera i adres indeksu są wpisane jako wartości domyślne (z <code>cloudtools.json</code>); zmiana wersji to PR
 w repozytorium konfiguracji (<code>versions</code>) i ponowne <code>ci setup</code> (albo zmiana parametru w pliku).</p>
+<h3 id="moduły-dedykowane-prywatny-katalog-wydań">Moduły dedykowane (prywatny katalog wydań)</h3>
+<p>Gdy licencja obejmuje moduł przygotowany tylko dla Twojej organizacji, krok instalacji potrzebuje tokenu do prywatnego katalogu:</p>
+<ul>
+<li>Azure DevOps: zmienna tajna <code>CLOUDTOOLS_RELEASES_TOKEN</code> w grupie <code>cloudtools</code> i parametr <code>privateReleases: true</code>
+  (<code>ci setup</code> z taką licencją wpisuje go jako domyślny);</li>
+<li>GitHub Actions: sekret <code>CLOUDTOOLS_RELEASES_TOKEN</code> (przekazuje go <code>secrets: inherit</code>).</li>
+</ul>
+<p>Token trafia tylko do kroku instalacji, nie do kroku z poleceniem modułu. <code>ci setup --module</code> i <code>modules sync</code> nie przyjmą
+modułu, którego licencja nie pozwala widzieć („nie istnieje w katalogu”).</p>
 <h2 id="azure-devops">Azure DevOps</h2>
 <p>Jednorazowo:
 1. Repozytorium konfiguracji jako zasób pipeline'u (<code>resources.repositories</code>, alias <code>cloudtools_config</code>).
