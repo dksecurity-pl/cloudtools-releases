@@ -95,7 +95,7 @@ cloudtools gui
 8. <strong>Wyślij PR</strong> — narzędzie tworzy gałąź i Pull Request; GUI prosi o potwierdzenie i wcześniej sprawdza gotowość modułu (brak → lista wymagań, jak Zarządzanie → Gotowość).
 9. <strong>Scal PR</strong> — zatwierdzający z grupy <code>sg-pa-platform-approvers</code> akceptuje PR; po scaleniu pipeline <code>-iam</code> nadaje uprawnienia w GCP. Pipeline skończył się błędem (np. konto nie istnieje)? <strong>„Pobierz i popraw”</strong> → tabela „Obecne uprawnienia” → „Edytuj” → kroki 6–8.</p>
 <p>Krok <strong>„Terraform”</strong> odświeża pliki Terraform narzędzia i robi <code>terraform plan</code> Twoim kontem (tylko tryb lokalny, bez <code>backend.tf</code>).
-<strong>„Moduły Terraform”</strong> (menu i Narzędzia) — wybór albo utworzenie folderu, zaznaczenie modułów z listy z opisami i „Generuj moduły”
+<strong>„Ustawienia: moduły Terraform”</strong> (menu, bez wybierania projektu) — wybór albo utworzenie folderu, zaznaczenie modułów z listy z opisami i „Generuj moduły”
 (terraform-modules.md).</p>
 <h3 id="role-na-zasobach-i-na-folderze-gcp">Role na zasobach i na folderze GCP</h3>
 <ul>
