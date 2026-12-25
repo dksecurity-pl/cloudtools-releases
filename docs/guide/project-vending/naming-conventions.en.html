@@ -315,6 +315,9 @@ both modules look for the same repository.</p>
 </tr>
 </tbody>
 </table>
+<p>A folder outside the project convention (“GCP folder” target, e.g. <code>Finanse</code>): <code>{folder_name}</code> = the folder name without
+diacritics and spaces (<code>Dział Finansów</code> → <code>dzial-finansow</code>); in workload patterns <code>{env}</code> = <code>fld</code>, <code>{name}</code> =
+<code>{folder_name}</code> (<code>ado-pr-fld-finanse-folder-iam</code>).</p>
 <h2 id="complete-example">Complete example</h2>
 <p>Input: <code>pr</code>, <code>test</code>, <code>xyz-01</code>, types <code>iam</code>, <code>infra</code>.</p>
 <pre><code>Repositories:         pr-all-xyz-01-iam, pr-all-xyz-01-infra

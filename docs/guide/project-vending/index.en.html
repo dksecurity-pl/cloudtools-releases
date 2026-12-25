@@ -106,7 +106,8 @@ you also use platform-foundation, project-vending takes its defaults (state, age
 <li>GCP projects: the <code>-iam</code> repository of the parent folder (e.g. folder <code>dev-aaa-01</code> → <code>dev-aaa-01-iam</code>) is created
    together with the <code>iam</code> type — set <code>pipelines.gcp_folder_project</code> (project of the folder pipeline accounts, outside
    the workload folders) and <code>repositories.folder_iam.approvers</code> (approvers of folder changes); without the folder
-   repository: <code>repositories.folder_iam.enabled: false</code>. Description: <a href="naming-conventions.en.html">naming conventions</a>.</li>
+   repository: <code>repositories.folder_iam.enabled: false</code>. Description: <a href="naming-conventions.en.html">naming conventions</a>. A
+   department folder without a project: the “GCP folder” target — request.</li>
 <li>GitHub instead of Azure DevOps: <code>cloudtools.json</code> → <code>"scm": {"platform": "github", …}</code> and the <code>github</code> section — <a href="github.en.html">GitHub</a>.</li>
 <li>Check: <code>cloudtools --config-dir &lt;configuration repository clone&gt; config validate</code>, then a pull request.</li>
 </ol>

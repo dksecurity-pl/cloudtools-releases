@@ -106,7 +106,8 @@ tak samo. Gdy używasz też platform-foundation, project-vending bierze z niego 
 <li>Projekty GCP: repozytorium <code>-iam</code> folderu nadrzędnego (np. folder <code>dev-aaa-01</code> → <code>dev-aaa-01-iam</code>) powstaje razem
    z typem <code>iam</code> — ustaw <code>pipelines.gcp_folder_project</code> (projekt kont pipeline'ów folderów, poza folderami workloadów)
    i <code>repositories.folder_iam.approvers</code> (zatwierdzający zmiany folderu); bez repozytorium folderu:
-   <code>repositories.folder_iam.enabled: false</code>. Opis: <a href="naming-conventions.html">konwencje nazw</a>.</li>
+   <code>repositories.folder_iam.enabled: false</code>. Opis: <a href="naming-conventions.html">konwencje nazw</a>. Folder działu bez
+   projektu: cel „Folder GCP” — wniosek.</li>
 <li>GitHub zamiast Azure DevOps: <code>cloudtools.json</code> → <code>"scm": {"platform": "github", …}</code> i sekcja <code>github</code> — <a href="github.html">GitHub</a>.</li>
 <li>Sprawdź: <code>cloudtools --config-dir &lt;klon repozytorium konfiguracji&gt; config validate</code>, potem Pull Request.</li>
 </ol>

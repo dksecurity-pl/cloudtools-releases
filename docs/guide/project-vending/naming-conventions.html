@@ -315,6 +315,9 @@ Przykłady błędne: <code>Sklep</code> (wielka litera), <code>01-xyz</code> (za
 </tr>
 </tbody>
 </table>
+<p>Folder spoza konwencji projektów (cel „Folder GCP”, np. <code>Finanse</code>): <code>{folder_name}</code> = nazwa folderu bez polskich znaków i
+spacji (<code>Dział Finansów</code> → <code>dzial-finansow</code>), a we wzorcach workloadu <code>{env}</code> = <code>fld</code>, <code>{name}</code> = <code>{folder_name}</code>
+(<code>ado-pr-fld-finanse-folder-iam</code>).</p>
 <h2 id="przykład-kompletny">Przykład kompletny</h2>
 <p>Wejście: <code>pr</code>, <code>test</code>, <code>xyz-01</code>, typy <code>iam</code>, <code>infra</code>.</p>
 <pre><code>Repozytoria:          pr-all-xyz-01-iam, pr-all-xyz-01-infra
