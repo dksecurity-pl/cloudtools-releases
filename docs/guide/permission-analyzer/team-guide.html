@@ -87,14 +87,15 @@ cloudtools gui
    - <strong>„Podgląd kodu”</strong> — pokazuje dokładnie ten kod, który trafi do PR, niczego nie zapisując.</li>
 </ol>
 <p>Kliknij <strong>„Uruchom”</strong>.
-4. <strong>Odbierz</strong> — opcjonalnie; jeśli nic nie odbierasz, przejdź do następnego kroku.
+4. <strong>Odbierz</strong> — opcjonalnie; jeśli nic nie odbierasz, przejdź do następnego kroku.</p>
+<p>Kroki 3 i 4 pokazują tabelę <strong>„Obecne uprawnienia”</strong>: role na projekcie i zasobach, blokady i delegacje z folderu roboczego. <strong>„Edytuj”</strong> poprawia konta, role albo wyjątki wpisu (np. literówkę w koncie), <strong>„Usuń”</strong> usuwa cały wpis. Do repozytorium zmiana trafia dopiero krokami 6–8.
 5. <strong>Wyjątki od blokad</strong> — wyjątki całego projektu (<code>project.json</code>), opcjonalnie.
-6. <strong>Sprawdź</strong> — walidacja folderu; błędy są opisane z nazwą pola.
+6. <strong>Sprawdź</strong> — walidacja folderu (także czy istnieją repozytoria i tagi modułów Terraform); błędy są opisane z nazwą pola.
 7. <strong>Podgląd zmian</strong> — lista plików i linii, które trafią do repozytorium (nic nie zapisuje).
 8. <strong>Wyślij PR</strong> — narzędzie tworzy gałąź i Pull Request; GUI prosi o potwierdzenie i wcześniej sprawdza gotowość modułu (brak → lista wymagań, jak Zarządzanie → Gotowość).
-9. <strong>Scal PR</strong> — zatwierdzający z grupy <code>sg-pa-platform-approvers</code> akceptuje PR; po scaleniu pipeline <code>-iam</code> nadaje uprawnienia w GCP.</p>
+9. <strong>Scal PR</strong> — zatwierdzający z grupy <code>sg-pa-platform-approvers</code> akceptuje PR; po scaleniu pipeline <code>-iam</code> nadaje uprawnienia w GCP. Pipeline skończył się błędem (np. konto nie istnieje)? <strong>„Pobierz i popraw”</strong> → tabela „Obecne uprawnienia” → „Edytuj” → kroki 6–8.</p>
 <p>Krok <strong>„Terraform”</strong> odświeża pliki Terraform narzędzia i robi <code>terraform plan</code> Twoim kontem (tylko tryb lokalny, bez <code>backend.tf</code>).
-<strong>„Moduły Terraform”</strong> (Narzędzia) — wybór folderu z okna, zaznaczenie modułów z listy z opisami i „Generuj moduły”
+<strong>„Moduły Terraform”</strong> (menu i Narzędzia) — wybór albo utworzenie folderu, zaznaczenie modułów z listy z opisami i „Generuj moduły”
 (terraform-modules.md).</p>
 <h3 id="role-na-zasobach-i-na-folderze-gcp">Role na zasobach i na folderze GCP</h3>
 <ul>
@@ -244,7 +245,7 @@ uprawnienia, proponowane role, do odebrania, odmowy) zostaje po przeładowaniu s
 </tr>
 <tr>
 <td>PR pokazuje „brak zmian”</td>
-<td>folder ma to samo co repozytorium — zmiana jest już scalona albo nic nie zapisano</td>
+<td>folder ma to samo co repozytorium — zmiana jest już scalona albo nic nie zapisano; lista porównanych plików jest pod komunikatem. Błędny wpis już scalony popraw w tabeli „Obecne uprawnienia”</td>
 </tr>
 <tr>
 <td>Konflikt z cudzą zmianą po „Pobierz z repozytorium”</td>

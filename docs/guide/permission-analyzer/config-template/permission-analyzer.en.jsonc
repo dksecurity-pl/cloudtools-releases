@@ -203,7 +203,7 @@
   "terraform_modules": {
     // Folder with your own templates (contains gcp/). None = built-in.
     "templates_dir": null,
-    // Module repository URL prefix (with git::, without <user>@, PA103/PA106).
+    // Module address (with git::, without <user>@, PA103/PA106): the prefix of separate repositories, ending with / — or one repository for all modules, e.g. git::https://github.com/ORG/pa-TerraformModules.git (each module in its own folder).
     // e.g. "git::https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/"
     "repository_base_url": "git::https://dev.azure.com/ORG/PROJECT/_git/",
     // Module repository name prefix (terraform-<provider>- standard).

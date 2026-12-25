@@ -73,8 +73,12 @@ CloudTools (development). Version, license, diagnostics, GUI and readiness are i
 <td>revokes permissions in the working folder</td>
 </tr>
 <tr>
-<td><code>iam validate DIR [-f text|json]</code></td>
-<td>validation (codes)</td>
+<td><code>iam edit FOLDER --entry FILE [--member M … --role R … --deny-permission U … --deny-exception P … | --remove] [--preview]</code></td>
+<td>fixes or removes one entry of the working folder (“Current permissions” table in the GUI)</td>
+</tr>
+<tr>
+<td><code>iam validate DIR [-f text|json] [--check-modules]</code></td>
+<td>validation (codes); <code>--check-modules</code> also verifies the Terraform module repositories and tags</td>
 </tr>
 <tr>
 <td><code>iam pull --project-id ID [--env ENV] · iam projects [--repo WZORZEC]</code></td>

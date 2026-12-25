@@ -73,8 +73,12 @@ tylko poza CloudTools (praca deweloperska). Wersję, licencję, diagnostykę, GU
 <td>odbiera uprawnienia w folderze roboczym</td>
 </tr>
 <tr>
-<td><code>iam validate DIR [-f text|json]</code></td>
-<td>walidacja (kody)</td>
+<td><code>iam edit FOLDER --entry PLIK [--member M … --role R … --deny-permission U … --deny-exception P … | --remove] [--preview]</code></td>
+<td>poprawia albo usuwa jeden wpis folderu roboczego (tabela „Obecne uprawnienia” w GUI)</td>
+</tr>
+<tr>
+<td><code>iam validate DIR [-f text|json] [--check-modules]</code></td>
+<td>walidacja (kody); <code>--check-modules</code> sprawdza też repozytoria i tagi modułów Terraform</td>
 </tr>
 <tr>
 <td><code>iam pull --project-id ID [--env ENV] · iam projects [--repo WZORZEC]</code></td>
