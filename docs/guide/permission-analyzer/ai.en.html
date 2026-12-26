@@ -48,107 +48,142 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <article>
 <h1 id="ai-description-on-demand">AI description (on demand)</h1>
 <p>🇵🇱 Polski: <a href="ai.html">Polski</a></p>
-<p>AI describes the analysis result for the person approving a permission change. It runs <strong>only on demand</strong> — nothing runs daily or automatically, so there is no cost when nobody reads the description. The role proposal is still made without AI (from logs, verifiable); AI only describes it.</p>
+<p>AI describes the analysis result for the person approving a permission change. It runs <strong>only on demand</strong> — nothing runs daily or automatically. The role proposal is made without AI (from logs, verifiable); AI only describes it. The model's answer is text to read: it changes no permissions or files.</p>
 <h2 id="how-to-use">How to use</h2>
-<ul>
-<li>GUI: the “AI description” button in the <strong>Analysis</strong> report — coming in a later stage; today the terminal.</li>
-<li>Terminal: <code>permission-analyzer analyze explain --project-id pr-dev-wiftest-01 [--proposal file] [--output file]</code>.</li>
-</ul>
-<p>The tool takes the proposal (<code>proposal.json</code>) from the daily analysis results repository, from <code>--proposal</code> or from the local analysis and writes the description to <code>ai-explain.md</code> in the analysis folder. The description covers:</p>
 <ol>
-<li>what each account does (from used permissions and use counts);</li>
-<li>risk: too broad roles, sensitive permissions (e.g. <code>setIamPolicy</code>, <code>actAs</code>, service account keys, secrets, KMS);</li>
-<li>a review of the recommendation: what may be missing, what to watch before removing roles (with confidence and recorded days);</li>
-<li>what the denials mean (missing role or deny policy);</li>
-<li>inactive accounts.</li>
+<li><strong>Settings → AI description</strong>: choose a provider, fill in its fields, click “Check connection” (one short test sentence, without analysis data) and “Save”.</li>
+<li><strong>Analysis → report → “AI description”</strong>: CloudTools shows what will be sent and where; after you confirm, the description appears under the report with the date, provider and model. It stays there when you open the report again. “Refresh description” makes a new one.</li>
+<li>After a new analysis the old description is marked as out of date.</li>
 </ol>
-<h2 id="what-is-sent-to-the-model">What is sent to the model</h2>
-<p>Only the proposal summary — <strong>no raw logs</strong>: accounts, used permissions with use counts, denials, current roles with level (resource, project, folder, organization), recommended roles, inactive accounts, confidence. By default (<code>ai.anonymize: true</code>) account addresses are replaced with tokens <code>konto-1</code>, <code>konto-2</code> … (the account kind, e.g. <code>serviceAccount:</code>, stays), and the tool puts the addresses back into the answer. With an external provider (<code>openai</code>, <code>anthropic</code>) the tool warns before sending that data leaves the organization.</p>
-<h2 id="configuration-ai">Configuration (<code>ai</code>)</h2>
-<p>The command prints a <code>modules/permission-analyzer.json</code> fragment (section <code>ai</code>) for a pull request in the CloudTools configuration repository (the module does not write configuration):</p>
-<pre><code class="language-bash">cloudtools permission-analyzer config ai --provider vertex --model gemini-2.5-pro --vertex-project pr-prod-ai-01 --vertex-location europe-west4
-cloudtools permission-analyzer config ai --provider anthropic --model claude-sonnet-4-5 --api-key-secret https://kv-firma.vault.azure.net/secrets/pa-ai-key
-cloudtools permission-analyzer config ai --provider local --model llama3.1 --endpoint http://localhost:11434/v1
-cloudtools permission-analyzer config ai --provider none          # turn off
-</code></pre>
-<p>Current settings: <code>cloudtools permission-analyzer config show --section ai</code>.</p>
+<p>Terminal: <code>cloudtools permission-analyzer analyze explain --project-id pr-dev-xyz-01 [--proposal file] [--output file]</code>. Before sending data outside the computer and company the command asks; in a script use <code>--confirm-external &lt;host&gt;</code>, e.g. <code>--confirm-external api.anthropic.com</code>.</p>
+<p>The description is saved <strong>only on this computer</strong>, in <code>ai-explain.md</code> in the analysis folder. It never goes to the results repository (“Save to the results repository”, <code>analyze publish</code>), a request or a pull request — also when saved under another name.</p>
+<h2 id="what-is-sent-and-where">What is sent and where</h2>
+<p>The proposal summary is sent, <strong>not raw logs</strong>: accounts, used permissions with use counts, denials, current and recommended roles, resource and project names, inactive accounts, confidence.</p>
 <table>
 <thead>
 <tr>
 <th>Provider</th>
-<th>Settings</th>
+<th>Where data goes</th>
 <th>Sign-in</th>
+<th>Consent before sending</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>vertex</code> — Vertex AI in your GCP (Gemini or Claude)</td>
-<td><code>ai.model</code> (e.g. <code>gemini-2.5-pro</code>, <code>claude-sonnet-4-5</code>), <code>ai.vertex_project</code>, <code>ai.vertex_location</code> (default <code>global</code>)</td>
-<td>GCP account (ADC, federation in the pipeline) — no keys; data stays in your GCP</td>
+<td>Vertex AI</td>
+<td>Vertex AI in your GCP project (<code>ai.vertex_project</code>), in the chosen region</td>
+<td>the person's Google session, no API keys</td>
+<td>information about the project</td>
 </tr>
 <tr>
-<td><code>openai</code></td>
-<td><code>ai.model</code> (e.g. <code>gpt-4.1</code>), optionally <code>ai.endpoint</code></td>
-<td>API key from Azure Key Vault (<code>ai.api_key_secret</code>)</td>
+<td>Anthropic</td>
+<td>outside the company, to <code>api.anthropic.com</code></td>
+<td>API key</td>
+<td><strong>warning and confirmation</strong></td>
 </tr>
 <tr>
-<td><code>anthropic</code></td>
-<td><code>ai.model</code> (e.g. <code>claude-sonnet-4-5</code>)</td>
-<td>API key from Azure Key Vault (<code>ai.api_key_secret</code>)</td>
+<td>OpenAI (ChatGPT)</td>
+<td>outside the company, to <code>api.openai.com</code></td>
+<td>OpenAI platform API key (a ChatGPT subscription is not an API key)</td>
+<td><strong>warning and confirmation</strong></td>
 </tr>
 <tr>
-<td><code>local</code> — local model (Ollama, LM Studio)</td>
-<td><code>ai.model</code> (e.g. <code>llama3.1</code>), <code>ai.endpoint</code> (e.g. <code>http://localhost:11434/v1</code>, <code>http://localhost:1234/v1</code>)</td>
-<td>no key; data does not leave the computer</td>
+<td>Local model, address <code>localhost</code>, <code>127.0.0.1</code> or <code>::1</code></td>
+<td>does not leave the computer (the system proxy is bypassed)</td>
+<td>no key</td>
+<td>information</td>
+</tr>
+<tr>
+<td>Local model, another address, or an Ollama model whose name ends with <code>cloud</code></td>
+<td>to another computer or to the Ollama cloud</td>
+<td>no key (optional)</td>
+<td><strong>warning and confirmation</strong></td>
 </tr>
 </tbody>
 </table>
-<pre><code class="language-yaml">ai:
-  provider: vertex
-  model: gemini-2.5-pro
-  vertex_project: pr-prod-ai-01
-  vertex_location: europe-west4
-  anonymize: true
+<p>By default (<code>ai.anonymize: true</code>) account addresses are replaced with tokens <code>konto-1</code>, <code>konto-2</code> … before sending, and CloudTools puts them back into the answer. The account kind (e.g. <code>serviceAccount:</code>), project IDs, resource and role names stay unchanged.</p>
+<h2 id="settings">Settings</h2>
+<p>The central configuration decides whether data may leave the company. The “AI description” page saves the choice on the computer only when every changed field is in <code>local_allowed</code> of <code>modules/permission-analyzer.json</code> (e.g. <code>"ai"</code> or <code>"ai.model"</code>). Otherwise it saves nothing and shows a ready fragment for a pull request in the configuration repository.</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vertex</code></td>
+<td><code>ai.vertex_project</code>, <code>ai.vertex_location</code> (<code>global</code>, <code>eu</code>, <code>us</code> or a region, e.g. <code>europe-west4</code>), <code>ai.model</code></td>
+</tr>
+<tr>
+<td><code>anthropic</code>, <code>openai</code></td>
+<td><code>ai.model</code>, optionally <code>ai.api_key_secret</code> (Azure Key Vault secret address)</td>
+</tr>
+<tr>
+<td><code>local</code></td>
+<td><code>ai.endpoint</code>, <code>ai.model</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-json">{
+  &quot;ai&quot;: {
+    &quot;provider&quot;: &quot;vertex&quot;,
+    &quot;model&quot;: &quot;gemini-3.8-flash&quot;,
+    &quot;vertex_project&quot;: &quot;pr-prod-ai-01&quot;,
+    &quot;vertex_location&quot;: &quot;eu&quot;
+  }
+}
 </code></pre>
-<pre><code class="language-yaml">ai:
-  provider: anthropic
-  model: claude-sonnet-4-5
-  api_key_secret: https://kv-firma.vault.azure.net/secrets/pa-ai-key
+<p>Model examples (as of 2026-12-26; you can enter any other): Vertex AI — <code>gemini-3.8-flash</code>, <code>gemini-4-argon</code>, <code>claude-sonnet-5-6</code>; Anthropic — <code>claude-sonnet-5-6</code>, <code>claude-haiku-5-5</code>; OpenAI — <code>gpt-6.2-sol</code>. Providers retire models: “Model … is not available” usually means a newer name is needed. Gemini 2.5 models are already retired from Vertex AI.</p>
+<p>Claude models in Vertex AI: models newer than Sonnet 4.6 are served only in <code>global</code>, <code>eu</code> and <code>us</code>, not in single regions. Every Claude model must first be enabled in the project's Model Garden; Opus 5.6 also requires consent to share data with the provider.</p>
+<p>Other settings: <code>ai.max_tokens</code> (16000 by default — reasoning models count their reasoning too) and <code>ai.timeout_seconds</code> (180). The fragment is also printed by <code>cloudtools permission-analyzer config ai --provider … --model …</code>. All options: <a href="configuration-reference.en.html">English</a>.</p>
+<h2 id="api-key-anthropic-openai">API key (Anthropic, OpenAI)</h2>
+<p>The key is never typed into CloudTools: it is not in the GUI, configuration, results or error messages. The page only shows whether it was found and where.</p>
+<ul>
+<li><strong>Azure Key Vault</strong> (recommended): store the key as a secret and enter its address in <code>ai.api_key_secret</code>. It is read with your <code>az login</code> session.</li>
+<li><strong>Environment variable</strong> <code>CLOUDTOOLS_AI_API_KEY</code> (the former <code>PA_AI_API_KEY</code> also works) when the secret address is empty. Set it in the terminal from which you start <code>cloudtools gui</code>.</li>
+</ul>
+<h2 id="local-model">Local model</h2>
+<p>The server must be running before you click “Check connection”. After the check the page lists its models.</p>
+<p><strong>LM Studio</strong> (<code>http://localhost:1234/v1</code>): download a model, set <strong>Context Length</strong> when loading it and start the server in the Developer tab. In a terminal:</p>
+<pre><code class="language-bash">lms load &lt;model&gt; --context-length 32768
+lms server start
 </code></pre>
-<p>API keys (<code>openai</code>, <code>anthropic</code>) live only in Azure Key Vault: the tool reads the secret with <code>az keyvault secret show</code> (your <code>az login</code>, federation in the pipeline). When <code>ai.api_key_secret</code> is empty, the tool looks for the <code>PA_AI_API_KEY</code> variable (e.g. a pipeline variable linked to Key Vault). The key is never written to the configuration file or a repository.</p>
-<p>Others: <code>ai.max_tokens</code> (default 4000), <code>ai.timeout_seconds</code> (180). All options: <a href="configuration-reference.en.html">English</a>.</p>
+<p><strong>Ollama</strong> (<code>http://localhost:11434/v1</code>):</p>
+<pre><code class="language-bash">ollama pull llama3.1
+OLLAMA_CONTEXT_LENGTH=32768 ollama serve
+</code></pre>
+<p>On Windows (PowerShell): <code>$env:OLLAMA_CONTEXT_LENGTH = "32768"; ollama serve</code>. If Ollama already runs as an application, close it first.</p>
+<p>The <strong>context window</strong> must hold the summary and the answer; their size is shown before sending. On many computers Ollama defaults to 4096 tokens and <strong>cuts longer data without an error</strong> — CloudTools compares how much data the server counted and warns under the report when it was much less than was sent. LM Studio rejects such a request.</p>
 <h2 id="required-permissions">Required permissions</h2>
+<p>“Readiness” shows them only for the chosen provider; a missing one does not block the analysis.</p>
 <table>
 <thead>
 <tr>
 <th>Who</th>
 <th>Where</th>
 <th>Permission / role</th>
-<th>Why</th>
+<th>When</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>You or the pipeline account</td>
-<td>project <code>ai.vertex_project</code></td>
-<td><code>roles/aiplatform.user</code>; <code>aiplatform.googleapis.com</code> API enabled (the tool does not enable it)</td>
+<td>You</td>
+<td>the <code>ai.vertex_project</code> project</td>
+<td><code>roles/aiplatform.user</code>; the <code>aiplatform.googleapis.com</code> API enabled (CloudTools never enables it)</td>
 <td><code>vertex</code></td>
 </tr>
 <tr>
-<td>You or the pipeline account</td>
-<td>Key Vault with the secret</td>
-<td><strong>Key Vault Secrets User</strong> (RBAC) or a “get” access policy on secrets</td>
-<td><code>openai</code>, <code>anthropic</code></td>
-</tr>
-<tr>
 <td>You</td>
-<td>results repository</td>
-<td><strong>Read</strong></td>
-<td>reading the proposal</td>
+<td>the Key Vault secret</td>
+<td><strong>Key Vault Secrets User</strong></td>
+<td><code>openai</code>, <code>anthropic</code> with <code>ai.api_key_secret</code></td>
 </tr>
 </tbody>
 </table>
-<p>Cost: each run is one request at the provider (for <code>local</code> — no provider cost).</p>
+<p>Administrator scripts: <code>cloudtools ready permission-analyzer --script gcp</code> with the <code>CT_AI_MEMBER</code> variable (e.g. <code>group:team@company.com</code>), or <code>--script azure</code> with <code>CT_AI_OBJECT_ID</code> (Object ID of a person or group).</p>
+<p>Cost: one provider request per description and one short request per “Check connection”.</p>
 </article>
 <footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
 </div>

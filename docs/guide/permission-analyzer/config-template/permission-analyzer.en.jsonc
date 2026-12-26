@@ -397,28 +397,28 @@
     "local_root": "permission-analyzer-logs"
   },
 
-  // AI description of analysis results — on demand only (analyze explain; in the GUI — coming later), never automatically. The proposal summary is sent, not raw logs.
+  // AI description of analysis results — on demand only (“AI description” in the Analysis report, analyze explain), never automatically. The proposal summary is sent, not raw logs; the description stays on the computer.
   "ai": {
     // none (off) | vertex (Vertex AI in your GCP: Gemini or Claude, federation, no keys) | openai | anthropic | local (Ollama, LM Studio — OpenAI-compatible API).
     // e.g. none
     "provider": "none",
-    // Model, e.g. gemini-2.5-pro, claude-sonnet-4-5 (vertex), gpt-4.1 (openai), llama3.1 (local).
+    // Model, e.g. gemini-3.8-flash, claude-sonnet-5-6 (vertex), claude-sonnet-5-6 (anthropic), gpt-6.2-sol (openai), llama3.1 (local).
     "model": null,
     // vertex: GCP project with Vertex AI enabled (you enable the API); the account needs roles/aiplatform.user.
     "vertex_project": null,
-    // vertex: region, e.g. global or europe-west4.
+    // vertex: global, multi-region eu or us, or a region, e.g. europe-west4. Claude models newer than Sonnet 4.6 are served only in global, eu and us.
     // e.g. global
     "vertex_location": "global",
     // local: API address, e.g. http://localhost:11434/v1 (Ollama), http://localhost:1234/v1 (LM Studio); openai: an address other than api.openai.com.
     "endpoint": null,
-    // openai / anthropic: address of the API key secret in Azure Key Vault, e.g. https://kv-firma.vault.azure.net/secrets/pa-ai-key — read with az login (federation in the pipeline); needs “Key Vault Secrets User”. Empty — the PA_AI_API_KEY variable.
+    // openai / anthropic: address of the API key secret in Azure Key Vault, e.g. https://kv-firma.vault.azure.net/secrets/pa-ai-key — read with az login (federation in the pipeline); needs “Key Vault Secrets User”. Empty — the CLOUDTOOLS_AI_API_KEY variable.
     "api_key_secret": null,
     // Replace account addresses with tokens (konto-1 …) before sending; the answer gets them back.
     // e.g. true
     "anonymize": true,
-    // Longest model answer (tokens).
-    // e.g. 4000
-    "max_tokens": 4000,
+    // Longest model answer (tokens); for reasoning models it includes the reasoning.
+    // e.g. 16000
+    "max_tokens": 16000,
     // Request timeout.
     // e.g. 180
     "timeout_seconds": 180

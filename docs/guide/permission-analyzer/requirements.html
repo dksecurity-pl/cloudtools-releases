@@ -416,6 +416,15 @@ z repozytoriami <code>-iam</code> i wynikami analizy.</p>
 </tr>
 <tr>
 <td>osoba uruchamiająca</td>
+<td>azure</td>
+<td>key-vault-secret</td>
+<td><code>Key Vault Secrets User</code></td>
+<td>role</td>
+<td>lab, pipeline</td>
+<td>cli:analyze explain</td>
+</tr>
+<tr>
+<td>osoba uruchamiająca</td>
 <td>gcp</td>
 <td>bucket</td>
 <td><code>roles/storage.legacyBucketReader</code></td>
@@ -490,10 +499,19 @@ z repozytoriami <code>-iam</code> i wynikami analizy.</p>
 <td>osoba uruchamiająca</td>
 <td>gcp</td>
 <td>project:vertex</td>
+<td><code>aiplatform.googleapis.com</code></td>
+<td>api</td>
+<td>lab, pipeline</td>
+<td>cli:analyze explain</td>
+</tr>
+<tr>
+<td>osoba uruchamiająca</td>
+<td>gcp</td>
+<td>project:vertex</td>
 <td><code>roles/aiplatform.user</code></td>
 <td>role</td>
-<td>lab</td>
-<td>cli:analyze explain</td>
+<td>lab, pipeline</td>
+<td>cli:analyze explain, GUI: Opis AI, Sprawdź połączenie</td>
 </tr>
 <tr>
 <td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
@@ -734,8 +752,8 @@ z repozytoriami <code>-iam</code> i wynikami analizy.</p>
 <pre><code class="language-bash">cloudtools ready permission-analyzer                     # co jest, czego brakuje
 cloudtools ready --script gcp --out gcp.sh &amp;&amp; bash gcp.sh # administrator GCP: konto, role, federacja (create-only)
 </code></pre>
-<p>Logi we wszystkich projektach (zamiast osobno przez <code>-iam</code>) i Vertex AI do opisu AI nie są w skrypcie — polecenia
-gcloud niżej.</p>
+<p>Logi we wszystkich projektach (zamiast osobno przez <code>-iam</code>) nie są w skrypcie — polecenia gcloud niżej. Rola do opisu AI jest
+w skrypcie, gdy <code>ai.provider</code> to <code>vertex</code>; komu ją nadać, mówi zmienna <code>CT_AI_MEMBER</code> (np. <code>group:zespol@firma.pl</code>).</p>
 <h3 id="te-same-role-poleceniami-gcloud">Te same role poleceniami gcloud</h3>
 <p>Konto <code>pa-gcp</code> (tryb pipeline) albo Twoje konto (tryb labowy — wtedy <code>MEMBER=user:ty@firma.pl</code>):</p>
 <pre><code class="language-bash">ORG_ID=123456789012

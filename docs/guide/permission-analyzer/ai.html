@@ -48,107 +48,142 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <article>
 <h1 id="opis-ai-na-żądanie">Opis AI (na żądanie)</h1>
 <p>🇬🇧 English: <a href="ai.en.html">English</a></p>
-<p>AI opisuje wynik analizy dla osoby, która zatwierdza zmianę uprawnień. Działa <strong>tylko na żądanie</strong> — nic nie uruchamia się codziennie ani automatycznie, więc nie ma kosztu, gdy nikt nie czyta opisu. Propozycja ról nadal powstaje bez AI (z logów, sprawdzalnie); AI ją tylko opisuje.</p>
+<p>AI opisuje wynik analizy dla osoby, która zatwierdza zmianę uprawnień. Działa <strong>tylko na żądanie</strong> — nic nie uruchamia się codziennie ani automatycznie. Propozycja ról powstaje bez AI (z logów, sprawdzalnie); AI ją tylko opisuje. Odpowiedź modelu to tekst do przeczytania: niczego nie zmienia w uprawnieniach ani plikach.</p>
 <h2 id="jak-użyć">Jak użyć</h2>
-<ul>
-<li>GUI: w raporcie zakładki <strong>Analiza</strong> przycisk „Opis AI” — w przygotowaniu (kolejny etap); dziś terminal.</li>
-<li>Terminal: <code>permission-analyzer analyze explain --project-id pr-dev-wiftest-01 [--proposal plik] [--output plik]</code>.</li>
-</ul>
-<p>Narzędzie bierze propozycję (<code>proposal.json</code>) z repozytorium wyników codziennej analizy, z <code>--proposal</code> albo z lokalnej analizy i zapisuje opis w <code>ai-explain.md</code> w folderze analizy. Opis zawiera:</p>
 <ol>
-<li>co robią poszczególne konta (z użytych uprawnień i liczby użyć);</li>
-<li>ryzyko: za szerokie role, wrażliwe uprawnienia (np. <code>setIamPolicy</code>, <code>actAs</code>, klucze kont, sekrety, KMS);</li>
-<li>ocenę zalecenia: czego może zabraknąć, na co uważać przed odebraniem ról (z pewnością i liczbą dni nagrywania);</li>
-<li>znaczenie odmów (brakująca rola czy blokada);</li>
-<li>konta bez ruchu.</li>
+<li><strong>Ustawienia → Opis AI</strong>: wybierz dostawcę, uzupełnij jego pola, kliknij „Sprawdź połączenie” (jedno krótkie zdanie testowe, bez danych z analizy) i „Zapisz”.</li>
+<li><strong>Analiza → raport → „Opis AI”</strong>: CloudTools pokazuje, co i dokąd zostanie wysłane; po potwierdzeniu opis pojawia się pod raportem, z datą, dostawcą i modelem. Zostaje po ponownym otwarciu raportu. „Odśwież opis” tworzy nowy.</li>
+<li>Po nowej analizie stary opis jest oznaczony jako nieaktualny.</li>
 </ol>
-<h2 id="co-jest-wysyłane-do-modelu">Co jest wysyłane do modelu</h2>
-<p>Tylko zestawienie z propozycji — <strong>bez surowych logów</strong>: konta, użyte uprawnienia z liczbą użyć, odmowy, obecne role z poziomem (zasób, projekt, folder, organizacja), zalecane role, konta bez ruchu, pewność. Domyślnie (<code>ai.anonymize: true</code>) adresy kont są zamieniane na znaczniki <code>konto-1</code>, <code>konto-2</code> … (rodzaj konta, np. <code>serviceAccount:</code>, zostaje), a w odpowiedzi narzędzie wstawia adresy z powrotem. Przy dostawcy zewnętrznym (<code>openai</code>, <code>anthropic</code>) narzędzie przed wysłaniem ostrzega, że dane wychodzą poza organizację.</p>
-<h2 id="konfiguracja-ai">Konfiguracja (<code>ai</code>)</h2>
-<p>Polecenie pokazuje fragment <code>modules/permission-analyzer.json</code> (sekcja <code>ai</code>) do Pull Requestu w repozytorium konfiguracji CloudTools (moduł nie zapisuje konfiguracji):</p>
-<pre><code class="language-bash">cloudtools permission-analyzer config ai --provider vertex --model gemini-2.5-pro --vertex-project pr-prod-ai-01 --vertex-location europe-west4
-cloudtools permission-analyzer config ai --provider anthropic --model claude-sonnet-4-5 --api-key-secret https://kv-firma.vault.azure.net/secrets/pa-ai-key
-cloudtools permission-analyzer config ai --provider local --model llama3.1 --endpoint http://localhost:11434/v1
-cloudtools permission-analyzer config ai --provider none          # wyłączenie
-</code></pre>
-<p>Bieżące ustawienia: <code>cloudtools permission-analyzer config show --section ai</code>.</p>
+<p>Terminal: <code>cloudtools permission-analyzer analyze explain --project-id pr-dev-xyz-01 [--proposal plik] [--output plik]</code>. Wysyłkę poza komputer i firmę polecenie potwierdza pytaniem, a w skrypcie opcją <code>--confirm-external &lt;host&gt;</code>, np. <code>--confirm-external api.anthropic.com</code>.</p>
+<p>Opis jest zapisywany <strong>tylko na tym komputerze</strong>, w <code>ai-explain.md</code> w folderze analizy. Nie trafia do repozytorium wyników („Zapisz w repozytorium wyników”, <code>analyze publish</code>), wniosku ani Pull Requestu — także zapisany pod inną nazwą.</p>
+<h2 id="co-i-dokąd-wychodzi">Co i dokąd wychodzi</h2>
+<p>Wysyłane jest zestawienie z propozycji, <strong>nie surowe logi</strong>: konta, użyte uprawnienia z liczbą użyć, odmowy, obecne i zalecane role, nazwy zasobów i projektów, konta bez ruchu, pewność.</p>
 <table>
 <thead>
 <tr>
 <th>Dostawca</th>
-<th>Ustawienia</th>
+<th>Dokąd idą dane</th>
 <th>Logowanie</th>
+<th>Zgoda przed wysłaniem</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>vertex</code> — Vertex AI w Waszym GCP (Gemini albo Claude)</td>
-<td><code>ai.model</code> (np. <code>gemini-2.5-pro</code>, <code>claude-sonnet-4-5</code>), <code>ai.vertex_project</code>, <code>ai.vertex_location</code> (domyślnie <code>global</code>)</td>
-<td>konto GCP (ADC, w pipeline'ie federacja) — bez kluczy; dane zostają w Waszym GCP</td>
+<td>Vertex AI</td>
+<td>Vertex AI w Waszym projekcie GCP (<code>ai.vertex_project</code>), w wybranym regionie</td>
+<td>sesja Google osoby, bez kluczy API</td>
+<td>informacja o projekcie</td>
 </tr>
 <tr>
-<td><code>openai</code></td>
-<td><code>ai.model</code> (np. <code>gpt-4.1</code>), opcjonalnie <code>ai.endpoint</code></td>
-<td>klucz API z Azure Key Vault (<code>ai.api_key_secret</code>)</td>
+<td>Anthropic</td>
+<td>poza firmę, do <code>api.anthropic.com</code></td>
+<td>klucz API</td>
+<td><strong>ostrzeżenie i potwierdzenie</strong></td>
 </tr>
 <tr>
-<td><code>anthropic</code></td>
-<td><code>ai.model</code> (np. <code>claude-sonnet-4-5</code>)</td>
-<td>klucz API z Azure Key Vault (<code>ai.api_key_secret</code>)</td>
+<td>OpenAI (ChatGPT)</td>
+<td>poza firmę, do <code>api.openai.com</code></td>
+<td>klucz API platformy OpenAI (abonament ChatGPT to nie jest klucz API)</td>
+<td><strong>ostrzeżenie i potwierdzenie</strong></td>
 </tr>
 <tr>
-<td><code>local</code> — model lokalny (Ollama, LM Studio)</td>
-<td><code>ai.model</code> (np. <code>llama3.1</code>), <code>ai.endpoint</code> (np. <code>http://localhost:11434/v1</code>, <code>http://localhost:1234/v1</code>)</td>
-<td>bez klucza; dane nie wychodzą z komputera</td>
+<td>Model lokalny, adres <code>localhost</code>, <code>127.0.0.1</code> albo <code>::1</code></td>
+<td>nie opuszczają komputera (z pominięciem systemowego proxy)</td>
+<td>bez klucza</td>
+<td>informacja</td>
+</tr>
+<tr>
+<td>Model lokalny, inny adres albo model Ollama z końcówką <code>cloud</code></td>
+<td>na inny komputer albo do chmury Ollama</td>
+<td>bez klucza (opcjonalny)</td>
+<td><strong>ostrzeżenie i potwierdzenie</strong></td>
 </tr>
 </tbody>
 </table>
-<pre><code class="language-yaml">ai:
-  provider: vertex
-  model: gemini-2.5-pro
-  vertex_project: pr-prod-ai-01
-  vertex_location: europe-west4
-  anonymize: true
+<p>Domyślnie (<code>ai.anonymize: true</code>) adresy kont są przed wysłaniem zamieniane na znaczniki <code>konto-1</code>, <code>konto-2</code> …, a w odpowiedzi CloudTools wstawia je z powrotem. Rodzaj konta (np. <code>serviceAccount:</code>), ID projektów, nazwy zasobów i ról zostają bez zmian.</p>
+<h2 id="ustawienia">Ustawienia</h2>
+<p>O tym, czy dane mogą wyjść poza firmę, decyduje konfiguracja centralna. Strona „Opis AI” zapisuje wybór na komputerze tylko wtedy, gdy każde zmieniane pole jest w <code>local_allowed</code> pliku <code>modules/permission-analyzer.json</code> (np. <code>"ai"</code> albo <code>"ai.model"</code>). W przeciwnym razie niczego nie zapisuje i pokazuje gotowy fragment do Pull Requestu w repozytorium konfiguracji.</p>
+<table>
+<thead>
+<tr>
+<th>Dostawca</th>
+<th>Pola</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vertex</code></td>
+<td><code>ai.vertex_project</code>, <code>ai.vertex_location</code> (<code>global</code>, <code>eu</code>, <code>us</code> albo region, np. <code>europe-west4</code>), <code>ai.model</code></td>
+</tr>
+<tr>
+<td><code>anthropic</code>, <code>openai</code></td>
+<td><code>ai.model</code>, opcjonalnie <code>ai.api_key_secret</code> (adres sekretu w Azure Key Vault)</td>
+</tr>
+<tr>
+<td><code>local</code></td>
+<td><code>ai.endpoint</code>, <code>ai.model</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-json">{
+  &quot;ai&quot;: {
+    &quot;provider&quot;: &quot;vertex&quot;,
+    &quot;model&quot;: &quot;gemini-3.8-flash&quot;,
+    &quot;vertex_project&quot;: &quot;pr-prod-ai-01&quot;,
+    &quot;vertex_location&quot;: &quot;eu&quot;
+  }
+}
 </code></pre>
-<pre><code class="language-yaml">ai:
-  provider: anthropic
-  model: claude-sonnet-4-5
-  api_key_secret: https://kv-firma.vault.azure.net/secrets/pa-ai-key
+<p>Przykłady modeli (stan na 2026-12-26; można wpisać każdy inny): Vertex AI — <code>gemini-3.8-flash</code>, <code>gemini-4-argon</code>, <code>claude-sonnet-5-6</code>; Anthropic — <code>claude-sonnet-5-6</code>, <code>claude-haiku-5-5</code>; OpenAI — <code>gpt-6.2-sol</code>. Dostawcy wycofują modele: komunikat „Model … nie jest dostępny” oznacza zwykle, że trzeba wpisać nowszy. Modele Gemini 2.5 są już wycofane z Vertex AI.</p>
+<p>Modele Claude w Vertex AI: nowsze niż Sonnet 4.6 działają tylko w <code>global</code>, <code>eu</code> i <code>us</code>, nie w pojedynczych regionach. Każdy model Claude trzeba najpierw włączyć w Model Garden projektu; Opus 5.6 wymaga też zgody na udostępnianie danych dostawcy.</p>
+<p>Pozostałe: <code>ai.max_tokens</code> (domyślnie 16000 — modele rozumujące liczą do tego także „myślenie”) i <code>ai.timeout_seconds</code> (180). Fragment da też polecenie <code>cloudtools permission-analyzer config ai --provider … --model …</code>. Wszystkie opcje: <a href="configuration-reference.html">Polski</a>.</p>
+<h2 id="klucz-api-anthropic-openai">Klucz API (Anthropic, OpenAI)</h2>
+<p>Klucza nie wpisuje się w CloudTools: nie ma go w GUI, konfiguracji, wynikach ani komunikatach błędów. Strona pokazuje tylko, czy jest i skąd.</p>
+<ul>
+<li><strong>Azure Key Vault</strong> (zalecane): zapisz klucz jako sekret, a jego adres podaj w <code>ai.api_key_secret</code>. Odczyt Twoją sesją <code>az login</code>.</li>
+<li><strong>Zmienna środowiskowa</strong> <code>CLOUDTOOLS_AI_API_KEY</code> (działa też dawna <code>PA_AI_API_KEY</code>), gdy adres sekretu jest pusty. Ustaw ją w terminalu, z którego uruchamiasz <code>cloudtools gui</code>.</li>
+</ul>
+<h2 id="model-lokalny">Model lokalny</h2>
+<p>Serwer musi działać, zanim klikniesz „Sprawdź połączenie”. Po sprawdzeniu strona pokazuje listę jego modeli.</p>
+<p><strong>LM Studio</strong> (<code>http://localhost:1234/v1</code>): pobierz model, ustaw <strong>Context Length</strong> przy jego ładowaniu i uruchom serwer w zakładce Developer. W terminalu:</p>
+<pre><code class="language-bash">lms load &lt;model&gt; --context-length 32768
+lms server start
 </code></pre>
-<p>Klucze API (<code>openai</code>, <code>anthropic</code>) są wyłącznie w Azure Key Vault: narzędzie czyta sekret przez <code>az keyvault secret show</code> (Twoje <code>az login</code>, w pipeline'ie federacja). Gdy <code>ai.api_key_secret</code> jest puste, narzędzie szuka zmiennej <code>PA_AI_API_KEY</code> (np. zmienna pipeline'u połączona z Key Vault). Klucza nie zapisuje się w pliku konfiguracji ani w repozytorium.</p>
-<p>Pozostałe: <code>ai.max_tokens</code> (domyślnie 4000), <code>ai.timeout_seconds</code> (180). Wszystkie opcje: <a href="configuration-reference.html">Polski</a>.</p>
+<p><strong>Ollama</strong> (<code>http://localhost:11434/v1</code>):</p>
+<pre><code class="language-bash">ollama pull llama3.1
+OLLAMA_CONTEXT_LENGTH=32768 ollama serve
+</code></pre>
+<p>Na Windows (PowerShell): <code>$env:OLLAMA_CONTEXT_LENGTH = "32768"; ollama serve</code>. Gdy Ollama działa już jako aplikacja, najpierw ją zamknij.</p>
+<p><strong>Okno kontekstu</strong> musi pomieścić zestawienie i odpowiedź; ich wielkość widać przed wysłaniem. Ollama na wielu komputerach ma domyślnie 4096 tokenów i <strong>obcina dłuższe dane bez błędu</strong> — CloudTools porównuje, ile danych policzył serwer, i ostrzega pod raportem, gdy było ich dużo mniej, niż wysłano. LM Studio odrzuca wtedy zapytanie.</p>
 <h2 id="wymagane-uprawnienia">Wymagane uprawnienia</h2>
+<p>„Gotowość” pokazuje je tylko dla wybranego dostawcy; ich brak nie blokuje analizy.</p>
 <table>
 <thead>
 <tr>
 <th>Kto</th>
 <th>Gdzie</th>
 <th>Uprawnienie / rola</th>
-<th>Po co</th>
+<th>Kiedy</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Ty albo konto pipeline'u</td>
+<td>Ty</td>
 <td>projekt <code>ai.vertex_project</code></td>
-<td><code>roles/aiplatform.user</code>; API <code>aiplatform.googleapis.com</code> włączone (narzędzie go nie włącza)</td>
+<td><code>roles/aiplatform.user</code>; API <code>aiplatform.googleapis.com</code> włączone (CloudTools go nie włącza)</td>
 <td><code>vertex</code></td>
 </tr>
 <tr>
-<td>Ty albo konto pipeline'u</td>
-<td>Key Vault z sekretem</td>
-<td><strong>Key Vault Secrets User</strong> (RBAC) albo polityka dostępu „get” na sekretach</td>
-<td><code>openai</code>, <code>anthropic</code></td>
-</tr>
-<tr>
 <td>Ty</td>
-<td>repozytorium wyników</td>
-<td><strong>Read</strong></td>
-<td>odczyt propozycji</td>
+<td>sekret w Key Vault</td>
+<td><strong>Key Vault Secrets User</strong></td>
+<td><code>openai</code>, <code>anthropic</code> z <code>ai.api_key_secret</code></td>
 </tr>
 </tbody>
 </table>
-<p>Koszt: każde uruchomienie to jedno zapytanie u dostawcy (dla <code>local</code> — brak kosztu u dostawcy).</p>
+<p>Skrypty administratora: <code>cloudtools ready permission-analyzer --script gcp</code> ze zmienną <code>CT_AI_MEMBER</code> (np. <code>group:zespol@firma.pl</code>) albo <code>--script azure</code> z <code>CT_AI_OBJECT_ID</code> (Object ID osoby albo grupy).</p>
+<p>Koszt: jedno zapytanie u dostawcy na każdy opis i jedno krótkie na „Sprawdź połączenie”.</p>
 </article>
 <footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
 </div>

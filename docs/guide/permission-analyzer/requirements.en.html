@@ -402,6 +402,15 @@ folders in <code>iam_repositories.folders</code>; <code>ado-project</code> — A
 </tr>
 <tr>
 <td>person running it</td>
+<td>azure</td>
+<td>key-vault-secret</td>
+<td><code>Key Vault Secrets User</code></td>
+<td>role</td>
+<td>lab, pipeline</td>
+<td>cli:analyze explain</td>
+</tr>
+<tr>
+<td>person running it</td>
 <td>gcp</td>
 <td>bucket</td>
 <td><code>roles/storage.legacyBucketReader</code></td>
@@ -476,10 +485,19 @@ folders in <code>iam_repositories.folders</code>; <code>ado-project</code> — A
 <td>person running it</td>
 <td>gcp</td>
 <td>project:vertex</td>
+<td><code>aiplatform.googleapis.com</code></td>
+<td>api</td>
+<td>lab, pipeline</td>
+<td>cli:analyze explain</td>
+</tr>
+<tr>
+<td>person running it</td>
+<td>gcp</td>
+<td>project:vertex</td>
 <td><code>roles/aiplatform.user</code></td>
 <td>role</td>
-<td>lab</td>
-<td>cli:analyze explain</td>
+<td>lab, pipeline</td>
+<td>cli:analyze explain, GUI: Opis AI, Sprawdź połączenie</td>
 </tr>
 <tr>
 <td>pa-gcp (<code>permission-analyzer-gcp-executor</code>)</td>
@@ -720,8 +738,8 @@ folders in <code>iam_repositories.folders</code>; <code>ado-project</code> — A
 <pre><code class="language-bash">cloudtools ready permission-analyzer                     # what is there, what is missing
 cloudtools ready --script gcp --out gcp.sh &amp;&amp; bash gcp.sh # GCP admin: account, roles, federation (create-only)
 </code></pre>
-<p>Logs in all projects (instead of per project via <code>-iam</code>) and Vertex AI for the AI description are not in the script —
-gcloud commands below.</p>
+<p>Logs in all projects (instead of per project via <code>-iam</code>) are not in the script — gcloud commands below. The AI description
+role is in the script when <code>ai.provider</code> is <code>vertex</code>; the <code>CT_AI_MEMBER</code> variable (e.g. <code>group:team@company.com</code>) says who gets it.</p>
 <h3 id="the-same-roles-with-gcloud-commands">The same roles with gcloud commands</h3>
 <p>The <code>pa-gcp</code> account (pipeline mode) or your account (lab mode — then <code>MEMBER=user:you@firma.pl</code>):</p>
 <pre><code class="language-bash">ORG_ID=123456789012

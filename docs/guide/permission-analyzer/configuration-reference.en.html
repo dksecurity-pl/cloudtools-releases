@@ -811,7 +811,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>ai</code></td>
 <td></td>
-<td>AI description of analysis results — on demand only (analyze explain; in the GUI — coming later), never automatically. The proposal summary is sent, not raw logs.</td>
+<td>AI description of analysis results — on demand only (“AI description” in the Analysis report, analyze explain), never automatically. The proposal summary is sent, not raw logs; the description stays on the computer.</td>
 <td></td>
 </tr>
 <tr>
@@ -823,7 +823,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>ai.model</code></td>
 <td><code>null</code></td>
-<td>Model, e.g. gemini-2.5-pro, claude-sonnet-4-5 (vertex), gpt-4.1 (openai), llama3.1 (local).</td>
+<td>Model, e.g. gemini-3.8-flash, claude-sonnet-5-6 (vertex), claude-sonnet-5-6 (anthropic), gpt-6.2-sol (openai), llama3.1 (local).</td>
 <td></td>
 </tr>
 <tr>
@@ -835,7 +835,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>ai.vertex_location</code></td>
 <td><code>global</code></td>
-<td>vertex: region, e.g. global or europe-west4.</td>
+<td>vertex: global, multi-region eu or us, or a region, e.g. europe-west4. Claude models newer than Sonnet 4.6 are served only in global, eu and us.</td>
 <td><code>global</code></td>
 </tr>
 <tr>
@@ -847,7 +847,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <tr>
 <td><code>ai.api_key_secret</code></td>
 <td><code>null</code></td>
-<td>openai / anthropic: address of the API key secret in Azure Key Vault, e.g. https://kv-firma.vault.azure.net/secrets/pa-ai-key — read with az login (federation in the pipeline); needs “Key Vault Secrets User”. Empty — the PA_AI_API_KEY variable.</td>
+<td>openai / anthropic: address of the API key secret in Azure Key Vault, e.g. https://kv-firma.vault.azure.net/secrets/pa-ai-key — read with az login (federation in the pipeline); needs “Key Vault Secrets User”. Empty — the CLOUDTOOLS_AI_API_KEY variable.</td>
 <td></td>
 </tr>
 <tr>
@@ -858,9 +858,9 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 </tr>
 <tr>
 <td><code>ai.max_tokens</code></td>
-<td><code>4000</code></td>
-<td>Longest model answer (tokens).</td>
-<td><code>4000</code></td>
+<td><code>16000</code></td>
+<td>Longest model answer (tokens); for reasoning models it includes the reasoning.</td>
+<td><code>16000</code></td>
 </tr>
 <tr>
 <td><code>ai.timeout_seconds</code></td>

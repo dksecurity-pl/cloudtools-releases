@@ -4011,6 +4011,38 @@
       "part": "permission-analyzer",
       "version": "0.2.0b38",
       "yanked": false
+    },
+    {
+      "file": "cloudtools_permission_analyzer-0.2.0b39-cp312-cp312-manylinux_2_35_x86_64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/permission-analyzer-v0.2.0b39/cloudtools_permission_analyzer-0.2.0b39-cp312-cp312-manylinux_2_35_x86_64.whl",
+      "sha256": "e0ef2f9807fddb33b16099936cc2835bdaa53404bfd5c4a6d342254c97396cc8",
+      "part": "permission-analyzer",
+      "version": "0.2.0b39",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools_permission_analyzer-0.2.0b39-cp312-cp312-macosx_11_0_arm64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/permission-analyzer-v0.2.0b39/cloudtools_permission_analyzer-0.2.0b39-cp312-cp312-macosx_11_0_arm64.whl",
+      "sha256": "709f64ec3dfde41c00b7ba2d94b8a41b968f560f6916310aad16e859939fc93d",
+      "part": "permission-analyzer",
+      "version": "0.2.0b39",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools_permission_analyzer-0.2.0b39-cp312-cp312-win_arm64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/permission-analyzer-v0.2.0b39/cloudtools_permission_analyzer-0.2.0b39-cp312-cp312-win_arm64.whl",
+      "sha256": "16ee5647d02e7c3cb9446d0d32f15427f80c03ede8d1ade61c79e0cab10b3eef",
+      "part": "permission-analyzer",
+      "version": "0.2.0b39",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools_permission_analyzer-0.2.0b39-cp312-cp312-win_amd64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/permission-analyzer-v0.2.0b39/cloudtools_permission_analyzer-0.2.0b39-cp312-cp312-win_amd64.whl",
+      "sha256": "5c8c65080a86c2568c1fb6cbfe7223ea93865b59465d5a9f3263299956d9597e",
+      "part": "permission-analyzer",
+      "version": "0.2.0b39",
+      "yanked": false
     }
   ]
 }
