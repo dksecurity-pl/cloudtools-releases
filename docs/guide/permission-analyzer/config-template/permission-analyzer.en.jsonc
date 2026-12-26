@@ -404,7 +404,7 @@
     "provider": "none",
     // Model, e.g. gemini-3.8-flash, claude-sonnet-5-6 (vertex), claude-sonnet-5-6 (anthropic), gpt-6.2-sol (openai), llama3.1 (local).
     "model": null,
-    // vertex: GCP project with Vertex AI enabled (you enable the API); the account needs roles/aiplatform.user.
+    // vertex: GCP project with the Agent Platform API, formerly Vertex AI API, enabled (you enable it); the account needs roles/aiplatform.user.
     "vertex_project": null,
     // vertex: global, multi-region eu or us, or a region, e.g. europe-west4. Claude models newer than Sonnet 4.6 are served only in global, eu and us.
     // e.g. global
