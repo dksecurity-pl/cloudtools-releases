@@ -77,8 +77,8 @@ tylko poza CloudTools (praca deweloperska). Wersję, licencję, diagnostykę, GU
 <td>poprawia albo usuwa jeden wpis folderu roboczego (tabela „Obecne uprawnienia” w GUI)</td>
 </tr>
 <tr>
-<td><code>iam validate DIR [-f text|json] [--check-modules] [--refresh-modules]</code></td>
-<td>walidacja (kody); <code>--check-modules</code> sprawdza też repozytoria i tagi modułów Terraform; <code>--refresh-modules</code> najpierw zapisuje w plikach narzędzia adresy modułów z konfiguracji</td>
+<td><code>iam validate DIR [-f text|json] [--check-modules] [--refresh-modules] [--check-resources]</code></td>
+<td>walidacja (kody); <code>--check-modules</code> sprawdza też repozytoria i tagi modułów Terraform; <code>--refresh-modules</code> najpierw zapisuje w plikach narzędzia adresy modułów z konfiguracji; <code>--check-resources</code> sprawdza zasoby z <code>resource-bindings/</code> i uprawnienia konta pipeline'u do nich</td>
 </tr>
 <tr>
 <td><code>iam pull --project-id ID [--env ENV] · iam projects [--repo WZORZEC]</code></td>

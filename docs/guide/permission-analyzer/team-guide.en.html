@@ -91,14 +91,14 @@ cloudtools gui
 </ol>
 <p>Click <strong>"Run"</strong>.
 4. <strong>Revoke</strong> — optional; if you revoke nothing, go to the next step.</p>
-<p>Steps 3 and 4 show the <strong>“Current permissions”</strong> table: roles on the project and resources, denials and delegations from the working folder. <strong>“Edit”</strong> fixes the accounts, roles or exceptions of an entry (e.g. a typo in an account), <strong>“Remove”</strong> deletes the whole entry. The change reaches the repository only through steps 6–8.
+<p>Steps 3 and 4 show the <strong>“Current permissions”</strong> table: roles on the project and resources, denials and delegations from the working folder. <strong>“Edit”</strong> fixes the accounts, roles or exceptions of an entry (e.g. a typo in an account), <strong>“Remove”</strong> deletes the whole entry. The change reaches the repository only through steps 6–8. Entry state: “not sent” → “in the PR, waiting for merge” → “in the repository” (refreshes by itself after the PR is merged; check the apply result in the pipeline).
 5. <strong>Deny exceptions</strong> — exceptions for the whole project (<code>project.json</code>), optional.
-6. <strong>Check</strong> — folder validation (including whether the Terraform module repositories and tags exist); errors name the field.
+6. <strong>Check</strong> — folder validation (including whether the Terraform module repositories and tags exist, the resources you grant roles on exist, and the pipeline account has permissions to them); errors name the field.
 7. <strong>Preview</strong> — the files and lines that go to the repository (writes nothing).
 8. <strong>Send PR</strong> — the tool creates a branch and a pull request; the GUI asks for confirmation and first checks the module's readiness (missing → the list of requirements, as in Management → Readiness).
 9. <strong>Merge the PR</strong> — an approver from <code>sg-pa-platform-approvers</code> approves the PR; after merging, the <code>-iam</code> pipeline grants the permissions in GCP. The pipeline failed (e.g. the account does not exist)? <strong>“Pull and fix”</strong> → “Current permissions” table → “Edit” → steps 6–8.</p>
 <p>The <strong>"Terraform"</strong> step refreshes the tool's Terraform files and runs <code>terraform plan</code> with your account (local mode only, without <code>backend.tf</code>).
-<strong>“Settings: Terraform modules”</strong> (menu, no project needed) — choose or create a folder, tick modules from the list with descriptions and “Generate modules”
+<strong>“Settings” → “Terraform modules”</strong> (menu, no project needed) — choose or create a folder, tick modules from the list with descriptions and “Generate modules”
 (terraform-modules.en.md).</p>
 <h3 id="roles-on-resources-and-on-a-gcp-folder">Roles on resources and on a GCP folder</h3>
 <ul>

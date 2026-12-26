@@ -88,14 +88,14 @@ cloudtools gui
 </ol>
 <p>Kliknij <strong>„Uruchom”</strong>.
 4. <strong>Odbierz</strong> — opcjonalnie; jeśli nic nie odbierasz, przejdź do następnego kroku.</p>
-<p>Kroki 3 i 4 pokazują tabelę <strong>„Obecne uprawnienia”</strong>: role na projekcie i zasobach, blokady i delegacje z folderu roboczego. <strong>„Edytuj”</strong> poprawia konta, role albo wyjątki wpisu (np. literówkę w koncie), <strong>„Usuń”</strong> usuwa cały wpis. Do repozytorium zmiana trafia dopiero krokami 6–8.
+<p>Kroki 3 i 4 pokazują tabelę <strong>„Obecne uprawnienia”</strong>: role na projekcie i zasobach, blokady i delegacje z folderu roboczego. <strong>„Edytuj”</strong> poprawia konta, role albo wyjątki wpisu (np. literówkę w koncie), <strong>„Usuń”</strong> usuwa cały wpis. Do repozytorium zmiana trafia dopiero krokami 6–8. Stan wpisu: „niewysłane” → „w PR, czeka na scalenie” → „w repozytorium” (odświeża się sam po scaleniu PR; wynik apply sprawdź w pipeline).
 5. <strong>Wyjątki od blokad</strong> — wyjątki całego projektu (<code>project.json</code>), opcjonalnie.
-6. <strong>Sprawdź</strong> — walidacja folderu (także czy istnieją repozytoria i tagi modułów Terraform); błędy są opisane z nazwą pola.
+6. <strong>Sprawdź</strong> — walidacja folderu (także czy istnieją repozytoria i tagi modułów Terraform, zasoby, na których nadajesz role, i uprawnienia konta pipeline'u do nich); błędy są opisane z nazwą pola.
 7. <strong>Podgląd zmian</strong> — lista plików i linii, które trafią do repozytorium (nic nie zapisuje).
 8. <strong>Wyślij PR</strong> — narzędzie tworzy gałąź i Pull Request; GUI prosi o potwierdzenie i wcześniej sprawdza gotowość modułu (brak → lista wymagań, jak Zarządzanie → Gotowość).
 9. <strong>Scal PR</strong> — zatwierdzający z grupy <code>sg-pa-platform-approvers</code> akceptuje PR; po scaleniu pipeline <code>-iam</code> nadaje uprawnienia w GCP. Pipeline skończył się błędem (np. konto nie istnieje)? <strong>„Pobierz i popraw”</strong> → tabela „Obecne uprawnienia” → „Edytuj” → kroki 6–8.</p>
 <p>Krok <strong>„Terraform”</strong> odświeża pliki Terraform narzędzia i robi <code>terraform plan</code> Twoim kontem (tylko tryb lokalny, bez <code>backend.tf</code>).
-<strong>„Ustawienia: moduły Terraform”</strong> (menu, bez wybierania projektu) — wybór albo utworzenie folderu, zaznaczenie modułów z listy z opisami i „Generuj moduły”
+<strong>„Ustawienia” → „Moduły Terraform”</strong> (menu, bez wybierania projektu) — wybór albo utworzenie folderu, zaznaczenie modułów z listy z opisami i „Generuj moduły”
 (terraform-modules.md).</p>
 <h3 id="role-na-zasobach-i-na-folderze-gcp">Role na zasobach i na folderze GCP</h3>
 <ul>

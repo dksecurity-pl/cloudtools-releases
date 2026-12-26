@@ -77,8 +77,8 @@ CloudTools (development). Version, license, diagnostics, GUI and readiness are i
 <td>fixes or removes one entry of the working folder (“Current permissions” table in the GUI)</td>
 </tr>
 <tr>
-<td><code>iam validate DIR [-f text|json] [--check-modules] [--refresh-modules]</code></td>
-<td>validation (codes); <code>--check-modules</code> also verifies the Terraform module repositories and tags; <code>--refresh-modules</code> first writes the configured module addresses to the tool's files</td>
+<td><code>iam validate DIR [-f text|json] [--check-modules] [--refresh-modules] [--check-resources]</code></td>
+<td>validation (codes); <code>--check-modules</code> also verifies the Terraform module repositories and tags; <code>--refresh-modules</code> first writes the configured module addresses to the tool's files; <code>--check-resources</code> verifies the resources from <code>resource-bindings/</code> and the pipeline account's permissions to them</td>
 </tr>
 <tr>
 <td><code>iam pull --project-id ID [--env ENV] · iam projects [--repo WZORZEC]</code></td>
