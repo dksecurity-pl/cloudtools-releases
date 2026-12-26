@@ -3081,6 +3081,38 @@
       "part": "cloudtools-gcp",
       "version": "0.1.6",
       "yanked": false
+    },
+    {
+      "file": "cloudtools_gcp-0.1.7-cp312-cp312-manylinux_2_35_x86_64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/cloudtools-gcp-v0.1.7/cloudtools_gcp-0.1.7-cp312-cp312-manylinux_2_35_x86_64.whl",
+      "sha256": "23f69f0d87c6e03ed40b01e755a980602cd1609e81605a92b83ef9fb9ddfc67d",
+      "part": "cloudtools-gcp",
+      "version": "0.1.7",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools_gcp-0.1.7-cp312-cp312-macosx_11_0_arm64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/cloudtools-gcp-v0.1.7/cloudtools_gcp-0.1.7-cp312-cp312-macosx_11_0_arm64.whl",
+      "sha256": "1af1d07160834f1287b1742b4122f2b24bb6b2d3bf3a32316f823c591344d3a3",
+      "part": "cloudtools-gcp",
+      "version": "0.1.7",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools_gcp-0.1.7-cp312-cp312-win_arm64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/cloudtools-gcp-v0.1.7/cloudtools_gcp-0.1.7-cp312-cp312-win_arm64.whl",
+      "sha256": "b6268c3e3d9eaf0bc720dc31e726bd5b7468c84c3043f52fb1c38cab81a119a1",
+      "part": "cloudtools-gcp",
+      "version": "0.1.7",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools_gcp-0.1.7-cp312-cp312-win_amd64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/cloudtools-gcp-v0.1.7/cloudtools_gcp-0.1.7-cp312-cp312-win_amd64.whl",
+      "sha256": "715433e2828e9d145c7a6d4b228e6910a390203dc4bdcd149dfcfa9472b01910",
+      "part": "cloudtools-gcp",
+      "version": "0.1.7",
+      "yanked": false
     }
   ],
   "cloudtools-permission-analyzer": [
