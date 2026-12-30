@@ -306,7 +306,7 @@ github:
 <tr>
 <td><code>github.features.environment_reviewers</code></td>
 <td><code>true</code></td>
-<td>Team / Enterprise</td>
+<td>Enterprise only</td>
 </tr>
 <tr>
 <td><code>github.features.main_ruleset</code></td>
@@ -321,6 +321,7 @@ github:
 </tbody>
 </table>
 <p><code>cloudtools project-vending preflight</code> reads the organization plan and warns when enabled features will not work (e.g. the Free plan with private repositories).</p>
+<p><strong>The Team plan and apply approval.</strong> According to the <a href="https://docs.github.com/actions/reference/deployments-and-environments">GitHub documentation</a>, required Environment reviewers work only in public repositories on the Free, Pro and Team plans. In a private repository on the Team plan apply may therefore start right after the PR is merged. The PR approval is then what stops a change: <code>main_ruleset: true</code> and <code>required_approvals</code> of at least <code>1</code>.</p>
 <h2 id="the-tools-sign-in-to-github">The tool's sign-in to GitHub</h2>
 <p><code>github.auth</code>:</p>
 <table>
@@ -360,6 +361,37 @@ github:
 <li>The workflow in the repository: templates <code>templates/workflows/&lt;gcp|azure&gt;/&lt;type&gt;.yml.j2</code>, result <code>.github/workflows/deploy-&lt;env&gt;.yml</code>.</li>
 <li>It calls the reusable workflow from <code>github.workflow.repository</code> (<code>gcp_path</code> / <code>azure_path</code>, version <code>ref</code>).</li>
 <li>The reusable workflow is developed in the <code>dksecurity-pl/terraform-workflows</code> repository (tags <code>v1</code>, <code>v2</code>, …). A starter copy for new deployments, with commands: <code>bootstrap/github-terraform-workflows/</code> in project-vending.</li>
+</ul>
+<h2 id="runner-and-private-network">Runner and private network</h2>
+<p>The plan and apply jobs run on a GitHub machine (<code>ubuntu-latest</code>) by default. Such a machine connects from the internet, so it cannot reach the state in a storage account with public access turned off (<code>publicNetworkAccess: Disabled</code>) and a private endpoint only. <code>preflight</code> warns about this combination.</p>
+<p><code>github.workflow.runs_on</code> in <code>modules/project-vending.json</code> sets another runner:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>label</td>
+<td><code>"runs_on": "ubuntu-24.04-16core"</code></td>
+</tr>
+<tr>
+<td>list of labels (the runner must have all of them)</td>
+<td><code>"runs_on": ["self-hosted", "linux"]</code></td>
+</tr>
+<tr>
+<td>runner group</td>
+<td><code>"runs_on": {"group": "terraform", "labels": ["linux"]}</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The reusable workflow must have the <code>runs-on</code> input. With an older version the workflow fails with “Invalid input”, so update the reusable workflow and its tag first, then set <code>runs_on</code>. <code>preflight</code> checks this.</li>
+<li>Your own runner is Linux with <code>az</code>, <code>unzip</code> and <code>openssl</code>. It must reach the storage private endpoint and the GitHub, Entra ID, Azure and Google addresses. The runner group must allow the workload repositories.</li>
+<li>An ephemeral runner is best: a permanent one keeps files of earlier jobs, and a Terraform plan may contain secrets.</li>
+<li>The setting applies to new files. In existing repositories add <code>runs-on</code> to the workflow file through a PR.</li>
 </ul>
 <h2 id="no-secrets">No secrets</h2>
 <p>GitHub Actions signs in to Azure and GCP only through OIDC federation (ADR-0010):</p>

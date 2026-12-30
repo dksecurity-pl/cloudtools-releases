@@ -117,7 +117,8 @@
       "repository": "dksecurity-pl/terraform-workflows",
       "ref": "v1",
       "gcp_path": ".github/workflows/deploy-landing-zone-gcp.yml",
-      "azure_path": ".github/workflows/deploy-landing-zone-azure.yml"
+      "azure_path": ".github/workflows/deploy-landing-zone-azure.yml",
+      "runs_on": null
     },
     "gcp_workload_identity_provider": "",
     "plan_secret_name": "PLAN_ENCRYPTION_KEY",

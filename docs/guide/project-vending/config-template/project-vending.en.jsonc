@@ -69,7 +69,7 @@
     "dry_run": false,
     // agent pool for the created pipeline definitions (T30) (values: pool name)
     "agent_queue": "Azure Pipelines",
-    // the poolName parameter in the pipeline file of the deploy-v4 variant (the pool the pipeline runs on; a self-hosted pool must exist in the project and be authorized). None = the default pool of the v4 template. Unlike agent_queue, which is only the default pool stored in the definition's properties (not in the YAML; the YAML wins) (values: agent pool name)
+    // the poolName parameter in the pipeline file of the deploy-v4, deploy-cloudtools and deploy-folder-iam variants (the pool the pipeline runs on; a self-hosted pool must exist in the project and be authorized). Needed when the state storage has a private endpoint only. None = the template's default pool (v4: its own, CloudTools: a Microsoft agent). An older template version does not know the parameter — preflight checks this. Unlike agent_queue, which is only the default pool stored in the definition's properties (not in the YAML; the YAML wins) (values: agent pool name)
     "pool_name": null,
     // pipeline sign-in to GCP: oidc (production, service connection token, no keys) or key (sandbox only: GCP_SA_KEY secret in the variable group, added manually) (values: oidc, key)
     "gcp_auth": "oidc",
@@ -204,7 +204,7 @@
       "reviewers_role": "approvers"
     },
     "features": {
-      // required approvers in the Environment (private repositories: Team / Enterprise plan) (values: true, false)
+      // required approvers in the Environment (private repositories: Enterprise plan only) (values: true, false)
       "environment_reviewers": true,
       // ruleset of the default branch: PR only, no force push (private repositories: Team / Enterprise) (values: true, false)
       "main_ruleset": true,
@@ -219,7 +219,9 @@
       // workflow for GCP projects (values: path)
       "gcp_path": ".github/workflows/deploy-landing-zone-gcp.yml",
       // workflow for Azure subscriptions (values: path)
-      "azure_path": ".github/workflows/deploy-landing-zone-azure.yml"
+      "azure_path": ".github/workflows/deploy-landing-zone-azure.yml",
+      // runner of the plan and apply jobs in new workflow files. Your own runner (Linux) is needed when the state storage has a private endpoint only. Requires a reusable workflow version with the runs-on input — preflight checks this (values: label, list of labels or {group, labels})
+      "runs_on": null
     },
     // WIF provider in GCP for GitHub Actions; per-project: a separate one in each project, given with --gcp-wip. Its attribute condition must accept the workload repositories (checked by preflight); G25 grants the repository roles/iam.workloadIdentityUser on the pipeline account (values: full provider name or per-project)
     "gcp_workload_identity_provider": "",

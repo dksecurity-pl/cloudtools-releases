@@ -69,7 +69,7 @@
     "dry_run": false,
     // pula agentów dla tworzonych definicji pipeline'ów (T30) (wartości: nazwa puli)
     "agent_queue": "Azure Pipelines",
-    // parametr poolName w pliku pipeline'u wariantu deploy-v4 (pula, na której uruchamia się pipeline; pula self-hosted musi istnieć w projekcie i być autoryzowana). Brak = domyślna pula szablonu v4. Inaczej niż agent_queue, które jest tylko domyślną pulą zapisaną we właściwościach definicji (nie w YAML; YAML wygrywa) (wartości: nazwa puli agentów)
+    // parametr poolName w pliku pipeline'u wariantów deploy-v4, deploy-cloudtools i deploy-folder-iam (pula, na której uruchamia się pipeline; pula self-hosted musi istnieć w projekcie i być autoryzowana). Potrzebna, gdy storage state'u ma tylko private endpoint. Brak = domyślna pula szablonu (v4: jego własna, CloudTools: agent Microsoft). Szablon w starszej wersji nie zna parametru — sprawdza to preflight. Inaczej niż agent_queue, które jest tylko domyślną pulą zapisaną we właściwościach definicji (nie w YAML; YAML wygrywa) (wartości: nazwa puli agentów)
     "pool_name": null,
     // logowanie pipeline'u do GCP: oidc (produkcja, token service connection, bez kluczy) albo key (tylko sandbox: sekret GCP_SA_KEY w variable group, dodawany ręcznie) (wartości: oidc, key)
     "gcp_auth": "oidc",
@@ -204,7 +204,7 @@
       "reviewers_role": "approvers"
     },
     "features": {
-      // wymagani akceptujący w Environment (repo prywatne: plan Team / Enterprise) (wartości: true, false)
+      // wymagani akceptujący w Environment (repo prywatne: tylko plan Enterprise) (wartości: true, false)
       "environment_reviewers": true,
       // ruleset gałęzi domyślnej: tylko PR, bez force push (repo prywatne: Team / Enterprise) (wartości: true, false)
       "main_ruleset": true,
@@ -219,7 +219,9 @@
       // workflow dla projektów GCP (wartości: ścieżka)
       "gcp_path": ".github/workflows/deploy-landing-zone-gcp.yml",
       // workflow dla subskrypcji Azure (wartości: ścieżka)
-      "azure_path": ".github/workflows/deploy-landing-zone-azure.yml"
+      "azure_path": ".github/workflows/deploy-landing-zone-azure.yml",
+      // runner jobów plan i apply w nowych plikach workflow. Własny runner (Linux) jest potrzebny, gdy storage state'u ma tylko private endpoint. Wymaga wersji reusable workflow z wejściem runs-on — sprawdza to preflight (wartości: etykieta, lista etykiet albo {group, labels})
+      "runs_on": null
     },
     // provider WIF w GCP dla GitHub Actions; per-project: osobny w każdym projekcie, podawany --gcp-wip (wartości: pełna nazwa providera albo per-project)
     "gcp_workload_identity_provider": "",
