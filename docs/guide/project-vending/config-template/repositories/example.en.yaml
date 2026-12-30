@@ -1,0 +1,114 @@
+# repositories/<name>.yaml — description of an own repository (project-vending). FULL EXAMPLE with every option.
+# The file lives in the configuration repository and changes through a Pull Request. A workstation local file cannot override it.
+# New description: cloudtools project-vending repo new NAME --owner TEAM. Preview: cloudtools project-vending repo plan
+schema_version: 1
+
+# Repository name: any name, identical to the file name (including letter case). The repository is always private.
+name: example
+
+# Platform: github or azure-devops. When missing: from the CloudTools configuration.
+scm: github
+
+# true = the repository already exists and has code: changes in it only through a Pull Request.
+adopt: false
+
+# Teams responsible for everything that has no owner of its own.
+owners: [platform-team]
+
+# Who approves changes: code_owners (default) | environment | both | auto (lab only).
+# environment and both in private GitHub repositories require the Enterprise plan.
+approval: code_owners
+
+state:
+  # azurerm or gcs. When missing: state.backend from modules/project-vending.json.
+  backend: azurerm
+  # Storage account for the state of this repository (for gcs: bucket).
+  storage_account: saexample001
+  bucket: ""
+  # false = storage only for this repository, the container is named after the unit key.
+  # true = shared storage, the container name also includes the repository. Changing this option changes container names.
+  shared: false
+
+network:
+  # private (default) | hosted-private | hosted-static-ip | hosted-internet. Applies to the whole repository.
+  # The last two are exceptions and require reason, approved_by and review_by.
+  profile: private
+  reason: ""
+  approved_by: ""
+  # Review date of the exception, e.g. 2027-06-30.
+  review_by: null
+  # true = separate consent for the exception in the production environment.
+  allow_production: false
+
+gcp:
+  # Project of the units' GCP accounts. Without an entry: pipelines.gcp_folder_project from modules/project-vending.json.
+  project: example-pipelines
+  # Project of the accounts created by an administrator (identity: admin-managed). It must be a different one: the
+  # CloudTools technical account can change the trust of every account in the first project.
+  admin_project: example-admin-pipelines
+
+# true = GitHub push rulesets: only the owning team can push a change in .github/ and in a unit's folder (to any branch).
+# false weakens the separation: a team could run the plan of somebody else's folder from its own branch.
+push_rules: true
+
+# Default pipeline of the units. Put versions in quotes.
+pipeline:
+  variant: terraform
+  params: {terraform_version: "1.9.8"}
+
+# Units: a folder = its own state, pipeline and accounts. The key is permanent, the path can change later.
+units:
+  azure-monitoring:
+    path: azure/monitoring
+    # Clouds the pipeline signs in to: azure, entra, gcp.
+    providers: [azure]
+
+  gcp-network:
+    path: gcp/network
+    providers: [gcp]
+    # Role, code or alias from the naming convention.
+    environment: prod
+    # When missing: the repository owners.
+    owners: [network-team]
+    # Can only be stricter than in the repository.
+    approval: both
+    # Shared code whose change also runs this pipeline.
+    extra_paths: [modules/network]
+    # true = subfolders of other units do not run this pipeline.
+    exclude_nested: true
+    # A different variant or different parameters than in the repository.
+    pipeline:
+      variant: terraform
+      params: {terraform_version: "1.10.0"}
+      # Additional pipelines: a variant and its parameters. E.g. drift: a scheduled plan that reports differences.
+      extra: {drift: {cron: "17 4 * * 1-5"}}
+    # own (default) | admin-managed (an administrator creates the accounts) | existing: {...} (the accounts exist).
+    identity: own
+    # Your own names instead of the derived ones. Give only those that should differ; empty = from the convention.
+    names:
+      container: ""
+      environment: ""
+      plan_environment: ""
+      app_registration: ""
+      plan_app_registration: ""
+      service_account: ""
+      plan_service_account: ""
+      workflow_file: ""
+
+  gcp-network-lab:
+    path: gcp/network/lab
+    providers: [azure, gcp]
+    environment: lab
+    # Existing accounts: client IDs of Entra ID applications and GCP account addresses. Plan and apply need separate ones.
+    identity:
+      existing:
+        azure: 00000000-0000-0000-0000-000000000001
+        azure_plan: 00000000-0000-0000-0000-000000000002
+        gcp: sa-lab-apply@example-project.iam.gserviceaccount.com
+        gcp_plan: sa-lab-plan@example-project.iam.gserviceaccount.com
+
+  policy-checks:
+    path: policy
+    pipeline: {variant: checks}
+    # none = no state container.
+    state: none

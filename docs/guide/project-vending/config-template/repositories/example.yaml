@@ -1,0 +1,114 @@
+# repositories/<nazwa>.yaml — opis repozytorium własnego (project-vending). PEŁNY PRZYKŁAD z każdą opcją.
+# Plik leży w repozytorium konfiguracji i zmienia się go przez Pull Request. Plik lokalny stanowiska go nie nadpisze.
+# Nowy opis: cloudtools project-vending repo new NAZWA --owner ZESPÓŁ. Podgląd: cloudtools project-vending repo plan
+schema_version: 1
+
+# Nazwa repozytorium: dowolna, taka sama jak nazwa pliku (także wielkość liter). Repozytorium jest zawsze prywatne.
+name: example
+
+# Platforma: github albo azure-devops. Bez wpisu: z konfiguracji CloudTools.
+scm: github
+
+# true = repozytorium już istnieje i ma kod: zmiany w nim tylko przez Pull Request.
+adopt: false
+
+# Zespoły odpowiadające za wszystko, co nie ma własnego właściciela.
+owners: [platform-team]
+
+# Kto akceptuje zmiany: code_owners (domyślnie) | environment | both | auto (tylko lab).
+# environment i both w prywatnych repozytoriach GitHub wymagają planu Enterprise.
+approval: code_owners
+
+state:
+  # azurerm albo gcs. Bez wpisu: state.backend z modules/project-vending.json.
+  backend: azurerm
+  # Storage account na state tego repozytorium (przy gcs: bucket).
+  storage_account: saexample001
+  bucket: ""
+  # false = storage tylko dla tego repozytorium, kontener nazywa się jak klucz jednostki.
+  # true = storage wspólny, kontener ma w nazwie także repozytorium. Zmiana tej opcji zmienia nazwy kontenerów.
+  shared: false
+
+network:
+  # private (domyślnie) | hosted-private | hosted-static-ip | hosted-internet. Dotyczy całego repozytorium.
+  # Dwa ostatnie to wyjątki i wymagają pól reason, approved_by i review_by.
+  profile: private
+  reason: ""
+  approved_by: ""
+  # Data przeglądu wyjątku, np. 2027-06-30.
+  review_by: null
+  # true = osobna zgoda na wyjątek w środowisku produkcyjnym.
+  allow_production: false
+
+gcp:
+  # Projekt kont GCP jednostek. Bez wpisu: pipelines.gcp_folder_project z modules/project-vending.json.
+  project: example-pipelines
+  # Projekt kont zakładanych przez administratora (identity: admin-managed). Musi być inny: konto techniczne
+  # CloudTools może zmieniać zaufanie wszystkich kont w pierwszym projekcie.
+  admin_project: example-admin-pipelines
+
+# true = push rulesety w GitHub: zmianę w .github/ i w folderze jednostki wypchnie tylko jej zespół (na każdą gałąź).
+# false osłabia rozdzielenie: zespół mógłby na swojej gałęzi uruchomić plan cudzego folderu.
+push_rules: true
+
+# Domyślny pipeline jednostek. Wersje zapisuj w cudzysłowie.
+pipeline:
+  variant: terraform
+  params: {terraform_version: "1.9.8"}
+
+# Jednostki: folder = własny state, pipeline i konta. Klucz jest stały, ścieżkę można później zmienić.
+units:
+  azure-monitoring:
+    path: azure/monitoring
+    # Chmury, do których loguje się pipeline: azure, entra, gcp.
+    providers: [azure]
+
+  gcp-network:
+    path: gcp/network
+    providers: [gcp]
+    # Rola, skrót albo alias z konwencji nazw.
+    environment: prod
+    # Bez wpisu: właściciele repozytorium.
+    owners: [network-team]
+    # Może być tylko ostrzejsza niż w repozytorium.
+    approval: both
+    # Wspólny kod, którego zmiana też uruchamia ten pipeline.
+    extra_paths: [modules/network]
+    # true = podfoldery innych jednostek nie uruchamiają tego pipeline'u.
+    exclude_nested: true
+    # Inny wariant albo inne parametry niż w repozytorium.
+    pipeline:
+      variant: terraform
+      params: {terraform_version: "1.10.0"}
+      # Dodatkowe pipeline'y: wariant i jego parametry. Np. drift: plan z harmonogramu, który zgłasza rozjazd.
+      extra: {drift: {cron: "17 4 * * 1-5"}}
+    # own (domyślnie) | admin-managed (konta zakłada administrator) | existing: {...} (konta już są).
+    identity: own
+    # Własne nazwy zamiast wyprowadzonych. Podaj tylko te, które mają być inne; puste = z konwencji.
+    names:
+      container: ""
+      environment: ""
+      plan_environment: ""
+      app_registration: ""
+      plan_app_registration: ""
+      service_account: ""
+      plan_service_account: ""
+      workflow_file: ""
+
+  gcp-network-lab:
+    path: gcp/network/lab
+    providers: [azure, gcp]
+    environment: lab
+    # Istniejące konta: client ID aplikacji Entra ID i adresy kont GCP. Plan i apply muszą mieć osobne.
+    identity:
+      existing:
+        azure: 00000000-0000-0000-0000-000000000001
+        azure_plan: 00000000-0000-0000-0000-000000000002
+        gcp: sa-lab-apply@example-project.iam.gserviceaccount.com
+        gcp_plan: sa-lab-plan@example-project.iam.gserviceaccount.com
+
+  policy-checks:
+    path: policy
+    pipeline: {variant: checks}
+    # none = bez kontenera na state.
+    state: none
