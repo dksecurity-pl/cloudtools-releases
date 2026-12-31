@@ -337,8 +337,15 @@ drugiej: uruchom ponownie <code>cloudtools ready --script azure</code>, a skrypt
 dlatego „Gotowość” sprawdza, czy jego gałąź <code>main</code> wymaga akceptacji innej osoby, i przypomina o minionym terminie przeglądu. Profilu nie zmieni plik lokalny, opcja polecenia ani wniosek o workload.</p>
 <p><strong>Storage z private endpointem nigdy nie jest otwierany.</strong> Repozytorium z wyjątkiem dostaje nowy storage. W drugą stronę wystarczy zmienić profil na <code>private</code>: <code>repo apply</code> otworzy Pull Request do landing
 zone i Pull Request z nowymi pipeline'ami. Scal oba krótko po sobie, bo stary runner straci dostęp po apply landing zone.</p>
-<p><strong>Publiczny endpoint w landing zone</strong> trzeba raz włączyć: opublikuj nową wersję modułu <code>storage-account</code>, ustaw <code>landing_zone.public_state_storage: true</code> w <code>modules/platform-foundation.json</code> i wdróż etap 5.
-Pull Request, który otwiera storage albo zmienia jego adresy, zawsze scala człowiek.</p>
+<p><strong>Najpierw przełącznik centralny.</strong> Nowy publiczny storage powstanie tylko przy <code>state.public_access: true</code> w konfiguracji centralnej (ADR-0033). Domyślnie jest wyłączony.
+Kolejność dla jednego odstępstwa:</p>
+<ol>
+<li><strong>Platform foundation → Landing zone → „Dostęp do state'u z internetu”</strong>: włącz i scal Pull Request.</li>
+<li>Raz na landing zone: opublikuj moduł <code>storage-account</code> w wersji z <code>public_access</code> i wdróż etap 5.</li>
+<li>Ustaw profil w repozytorium, uruchom <code>repo apply</code> i scal Pull Request do landing zone.</li>
+<li>Wyłącz przełącznik. To repozytorium działa dalej, także przy kolejnych <code>repo apply</code> i nowych folderach, a następne repozytoria dostają tylko prywatny storage.</li>
+</ol>
+<p>Pull Request, który otwiera storage albo zmienia jego adresy, zawsze scala człowiek. Żeby zamknąć konkretne odstępstwo, ustaw w repozytorium profil <code>private</code>.</p>
 <p><strong>O czym CloudTools ostrzega:</strong></p>
 <ul>
 <li>Azure Policy, która zabrania publicznego endpointu, zatrzymuje pracę przed Pull Requestem;</li>

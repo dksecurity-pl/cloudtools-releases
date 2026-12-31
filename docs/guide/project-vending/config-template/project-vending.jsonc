@@ -277,6 +277,8 @@
   "state": {
     // gdzie trzymany jest state: kontener w storage accountcie albo folder w buckecie GCS; --state-backend, przełącznik w GUI (wartości: azurerm, gcs)
     "backend": "azurerm",
+    // czy może powstać nowy storage na state dostępny z internetu. false = nowe miejsca na state są tylko prywatne; to, co już działa (publiczne storage'e, wyjątki repozytoriów, landing zone bez sieci), zostaje bez zmian. true = repozytorium z profilem hosted-static-ip albo hosted-internet może dostać storage z publicznym endpointem, a landing zone może powstać na agentach dostawcy bez własnej sieci. Działa tylko z repozytorium konfiguracji (najlepiej modules/platform-foundation.json; GUI: Platform foundation → Landing zone) (wartości: true, false)
+    "public_access": false,
     "azurerm": {
       // pola elementu:
       //   name: storage account na state typu repozytorium <klucz> (kontenery <cel>-<typ>), obok state.gcs.buckets.<klucz>; --storage-account

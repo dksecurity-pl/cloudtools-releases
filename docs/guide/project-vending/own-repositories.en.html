@@ -339,8 +339,15 @@ configuration repository, so the readiness page checks whether its <code>main</c
 request cannot change the profile.</p>
 <p><strong>Storage with a private endpoint is never opened.</strong> A repository with an exception gets new storage. The other way, just change the profile to <code>private</code>: <code>repo apply</code> opens a Pull Request to the landing
 zone and a Pull Request with new pipelines. Merge both shortly after each other, because the old runner loses access after the landing zone apply.</p>
-<p><strong>A public endpoint in a landing zone</strong> has to be switched on once: publish the new version of the <code>storage-account</code> module, set <code>landing_zone.public_state_storage: true</code> in
-<code>modules/platform-foundation.json</code> and deploy stage 5. A Pull Request that opens storage or changes its addresses is always merged by a person.</p>
+<p><strong>The central switch comes first.</strong> New public storage is created only with <code>state.public_access: true</code> in the central configuration (ADR-0033). It is off by default.
+The order for one exception:</p>
+<ol>
+<li><strong>Platform foundation → Landing zone → "Internet access to state"</strong>: turn it on and merge the Pull Request.</li>
+<li>Once per landing zone: publish the <code>storage-account</code> module in a version with <code>public_access</code> and deploy stage 5.</li>
+<li>Set the profile in the repository, run <code>repo apply</code> and merge the Pull Request to the landing zone.</li>
+<li>Turn the switch off. This repository keeps working, also with further <code>repo apply</code> runs and new folders, and the next repositories get only private storage.</li>
+</ol>
+<p>A Pull Request that opens storage or changes its addresses is always merged by a person. To close a particular exception, set the <code>private</code> profile in the repository.</p>
 <p><strong>What CloudTools warns about:</strong></p>
 <ul>
 <li>an Azure Policy that forbids a public endpoint stops the work before the Pull Request;</li>

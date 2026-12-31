@@ -277,6 +277,8 @@
   "state": {
     // where the state is: a container in a storage account or a folder in a GCS bucket; --state-backend, switch in the GUI (values: azurerm, gcs)
     "backend": "azurerm",
+    // whether new state storage reachable from the internet can be created. false = new places for state are private only; what already works (public storage, repository exceptions, a landing zone without a network) stays unchanged. true = a repository with the hosted-static-ip or hosted-internet profile can get storage with a public endpoint, and a landing zone can be created on provider agents without its own network. It works only from the configuration repository (preferably modules/platform-foundation.json; GUI: Platform foundation → Landing zone) (values: true, false)
+    "public_access": false,
     "azurerm": {
       // item fields:
       //   name: storage account for the state of the repository type <key> (containers <target>-<type>), next to state.gcs.buckets.<key>; --storage-account
