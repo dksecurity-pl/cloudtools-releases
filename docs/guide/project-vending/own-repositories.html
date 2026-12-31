@@ -139,6 +139,8 @@ Gdy CloudTools czyta ją z adresu, otwierają Pull Request.
 <code>repo plan</code> kończy się kodem 2, gdy w opisach są błędy, więc nadaje się do sprawdzania Pull Requestów w repozytorium konfiguracji.</p>
 <p>W trybie pipeline <code>repo apply</code> staje się wnioskiem, a w Pull Requeście sprawdza go <code>repo plan --live</code>.</p>
 <h2 id="gui">GUI</h2>
+<p>Kolejność: opisz repozytorium (Pull Request) → scal i kliknij <strong>Scalone, wczytaj</strong> → dodaj folder (Pull Request) i scal → <strong>Sprawdź na żywo</strong> → <strong>Zastosuj</strong>.
+Sam Pull Request z opisem niczego nie zakłada: repozytorium, konta, pipeline'y i miejsce na state powstają dopiero przy <strong>Zastosuj</strong>.</p>
 <p><strong>project-vending → Repozytoria własne</strong> robi to samo co polecenia i przy każdym działaniu pokazuje jego odpowiednik.</p>
 <ul>
 <li><strong>Lista</strong> pokazuje repozytoria, jednostki, ich nazwy, błędy i ostrzeżenia, jak <code>repo plan</code>.</li>

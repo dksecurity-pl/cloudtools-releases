@@ -139,6 +139,8 @@ file. When CloudTools reads it from an address, they open a Pull Request.
 <code>repo plan</code> exits with code 2 when the descriptions have errors, so it can check Pull Requests in the configuration repository.</p>
 <p>In pipeline mode <code>repo apply</code> becomes a request, and <code>repo plan --live</code> checks it in the Pull Request.</p>
 <h2 id="gui">GUI</h2>
+<p>Order: describe the repository (Pull Request) → merge it and click <strong>Merged, load it</strong> → add a folder (Pull Request) and merge → <strong>Check live</strong> → <strong>Apply</strong>.
+The Pull Request with the description creates nothing by itself: the repository, accounts, pipelines and the place for state are created only by <strong>Apply</strong>.</p>
 <p><strong>project-vending → Own repositories</strong> does the same as the commands and shows the equivalent command for every action.</p>
 <ul>
 <li><strong>The list</strong> shows repositories, units, their names, errors and warnings, like <code>repo plan</code>.</li>
