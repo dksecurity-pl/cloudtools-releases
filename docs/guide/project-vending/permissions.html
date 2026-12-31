@@ -164,7 +164,7 @@ administratora Entra ID.</p>
 <td><code>Project Administrators</code></td>
 <td>azure-devops</td>
 <td>pipeline</td>
-<td>T10, T11, T12, T13, T14, T23, T26, T27, T28, T30, T31, T36, cli:ado groups, cli:request run</td>
+<td>T10, T11, T12, T13, T14, T23, T26, T27, T28, T30, T31, T36, R02, R10, R11, R13, R15, R23, R27, R30, R31, R32, R33, R34, R35, cli:ado groups, cli:request run</td>
 </tr>
 <tr>
 <td>ct-ado-plan (<code>azure-devops-executor-plan</code>)</td>
@@ -182,7 +182,16 @@ administratora Entra ID.</p>
 <td><code>actions:read</code></td>
 <td>github-app</td>
 <td>pipeline</td>
-<td>G26, G27, R15</td>
+<td>G26, G27, R15, R24, R26</td>
+</tr>
+<tr>
+<td>ct-github (<code>github-executor</code>)</td>
+<td>github</td>
+<td>github-organization</td>
+<td><code>actions:write</code></td>
+<td>github-app</td>
+<td>pipeline</td>
+<td>R26</td>
 </tr>
 <tr>
 <td>ct-github (<code>github-executor</code>)</td>
@@ -200,7 +209,7 @@ administratora Entra ID.</p>
 <td><code>contents:write</code></td>
 <td>github-app</td>
 <td>pipeline</td>
-<td>T02, T27, T30, T36, G10, G29, R10, R12, R30</td>
+<td>T02, T27, T30, T36, G10, G29, R10, R12, R27, R30</td>
 </tr>
 <tr>
 <td>ct-github (<code>github-executor</code>)</td>
@@ -227,7 +236,7 @@ administratora Entra ID.</p>
 <td><code>metadata:read</code></td>
 <td>github-app</td>
 <td>pipeline</td>
-<td>T02, G10, G24, R02, R10, R30, cli:doctor</td>
+<td>T02, G10, G24, R02, R10, R27, R30, cli:doctor</td>
 </tr>
 <tr>
 <td>ct-github (<code>github-executor</code>)</td>
@@ -236,7 +245,7 @@ administratora Entra ID.</p>
 <td><code>pull_requests:write</code></td>
 <td>github-app</td>
 <td>pipeline</td>
-<td>T27, T36, G29, R12, R30</td>
+<td>T27, T36, G29, R12, R27, R30</td>
 </tr>
 <tr>
 <td>ct-github (<code>github-executor</code>)</td>
@@ -254,7 +263,7 @@ administratora Entra ID.</p>
 <td><code>Role Based Access Control Administrator</code></td>
 <td>role</td>
 <td>pipeline</td>
-<td>T02, T25, T36</td>
+<td>T02, T25, T36, R27, R28</td>
 </tr>
 <tr>
 <td>ct-azure (<code>azure-executor</code>)</td>
@@ -290,7 +299,7 @@ administratora Entra ID.</p>
 <td><code>roles/storage.folderAdmin</code></td>
 <td>role</td>
 <td>pipeline</td>
-<td>S25</td>
+<td>S25, R29</td>
 </tr>
 <tr>
 <td>ct-gcp (<code>gcp-executor</code>)</td>
@@ -299,7 +308,7 @@ administratora Entra ID.</p>
 <td><code>roles/storage.legacyBucketReader</code></td>
 <td>role</td>
 <td>pipeline</td>
-<td>T02</td>
+<td>T02, R27, R29</td>
 </tr>
 <tr>
 <td>ct-gcp (<code>gcp-executor</code>)</td>
@@ -945,7 +954,7 @@ administratora Entra ID.</p>
 <tr>
 <td>Przypisanie <em>Storage Blob Data Contributor</em> na kontenerze</td>
 <td>T25</td>
-<td><strong>Role Based Access Control Administrator</strong> z warunkiem ograniczającym przypisywanie wyłącznie do roli <em>Storage Blob Data Contributor</em> (zalecane), albo <strong>User Access Administrator</strong></td>
+<td><strong>Role Based Access Control Administrator</strong> z warunkiem ograniczającym przypisywanie wyłącznie do ról <em>Storage Blob Data Contributor</em> i <em>Storage Blob Data Reader</em> (druga dla kont planu repozytoriów własnych, R28) (zalecane), albo <strong>User Access Administrator</strong></td>
 </tr>
 <tr>
 <td>Przypisanie <em>Reader</em> na subskrypcji logowania pipeline'u (tylko <code>service_connection.grant_reader: true</code>; Azure DevOps: subskrypcja service connection, GitHub: subskrypcja celu)</td>

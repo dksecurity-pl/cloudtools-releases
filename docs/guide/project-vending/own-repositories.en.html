@@ -52,8 +52,8 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 The repository name and the split into folders are up to you. Every folder that should work separately is a <strong>unit</strong>: it has its own state,
 its own pipeline and its own accounts.</p>
 <blockquote>
-<p><strong>Status:</strong> this version creates the GitHub repository, its protection, and the accounts, federation and pipelines of the units. It does not
-create the state container yet: do it before merging the Pull Request with pipelines. Azure DevOps repositories: description and preview only.</p>
+<p><strong>Status:</strong> in GitHub and Azure DevOps (<a href="#azure-devops">differences</a>) this version creates the repository, its protection, and the accounts, federation
+and pipelines of the units, <a href="#state">the place for the state</a> and <a href="#network">the network</a> the pipelines reach it from.</p>
 </blockquote>
 <h2 id="repository-description">Repository description</h2>
 <p>One file per repository: <code>repositories/&lt;name&gt;.yaml</code> in the <strong>configuration repository</strong>, changed through a Pull Request. It is not kept in
@@ -86,14 +86,14 @@ units:
 </tr>
 <tr>
 <td><code>cloudtools project-vending repo plan NAME --live</code></td>
-<td>the same plus the state in GitHub, Entra ID and GCP: what is missing and what weakens the protection (read only)</td>
+<td>the same plus the state in GitHub or Azure DevOps, Entra ID and GCP: what is missing and what weakens the protection (read only)</td>
 </tr>
 <tr>
 <td><code>cloudtools project-vending repo apply NAME [--unit KEY] [--yes]</code></td>
 <td>creates the missing elements; deletes nothing and can be run many times</td>
 </tr>
 <tr>
-<td><code>cloudtools project-vending repo new NAME --owner TEAM [--like OTHER]</code></td>
+<td><code>cloudtools project-vending repo new NAME --owner TEAM [--like OTHER] [--ado-project PROJECT]</code></td>
 <td>a new description; <code>--like</code> copies approval, state and pipeline, but not units, owners or the network exception</td>
 </tr>
 <tr>
@@ -104,17 +104,52 @@ units:
 <td><code>cloudtools project-vending repo scan REPOSITORY [--path CLONE]</code></td>
 <td>proposes folders with <code>.tf</code> files that have no unit</td>
 </tr>
+<tr>
+<td><code>cloudtools project-vending repo retire REPOSITORY UNIT [--forget]</code></td>
+<td><a href="#retiring-a-unit">retires a unit</a> and lists what to delete by hand</td>
+</tr>
+<tr>
+<td><code>cloudtools project-vending repo migrate-state REPOSITORY UNIT [--from PLACE]</code></td>
+<td>the steps for <a href="#moving-state">moving state</a>; it moves nothing itself</td>
+</tr>
+<tr>
+<td><code>cloudtools project-vending pipelines list</code></td>
+<td>pipeline variants and the units that use them</td>
+</tr>
+<tr>
+<td><code>cloudtools project-vending pipelines show VARIANT [--repo NAME] [--unit KEY]</code></td>
+<td>the variant template, and with <code>--repo</code> the final pipeline files</td>
+</tr>
+<tr>
+<td><code>cloudtools project-vending pipelines copy VARIANT NEW</code></td>
+<td>a copy of the variant in the configuration repository, ready to edit</td>
+</tr>
+<tr>
+<td><code>cloudtools project-vending pipelines validate</code></td>
+<td>checks the catalog and the templates</td>
+</tr>
+<tr>
+<td><code>cloudtools project-vending pipelines init</code>, <code>… update</code></td>
+<td>template repository: creation and new versions (<a href="#template-repository">below</a>)</td>
+</tr>
 </tbody>
 </table>
-<p>| <code>cloudtools project-vending pipelines list</code> | pipeline variants and the units that use them |
-| <code>cloudtools project-vending pipelines show VARIANT [--repo NAME] [--unit KEY]</code> | the variant template, and with <code>--repo</code> the final workflow files |
-| <code>cloudtools project-vending pipelines copy VARIANT NEW</code> | a copy of the variant in the configuration repository, ready to edit |
-| <code>cloudtools project-vending pipelines validate</code> | checks the catalog and the templates |</p>
-<p><code>new</code>, <code>add-unit</code> and <code>pipelines copy</code> show the change and ask for consent (<code>--dry-run</code>, <code>--yes</code>). When the configuration is a folder on disk, they write the
+<p><code>new</code>, <code>add-unit</code>, <code>retire</code> and <code>pipelines copy</code> show the change and ask for consent (<code>--dry-run</code>, <code>--yes</code>). When the configuration is a folder on disk, they write the
 file. When CloudTools reads it from an address, they open a Pull Request.
 <code>repo plan</code> exits with code 2 when the descriptions have errors, so it can check Pull Requests in the configuration repository.</p>
 <p>In pipeline mode <code>repo apply</code> becomes a request, and <code>repo plan --live</code> checks it in the Pull Request.</p>
+<h2 id="gui">GUI</h2>
+<p><strong>project-vending → Own repositories</strong> does the same as the commands and shows the equivalent command for every action.</p>
+<ul>
+<li><strong>The list</strong> shows repositories, units, their names, errors and warnings, like <code>repo plan</code>.</li>
+<li><strong>New repository</strong>, <strong>Add folder</strong>, <strong>Detect folders</strong>, <strong>Retire</strong> and <strong>Remove entry</strong> first show the file change. It is saved only after your consent, and the consent covers only the shown content.</li>
+<li><strong>Check live</strong> is <code>repo plan --live</code>, and <strong>Apply</strong> is <code>repo apply</code>. In pipeline mode a request is created instead of “Apply”.</li>
+<li><strong>Network profile</strong> shows the runner and access to state of every profile and opens a Pull Request. When the configuration is a folder on disk, the page gives you the content to paste and you open the Pull Request yourself.</li>
+<li><strong>Move state</strong> gives the steps. It moves nothing.</li>
+</ul>
+<p>To change the variant, owners or folder of an existing unit, edit the description file.</p>
 <h2 id="what-repo-apply-creates">What <code>repo apply</code> creates</h2>
+<p>The table is for GitHub; Azure DevOps has <a href="#azure-devops">its own section</a>.</p>
 <table>
 <thead>
 <tr>
@@ -160,8 +195,16 @@ file. When CloudTools reads it from an address, they open a Pull Request.
 <td>the accounts' trust in this unit's pipeline, without secrets</td>
 </tr>
 <tr>
+<td>R26</td>
+<td>only with <code>strict_workflow</code>: the token subject with the template address</td>
+</tr>
+<tr>
+<td>R27–R29</td>
+<td><a href="#state">state</a>: a Pull Request to the landing zone with the containers, the accounts' roles on the container or folder</td>
+</tr>
+<tr>
 <td>R30</td>
-<td>one Pull Request with the workflow files, the <code>cloudtools-gate</code> check and a starter <code>main.tf</code> in missing folders</td>
+<td>one Pull Request with the workflow files, the <code>cloudtools-gate</code> check and a starter <code>main.tf</code> in missing folders; it also removes the files of <a href="#retiring-a-unit">retired units</a></td>
 </tr>
 </tbody>
 </table>
@@ -205,11 +248,200 @@ provider; current workloads keep working. Set the project of the accounts in <co
   account in its own project.</li>
 <li><code>existing</code>: accounts that already exist. When CloudTools cannot change their trust, it gives a script.</li>
 </ul>
-<p>An administrator grants the accounts' cloud roles: read only for plan, and for apply only where the unit works.</p>
+<p>An administrator grants the accounts' roles where the unit works: read only for plan, and for apply only where the unit works.</p>
 <p>State in another cloud than the resources needs an account too: a GCP-only unit with state in Azure gets Entra ID applications that only need access to the state
-container.</p>
+container (CloudTools grants it).</p>
+<h2 id="state">State</h2>
+<p>Every unit has its own container in the storage account from <code>state.storage_account</code> (GCS: a folder in the bucket from <code>state.bucket</code>). The plan account can only read it, the apply account can also write.
+Neither gets a role on the whole storage account.</p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>What <code>repo apply</code> does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the storage is in a landing zone</td>
+<td>one Pull Request to its repository with all missing containers</td>
+</tr>
+<tr>
+<td>there is no storage and the landing zone has stage 5</td>
+<td>the same Pull Request also creates the storage, with the protections of the landing zone module</td>
+</tr>
+<tr>
+<td>there is no landing zone, the storage is outside it, or the description gives <code>subscription_id</code> and <code>resource_group</code></td>
+<td>a script (bash and PowerShell) for an Azure administrator, with the same protections</td>
+</tr>
+<tr>
+<td>GCS</td>
+<td>CloudTools grants the roles on folders; an administrator creates a missing bucket with a script</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Order:</strong> the first <code>repo apply</code> opens a Pull Request with the state and a Pull Request with the pipelines. Approve the landing zone apply, run <code>repo apply</code> again (roles on the containers), and only then
+merge the pipelines. If there are several landing zones, name the right one in <code>state.landing_zone</code>.</p>
+<p><strong>An existing container</strong> gets roles only when it is known to belong to the unit: an <code>owners/</code> file in the landing zone repository, container metadata from the script, or a role of the unit's
+accounts on it says so. Otherwise the unit stops, so that it neither reads nor overwrites someone else's state. If it is the unit's state, confirm it in the description: <code>state: existing</code> (with
+<code>names.container</code> when the container has another name).</p>
+<p><strong>The administrator script</strong> creates the storage without public access. It creates the private endpoint only when you give <code>state.subnet_id</code> (a subnet the runner can reach) and
+<code>state.private_dns_zone_id</code>; without them add it separately. The subnet must be in the region of <code>state.location</code>. An administrator always adds the logs; in a landing zone the module does it.</p>
+<p><strong>Reading another unit's state:</strong> <code>reads_state_of</code> in the unit, e.g. <code>[azure-network, other-repo/dns]</code>. Both its accounts then read the <strong>whole</strong> state of those units, often with secrets.
+It is safer to pass single values another way, e.g. through Key Vault.</p>
+<p><strong>Changing the place:</strong> CloudTools does not move state, but it gives ready-made <a href="#moving-state">steps</a>.</p>
+<p><strong><code>ct-azure</code> permission:</strong> the <em>Role Based Access Control Administrator</em> role with a condition that allows <em>Storage Blob Data Contributor</em> and <em>Storage Blob Data Reader</em>. An older condition lacks the
+second one: run <code>cloudtools ready --script azure</code> again and the script adds it.</p>
+<h2 id="network">Network</h2>
+<p><code>network.profile</code> in the description chooses the runner of all pipelines of the repository and the access to the state storage.</p>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Runner</th>
+<th>State storage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>private</code> (default)</td>
+<td>your own, in the company network</td>
+<td>private endpoint only</td>
+</tr>
+<tr>
+<td><code>hosted-private</code></td>
+<td>the provider's, in the company network: GitHub larger runner with a VNet or a Managed DevOps Pool</td>
+<td>private endpoint only</td>
+</tr>
+<tr>
+<td><code>hosted-static-ip</code></td>
+<td>the provider's, with a static IP address</td>
+<td>internet, only from the <code>ip_rules</code> addresses</td>
+</tr>
+<tr>
+<td><code>hosted-internet</code></td>
+<td>an ordinary provider machine</td>
+<td>internet, from any address; protected by the Entra ID identity only</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Runners</strong> are shared by the company: <code>network_profiles</code> in <code>modules/project-vending.json</code>.</p>
+<pre><code class="language-json">&quot;network_profiles&quot;: {
+  &quot;private&quot;: {&quot;runs_on&quot;: {&quot;group&quot;: &quot;company-runners&quot;}, &quot;pool_name&quot;: &quot;mdp-prod-tfstate-001&quot;},
+  &quot;hosted-static-ip&quot;: {&quot;runs_on&quot;: &quot;company-static&quot;, &quot;ip_rules&quot;: [&quot;20.1.2.3&quot;], &quot;location&quot;: &quot;northeurope&quot;}
+}
+</code></pre>
+<p>A profile without a matching runner is an error. So is <code>private</code> with an ordinary provider machine, because the pipeline would not reach the state.</p>
+<p><strong>The last two profiles are exceptions.</strong> They need <code>reason</code>, <code>approved_by</code> and <code>review_by</code>, and in production also <code>allow_production: true</code>. The consent is the approval of the Pull Request in the
+configuration repository, so the readiness page checks whether its <code>main</code> branch requires approval by another person, and reminds about a passed review date. A local file, a command option or a workload
+request cannot change the profile.</p>
+<p><strong>Storage with a private endpoint is never opened.</strong> A repository with an exception gets new storage. The other way, just change the profile to <code>private</code>: <code>repo apply</code> opens a Pull Request to the landing
+zone and a Pull Request with new pipelines. Merge both shortly after each other, because the old runner loses access after the landing zone apply.</p>
+<p><strong>A public endpoint in a landing zone</strong> has to be switched on once: publish the new version of the <code>storage-account</code> module, set <code>landing_zone.public_state_storage: true</code> in
+<code>modules/platform-foundation.json</code> and deploy stage 5. A Pull Request that opens storage or changes its addresses is always merged by a person.</p>
+<p><strong>What CloudTools warns about:</strong></p>
+<ul>
+<li>an Azure Policy that forbids a public endpoint stops the work before the Pull Request;</li>
+<li><code>hosted-static-ip</code> in the same region as the storage: Azure Storage IP rules do not cover traffic from the same region;</li>
+<li>GCS inside a VPC Service Controls perimeter may block a runner outside the company network;</li>
+<li>with an exception the pipeline does not reach private services (Key Vault, databases, APIs in the company network).</li>
+</ul>
+<p><strong>An existing workload repository</strong> can have a profile too: a <code>repositories/&lt;name&gt;.yaml</code> file with <code>name</code> and <code>network</code> is enough. It changes the runner in its pipelines at the next <code>apply</code>. Without the
+file nothing changes. The <code>cloudtools-gate</code> always runs on <code>ubuntu-latest</code>, because it does not sign in to a cloud.</p>
+<h2 id="azure-devops">Azure DevOps</h2>
+<p>In the description set <code>scm: azure-devops</code> (when the configuration says otherwise) and <code>ado_project</code>, the project with the repository. The project must be private,
+because the repository inherits its visibility, and the organization must be connected to Entra ID.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>What is created</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R02</td>
+<td>nothing: checks the project, the organization and the GCP settings</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>a repository with <code>README.md</code>, <code>.gitignore</code> and <code>.cloudtools/repository.json</code> (CloudTools recognizes it by this file)</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>nothing: checks that every owner is exactly one identity in Azure DevOps</td>
+</tr>
+<tr>
+<td>R13</td>
+<td>main branch policies: Pull Request only, approved by someone other than the author of the last change and by the owner of every changed folder</td>
+</tr>
+<tr>
+<td>R15</td>
+<td>the unit's apply Environment: only for the main branch (<em>Branch control</em>) and one run at a time (<em>Exclusive lock</em>); with <code>environment</code> and <code>both</code> also an approval</td>
+</tr>
+<tr>
+<td>R21, R22</td>
+<td>separate plan and apply accounts</td>
+</tr>
+<tr>
+<td>R23</td>
+<td>separate plan and apply service connections; apply only for the main branch</td>
+</tr>
+<tr>
+<td>R24, R25</td>
+<td>the accounts' trust in this unit's service connection, without secrets</td>
+</tr>
+<tr>
+<td>R27–R29</td>
+<td><a href="#state">state</a>, the same as in GitHub</td>
+</tr>
+<tr>
+<td>R30</td>
+<td>one Pull Request with the pipeline files in <code>.azure-pipelines/</code> and a starter <code>main.tf</code> in missing folders</td>
+</tr>
+<tr>
+<td>R31</td>
+<td>after the merge: the unit's pipelines in a folder named like the repository</td>
+</tr>
+<tr>
+<td>R32</td>
+<td>access of these pipelines to the connections, the Environment, the agent pool and the template repository</td>
+</tr>
+<tr>
+<td>R33</td>
+<td>a <em>Build validation</em> policy: plan in a Pull Request that changes the unit's folder</td>
+</tr>
+<tr>
+<td>R34</td>
+<td>only with <code>required_template</code>: only a pipeline based on the variant's template can use the connections</td>
+</tr>
+<tr>
+<td>R35</td>
+<td>the disabled <em>Build validation</em> policy of <a href="#retiring-a-unit">retired units</a>, before R30 removes their files</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Run <code>repo apply</code> twice.</strong> The first run opens a Pull Request with the files, the second one (after the merge) creates R31–R34. Until then no pipeline has any accounts.</p>
+<p><strong>Owners (<code>owners</code>):</strong> the name of a team in this project, a full group name (e.g. <code>[TEAM FOUNDATION]\group</code> from Entra ID) or an e-mail address. When you list several,
+Azure DevOps waits for an approval <strong>from each</strong> group, while GitHub needs any one of them. <code>environment</code> and <code>both</code> do not need a higher plan here.</p>
+<p><strong>Who can use which account:</strong> the service connection guards it, not the Environment, because a pipeline can skip the Environment. A connection works only in a pipeline
+that was given access to it. A connection open to all pipelines, shared with another project or available to someone else's pipeline is an error and stops the
+federation.</p>
+<p><strong>What Azure DevOps cannot forbid</strong> (in GitHub push rulesets do it):</p>
+<ul>
+<li>Anyone who can push to the repository can change the pipeline file or the code of another folder on their own branch and run its <strong>plan</strong>. The code then runs with the
+  plan account, so it can read that folder's state. It cannot reach the apply account.</li>
+<li>A project administrator can turn off policies and limits. <code>repo plan --live</code> reports the disabled ones but does not prevent it. This includes the CloudTools technical account.</li>
+</ul>
+<p>Keep a folder whose state other teams must not see in a separate repository, and <code>admin-managed</code> units in a separate project. <code>push_rules</code> and <code>strict_workflow</code> do not
+work in Azure DevOps. <code>required_template: true</code> lets only a pipeline based on the variant's template use the connections; it does not limit the Terraform code, and after
+a change of the variant the old check must be deleted by hand.</p>
+<p><strong>Templates must be on a protected main branch.</strong> <em>Branch control</em> checks every repository the run uses. That is why <code>pipelines.sources.cloudtools</code> points to a branch
+(<code>refs/heads/main</code>) with the same name as the repository's main branch, and that branch has a policy, e.g. a minimum number of reviewers. Do not add a tag to the allowed
+branches: anyone with write access can create one. <code>repo plan --live</code> reports what is missing.</p>
+<p><strong>Template repository in another project:</strong> give read access (<em>Readers</em>) to the <code>&lt;project&gt; Build Service</code> account of the units' project and to the <code>ct-ado</code> account.</p>
 <h2 id="pipeline">Pipeline</h2>
-<p>Every unit has its own workflow file, which runs only on a change in its folder (<code>path</code>, <code>extra_paths</code>) or in the file itself.</p>
+<p>Every unit has its own pipeline file (in GitHub: a workflow), which runs only on a change in its folder (<code>path</code>, <code>extra_paths</code>) or in the file itself.</p>
 <table>
 <thead>
 <tr>
@@ -232,7 +464,7 @@ container.</p>
 </tr>
 <tr>
 <td><code>checks</code></td>
-<td>formatting and validation; no cloud and no state</td>
+<td>formatting, validation and the scanner; no cloud and no state</td>
 </tr>
 <tr>
 <td><code>none</code></td>
@@ -247,17 +479,30 @@ container.</p>
   extra: {drift: {cron: &quot;17 4 * * 1-5&quot;}}
 </code></pre>
 <p>The subscription is optional, because Entra ID and management groups have none. An additional variant cannot run apply: the apply account trusts one file.</p>
-<p><strong>Flow:</strong> the plan is a comment in the Pull Request. After the merge apply computes the plan again and compares the list of changes (action and resource) with the
+<p><strong>Flow:</strong> the plan is a comment in the Pull Request (GitHub) or in the summary of the run linked from the Pull Request check (Azure DevOps). After the merge apply computes the plan again and compares the list of changes (action and resource) with the
 approved one. A new change stops apply before anything is created: open a new Pull Request. A changed value in the same resource is not detected.
 The plan file is not stored, because it contains confidential data.</p>
-<p><strong>Gate:</strong> <code>cloudtools-gate</code> runs in every Pull Request. It waits for the plans of the changed folders and warns about <code>.tf</code> files outside units. After merging
+<p><strong>Gate (GitHub):</strong> <code>cloudtools-gate</code> runs in every Pull Request. It waits for the plans of the changed folders and warns about <code>.tf</code> files outside units. After merging
 the first Pull Request run <code>repo apply</code> again: the gate becomes required and the branch must be up to date. The gate always runs on
 <code>ubuntu-latest</code>, because on a single self-hosted runner it would block the plan it waits for.</p>
+<p><strong>Azure DevOps:</strong> the <em>Build validation</em> policy with a folder filter starts the plan in a Pull Request, so no gate is needed. After every change of the main branch the plan
+of open Pull Requests for that folder is computed again. There is no plan comment: the right to write comments also allows voting, so the pipeline could approve its own change.
+Apply runs only after a merge; a pipeline started by hand only plans. Your own agent pool (<code>pipelines.pool_name</code>) needs bash, curl, unzip, python3, Azure CLI and Docker (for the scanner).</p>
+<p><strong>Checkov scanner:</strong> it checks Terraform code in the Pull Request in the <code>terraform</code>, <code>terraform-plan-only</code> and <code>checks</code> variants. It runs next to the plan, without a cloud sign-in and without network access.</p>
+<ul>
+<li><strong>Stops the Pull Request:</strong> public access to data, SSH, RDP, SMB and databases open to the internet, the Owner and User Access Administrator roles, GCP basic roles (<code>owner</code>, <code>editor</code>, <code>viewer</code>), secrets in the code. Other findings are
+  only in the run summary.</li>
+<li><strong>Exception:</strong> a comment in the resource <code>#checkov:skip=CKV_GCP_28:public website, approval SEC-12</code>. The result shows it and the folder owner approves it. A <code>.checkov.yaml</code> file is ignored.</li>
+<li><strong>Mode:</strong> the <code>scan</code> parameter in <code>pipeline.params</code>: <code>block</code> (default), <code>report</code> (result only) or <code>off</code>.</li>
+<li><strong>What it does not see:</strong> the inside of modules from other repositories. Workload pipelines and your own variants have no scanner.</li>
+<li><strong>Azure DevOps with your own pool:</strong> the agent needs Docker and access to Docker Hub. Without them the scanner gives no result and stops the Pull Request; until then set <code>scan: report</code> or <code>off</code>.</li>
+</ul>
 <p><strong>File changes:</strong> CloudTools updates a file without manual edits through a Pull Request, e.g. after a change of the template version. A file edited by hand stays, and
-<code>repo apply</code> says so. <strong>After moving a folder</strong> add its files to the Pull Request with the new workflow.</p>
+<code>repo apply</code> says so. <strong>After moving a folder</strong> add its files to the Pull Request with the new pipeline file. When you change <code>names.workflow_file</code>, in Azure DevOps the
+existing pipeline switches to the new file and keeps its history and access.</p>
 <h3 id="your-own-variant">Your own variant</h3>
 <ol>
-<li><code>cloudtools project-vending pipelines copy terraform my-variant</code> adds <code>pipelines/catalog.yaml</code> and a template in <code>pipelines/templates/</code> to the configuration repository.</li>
+<li><code>cloudtools project-vending pipelines copy terraform my-variant</code> adds <code>pipelines/catalog.yaml</code> and templates of both platforms in <code>pipelines/templates/</code> to the configuration repository.</li>
 <li>Edit the template (Jinja2, the <code>y</code> filter writes a value in quotes) and check it: <code>pipelines validate</code>.</li>
 <li>Write <code>variant: my-variant</code> in the repository or unit description.</li>
 </ol>
@@ -275,11 +520,15 @@ the first Pull Request run <code>repo apply</code> again: the gate becomes requi
 </tr>
 <tr>
 <td><code>template</code></td>
-<td>a file in <code>pipelines/templates/</code>; empty = no workflow file</td>
+<td>GitHub: a file in <code>pipelines/templates/</code></td>
 </tr>
 <tr>
 <td><code>workflow</code></td>
 <td>reusable workflow: a file name from <code>github.workflow.repository</code> or a full address <code>company/repo/.github/workflows/file.yml@tag</code></td>
+</tr>
+<tr>
+<td><code>azure_devops</code></td>
+<td>Azure DevOps: <code>template</code> (a file in <code>pipelines/templates/</code>), <code>shared</code> (the shared template for <code>extends</code>: a file name next to the CloudTools templates or a path), <code>source</code> (an entry in <code>pipelines.sources</code>, <code>cloudtools</code> by default), <code>file</code> (file of an additional variant, by default <code>.azure-pipelines/{variant}-{unit}.yml</code>)</td>
 </tr>
 <tr>
 <td><code>cloud</code>, <code>state</code>, <code>apply</code>, <code>pull_request</code></td>
@@ -287,7 +536,7 @@ the first Pull Request run <code>repo apply</code> again: the gate becomes requi
 </tr>
 <tr>
 <td><code>file</code></td>
-<td>file of an additional variant, by default <code>.github/workflows/{variant}-{unit}.yml</code></td>
+<td>GitHub: file of an additional variant, by default <code>.github/workflows/{variant}-{unit}.yml</code></td>
 </tr>
 <tr>
 <td><code>params</code></td>
@@ -295,18 +544,52 @@ the first Pull Request run <code>repo apply</code> again: the gate becomes requi
 </tr>
 </tbody>
 </table>
+<p>A variant without any template has no file: the team writes the pipeline. A variant with a template for only one platform is an error in a repository on the other one.</p>
 <p>A variant named like a built-in one replaces it, while the other built-in ones stay and change with the module version. When the variant a copy was made from changes,
 <code>pipelines list</code> says so. A template is refused when it uses secrets, somebody else's Environment, another runner, an action without a version or a trigger without a
-folder filter. This does not prove that the template is safe: approving the Pull Request in the configuration repository decides that.</p>
-<h3 id="reusable-workflow-repository">Reusable workflow repository</h3>
-<p>The unit files call <code>cloudtools-terraform.yml</code>, <code>cloudtools-checks.yml</code> and <code>cloudtools-gate.yml</code> from the repository <code>github.workflow.repository</code> in version <code>github.workflow.ref</code>.</p>
+folder filter. In Azure DevOps also when it uses somebody else's connection, a variable group, a variable it does not set itself, or a repository outside
+<code>pipelines.sources</code>. This does not prove that the template is safe: approving the Pull Request in the configuration repository decides that.</p>
+<h3 id="template-repository">Template repository</h3>
+<p>Unit and workload files only call templates. The templates themselves live in a repository that belongs to you: in GitHub <code>github.workflow.repository</code> in version
+<code>github.workflow.ref</code>, in Azure DevOps <code>pipelines.sources.cloudtools</code>. CloudTools delivers them there; you can change them and add your own.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cloudtools project-vending pipelines init</code></td>
+<td>creates the repository or adds missing templates; does not change existing files</td>
+</tr>
+<tr>
+<td><code>cloudtools project-vending pipelines update</code></td>
+<td>a Pull Request with new versions after a module update</td>
+</tr>
+</tbody>
+</table>
+<p>Both have <code>--dry-run</code>, <code>--yes</code> and <code>--platform github|azure-devops</code>. They run with your account, so you need write access to that repository.</p>
 <ol>
-<li><code>cloudtools project-vending templates export --path templates</code> writes them to <code>templates/shared/github/dot-github/workflows/</code>.</li>
-<li>Copy them to <code>.github/workflows/</code> of the workflow repository and publish a new tag. Do not move the old one, because workloads use it.</li>
-<li>Share the repository with the organization: Settings → Actions → General → Access.</li>
-<li>Set the tag in <code>github.workflow.ref</code> (<code>modules/project-vending.json</code>).</li>
+<li>Run <code>pipelines init</code>. A new or empty repository gets the files and a version (tag) right away. An existing one gets a Pull Request.</li>
+<li>After the merge run the command again: it publishes a new version. It never moves an existing tag, because pipelines use it.</li>
+<li>When the command asks for it, set the new version in <code>modules/project-vending.json</code>. Only then do pipelines move to it.</li>
 </ol>
-<p><code>repo plan NAME --live</code> checks that the files are in this version and accept the same inputs. Without them the Pull Request is not created.</p>
+<p>Pipelines that point to a branch (the Azure DevOps default: <code>refs/heads/main</code>) use the change right after the merge.</p>
+<p><strong>Your changes stay.</strong> <code>.cloudtools/templates.json</code> keeps the checksums of delivered files. An untouched file is updated. A file you have changed stays, and the Pull Request
+shows the difference from the new version. A removed file does not come back. CloudTools does not touch your own files; name them without the <code>cloudtools-</code> prefix.</p>
+<p><code>repo plan NAME --live</code> checks that the templates are in this version and accept the same inputs. Without them the Pull Request with pipelines is not created.</p>
+<h3 id="approved-template-only-strict_workflow">Approved template only (<code>strict_workflow</code>)</h3>
+<p><code>strict_workflow: true</code> in the repository description narrows the trust of Entra ID accounts to a specific reusable workflow in a specific version. Another file that uses the
+unit's Environment cannot log in to Azure. Off by default.</p>
+<ul>
+<li>It is a setting of the whole repository: it changes the token subject of every workflow. Your own workflow that logs in to Azure with another application has to be adjusted separately.</li>
+<li><code>repo apply</code> first adds new federation entries for all units and only then changes the setting in GitHub. Run it without <code>--unit</code>.</li>
+<li>A new template version means new federation entries. The Entra ID administrator removes the old ones; <code>repo plan --live</code> lists them. An application holds 20 entries and each version takes two.</li>
+<li>It does not work in a repository with GCP accounts, because Google accepts a subject of up to 127 characters. GCP apply accounts check the workflow file and the branch anyway.</li>
+<li>Every variant of a unit must have the <code>workflow</code> field in the catalog. The GitHub App needs <code>actions:write</code>.</li>
+</ul>
 <h2 id="approval">Approval</h2>
 <table>
 <thead>
@@ -350,6 +633,51 @@ read its state.</p>
 <li>A folder name may have capital letters, spaces and national characters. It may not have pattern characters such as <code>*</code> or <code>[ ]</code>.</li>
 <li>A folder inside another unit's folder is an error, because one change would run two pipelines. Deliberate exception: <code>exclude_nested: true</code> in the upper unit.</li>
 </ul>
+<h2 id="retiring-a-unit">Retiring a unit</h2>
+<p><code>cloudtools project-vending repo retire REPOSITORY UNIT</code> stops the pipeline of a folder. It does not delete resources, state or accounts.</p>
+<ol>
+<li><strong>The resources.</strong> Delete them while the pipeline still works: a Pull Request removes them from the folder's code, the plan shows the deletion and the apply performs it. You can also keep them on purpose.</li>
+<li><strong><code>repo retire</code></strong> adds <code>retired: true</code> to the description. From then on <code>repo apply</code> creates nothing for this unit.</li>
+<li><strong><code>repo apply REPOSITORY</code></strong> opens a Pull Request that removes its pipeline files and its entry in the <code>cloudtools-gate</code> check. In Azure DevOps it first disables the unit's <em>Build validation</em> policy; without
+   that, Pull Requests would wait for a pipeline that no longer exists.</li>
+<li><strong>Delete the rest by hand</strong> from the list given by <code>repo retire</code>: Environments, connections, accounts, and finally the state and the folder. Run the same command to see the list again.</li>
+<li><strong><code>repo retire … --forget</code></strong> removes the entry from the description. It refuses as long as the pipeline is in the repository.</li>
+</ol>
+<p>The names, accounts and container of a retired unit stay taken as long as the entry is in the description. This way a new unit cannot get somebody else's state or an account with old roles by accident.
+<strong>Restoring:</strong> remove <code>retired: true</code> and run <code>repo apply</code>; in Azure DevOps also enable the policy by hand.</p>
+<p>A pipeline file changed by hand is removed too, and the Pull Request says so. A file that CloudTools did not write (for example the <code>none</code> variant) stays: delete it yourself.</p>
+<h2 id="moving-state">Moving state</h2>
+<p><code>cloudtools project-vending repo migrate-state REPOSITORY UNIT --from PLACE</code> prints the steps with ready-made commands. A person with access to both places moves the state.</p>
+<table>
+<thead>
+<tr>
+<th><code>--from</code></th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>azurerm:STORAGE/CONTAINER[/FILE]</code>, <code>gcs:BUCKET/PREFIX</code>, <code>local:FILE</code></td>
+<td>the state is somewhere else</td>
+</tr>
+<tr>
+<td><code>unit:REPOSITORY/UNIT</code></td>
+<td>the folder comes from another unit or repository</td>
+</tr>
+<tr>
+<td><code>none</code></td>
+<td>the resources exist but have no state: the team writes <code>import</code> blocks</td>
+</tr>
+<tr>
+<td>no option</td>
+<td>the place of the state changed in the description, for example after a change of the <a href="#network">network profile</a></td>
+</tr>
+</tbody>
+</table>
+<p>During this time the unit has the <code>terraform-plan-only</code> variant. Apply returns only after a plan without changes, so a mistake cannot change the resources. When the previous place is in the previous version of the
+description and the description is already merged, add <code>--base HEAD~1</code>.</p>
+<p><strong>Without moving:</strong> when both repositories share the storage, the new unit can take over the container of the previous one. Retire the previous unit, and in the new one set <code>names.container</code> and <code>state: existing</code>. As long
+as the previous one works, <code>repo plan</code> reports an error, because two pipelines would write to one state.</p>
 <h2 id="names">Names</h2>
 <p>Each can be changed: for the whole company with a pattern in <code>naming.json</code> (<code>patterns</code>), for one unit in <code>names</code>.</p>
 <table>
@@ -377,9 +705,14 @@ read its state.</p>
 <td><code>{unit}</code>, <code>{unit}-plan</code></td>
 </tr>
 <tr>
-<td>Azure DevOps Environment: apply, plan</td>
-<td><code>unit_ado_environment</code>, <code>unit_ado_plan_environment</code></td>
-<td><code>{repo}-{unit}</code>, <code>{repo}-{unit}-plan</code></td>
+<td>Azure DevOps Environment: apply</td>
+<td><code>unit_ado_environment</code></td>
+<td><code>{repo}-{unit}</code></td>
+</tr>
+<tr>
+<td>service connection: apply, plan</td>
+<td><code>unit_service_connection</code>, <code>unit_plan_service_connection</code></td>
+<td><code>sc-{repo}-{unit}</code>, <code>sc-{repo}-{unit}-plan</code></td>
 </tr>
 <tr>
 <td>app registration: apply, plan</td>
@@ -401,11 +734,14 @@ read its state.</p>
 <p>Container names (63 characters) and GCP account IDs (30 characters) that are too long are shortened with a checksum, always the same way.</p>
 <h2 id="what-is-checked">What is checked</h2>
 <ul>
-<li>the same container, account or Environment in two units, also from different repositories;</li>
+<li>the same container, account, Environment or service connection in two units, also retired ones and from different repositories;</li>
 <li>storage used by several repositories without <code>state.shared: true</code>;</li>
+<li><code>reads_state_of</code>: whether the unit exists, has a state, and the accounts can sign in to it;</li>
 <li>separate plan and apply accounts (plan runs code from a Pull Request before approval);</li>
 <li>unit approval not weaker than in the repository, <code>auto</code> only in the lab environment;</li>
-<li>network exceptions (<code>hosted-static-ip</code>, <code>hosted-internet</code>) with a reason, a person and a review date; production needs separate consent.</li>
+<li><a href="#network">network profile</a>: a matching runner, and for exceptions a reason, a person, a review date and separate consent for production;</li>
+<li>repositories with different kinds of access do not share storage;</li>
+<li>folders with <code>.tf</code> files but no unit: <code>repo plan NAME --live</code> and <code>repo apply</code> report them, and <code>repo scan</code> gives the hint.</li>
 </ul>
 <h2 id="splitting-into-repositories">Splitting into repositories</h2>
 <p>Any split works: one for everything, by team, technology, cloud or environment. Another repository does not change the previous ones. Units

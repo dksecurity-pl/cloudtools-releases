@@ -60,7 +60,7 @@
   // Pipeline'y repozytoriów: szablony, gałęzie, agenci, logowanie do chmury.
   "pipelines": {
     // pola elementu:
-    //   repository: repozytorium Azure DevOps źródła szablonów <klucz>. Pole source wariantu w katalogu wskazuje źródło: v4 (produkcja: deploy-v4, state-management), cloud-tools (szablony testowe z bootstrap: deploy-cloudtools) albo własna nazwa. Oba wbudowane źródła działają jednocześnie, wybór na liście rozwijanej „deploy” w GUI
+    //   repository: repozytorium Azure DevOps źródła szablonów <klucz>. Pole source wariantu w katalogu wskazuje źródło: v4 (produkcja: deploy-v4, state-management), cloud-tools (szablony CloudTools z pipelines init: deploy-cloudtools) albo własna nazwa. Oba wbudowane źródła działają jednocześnie, wybór na liście rozwijanej „deploy” w GUI
     //   ref: wersja repozytorium źródła; gałąź lub tag musi istnieć
     //   gcp_template: plik logiki dla projektów GCP (pr-…). Szablon cloud-tools musi mieć parametry stateBackend, gcsBucket, gcsPrefix, gcsStateName (state w GCS) i WIF dla GCP; v4 obsługuje tylko state w Azure Storage i logowanie do GCP kluczem (gcpSecureFile)
     //   azure_template: plik logiki dla subskrypcji Azure (sub-…)
@@ -296,6 +296,14 @@
     //   default: kilka domyślnych zasobów state'u dla typu repozytorium <klucz> (np. dwa działy w infra). Gdy w options są co najmniej dwie pozycje dla wybranego backendu, GUI pokazuje pod repozytoriami przyciski do przełączania (jak „State Terraform”); własny storage account / bucket w sekcji Zaawansowane nadal wygrywa. CLI i wniosek: --state-preset infra=dzial-b, state.preset. Bez presetów wszystko działa jak dotąd (przykład)
     "presets": {}
   },
+
+  // Runner każdego profilu sieci: private, hosted-private, hosted-static-ip, hosted-internet. Profil repozytorium wybiera się tylko w repositories/<nazwa>.yaml. Np. {"hosted-private": {"runs_on": "firma-vnet"}}. Pliku lokalnego stanowiska ta sekcja nie przyjmuje.
+  // pola elementu:
+  //   runs_on: GitHub: runner pipeline'ów repozytoriów z tym profilem. private bez wpisu używa github.workflow.runs_on, hosted-internet — ubuntu-latest; pozostałe profile wymagają wpisu
+  //   pool_name: Azure DevOps: pula pipeline'ów repozytoriów z tym profilem. private bez wpisu używa pipelines.pool_name, hosted-internet — Azure Pipelines; pozostałe profile wymagają wpisu
+  //   ip_rules: tylko hosted-static-ip: stałe adresy wyjściowe runnera. Storage ze state'em przyjmie połączenia tylko z nich
+  //   location: tylko hosted-static-ip: region runnera. Reguły IP nie działają dla ruchu z tego samego regionu co storage, więc CloudTools ostrzega, gdy są takie same
+  "network_profiles": {},
 
   // Kto wykonuje zmiany: Twoje konto (lab, mode: local) albo pipeline platformy kontami ct-*.
   "execution": {

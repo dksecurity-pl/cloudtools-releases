@@ -134,6 +134,66 @@ aplikacji Entra ID (T35 daje skrypt dla administratora Entra ID).</p>
 <h2 id="6-pierwszy-workload">6. Pierwszy workload</h2>
 <p>GUI → <strong>project-vending → Nowy workload / środowisko</strong>: projekt, środowisko, typy repozytoriów; podgląd pokazuje, co
 powstanie, potem uruchomienie (w trybie pipeline powstaje wniosek w Pull Requeście).</p>
+<h2 id="7-repozytoria-własne">7. Repozytoria własne</h2>
+<p>Dla kodu spoza workloadów: fundament chmury, sieć, Entra ID, polityki. Nazwa repozytorium i foldery są dowolne. Każdy folder, który ma działać osobno (<strong>jednostka</strong>), dostaje własny state, pipeline
+i konta: jedno do planu, tylko z odczytem, i drugie do apply. Pełny opis: <a href="own-repositories.html">repozytoria własne</a>.</p>
+<p>Wszystko zrobisz w GUI → <strong>project-vending → Repozytoria własne</strong> albo poleceniami <code>cloudtools project-vending repo …</code>.</p>
+<h3 id="pierwsze-repozytorium-od-zera">Pierwsze repozytorium od zera</h3>
+<ol>
+<li><strong>Runner.</strong> Ustaw go raz dla firmy w <code>modules/project-vending.json</code>: <code>github.workflow.runs_on</code> albo <code>pipelines.pool_name</code> w Azure DevOps. Domyślny profil sieci <code>private</code> wymaga maszyny, która sięga do
+   storage'u ze state'em.</li>
+<li><strong>Szablony pipeline'ów:</strong> <code>cloudtools project-vending pipelines init</code> zakłada Twoje repozytorium szablonów.</li>
+<li><strong>Gotowość.</strong> Uruchom skrypty administratorów i sprawdź, że niczego nie brakuje (rozdział 5).</li>
+<li><strong>Nowe repozytorium.</strong> Podaj nazwę, zespół właścicieli (co najmniej dwie osoby) i storage account na state. Strona pokaże plik <code>repositories/&lt;nazwa&gt;.yaml</code>; zapisz go albo otwórz Pull Request i scal go.</li>
+<li><strong>Dodaj folder</strong> dla każdej jednostki, np. <code>azure/network/prod</code>: chmura, środowisko, właściciele, wariant pipeline'u.</li>
+<li><strong>Sprawdź na żywo</strong> pokazuje, co powstanie. Niczego nie zmienia.</li>
+<li><strong>Zastosuj.</strong> CloudTools zakłada repozytorium, jego ochronę, konta i federację, a pipeline'y oddaje w Pull Requeście. Nowe miejsce na state też może przyjść jako Pull Request do landing zone. Scal je i zastosuj
+   jeszcze raz, aż strona pokaże, że nie ma nic do założenia.</li>
+<li><strong>Role w chmurze.</strong> Nadaj kontom role tam, gdzie pracuje jednostka. Wynik podaje nazwy kont; CloudTools tych ról nie nadaje.</li>
+<li>Otwórz Pull Request ze zmianą w folderze: uruchomi się plan tylko tej jednostki i skaner Checkov, który zatrzyma poważne błędy, np. publiczny bucket albo rolę Owner. Po akceptacji właściciela i scaleniu rusza apply.</li>
+</ol>
+<h3 id="kolejny-folder">Kolejny folder</h3>
+<p><strong>Dodaj folder</strong>, a gdy kod już jest w repozytorium: <strong>Wykryj foldery</strong>, które pokaże foldery z plikami <code>.tf</code> bez jednostki. Potem <strong>Sprawdź na żywo</strong> i <strong>Zastosuj</strong>. Klucz jednostki się nie zmienia; folder można
+później przenieść.</p>
+<h3 id="profil-sieci">Profil sieci</h3>
+<table>
+<thead>
+<tr>
+<th>Profil</th>
+<th>Kiedy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>private</code></td>
+<td>domyślny: własny runner w sieci firmy, state za private endpointem</td>
+</tr>
+<tr>
+<td><code>hosted-private</code></td>
+<td>maszyny dostawcy w Twojej sieci VNet, state za private endpointem</td>
+</tr>
+<tr>
+<td><code>hosted-static-ip</code></td>
+<td>wyjątek: maszyny ze stałym adresem IP, storage otwarty tylko dla tych adresów</td>
+</tr>
+<tr>
+<td><code>hosted-internet</code></td>
+<td>wyjątek: zwykła maszyna w internecie, state chroniony samą tożsamością</td>
+</tr>
+</tbody>
+</table>
+<p>Wyjątek wymaga powodu, osoby zatwierdzającej i daty przeglądu, a dla produkcji osobnej zgody. Profil zmienia się tylko Pull Requestem do repozytorium konfiguracji. Włącz na jego gałęzi głównej wymaganą
+akceptację innej osoby. Szczegóły: <a href="own-repositories.html#sieć">sieć</a>.</p>
+<h3 id="wycofanie-jednostki">Wycofanie jednostki</h3>
+<ol>
+<li>Usuń zasoby Pull Requestem w folderze jednostki, póki jej pipeline działa.</li>
+<li><strong>Wycofaj</strong>, zapisz zmianę opisu, a potem <strong>Zastosuj</strong> i scal Pull Request, który usuwa pipeline.</li>
+<li>Usuń ręcznie resztę z listy (konta, Environments, state) i na końcu <strong>Usuń wpis</strong>.</li>
+</ol>
+<p>CloudTools nie usuwa zasobów, kont ani state'u. Szczegóły: <a href="own-repositories.html#wycofanie-jednostki">wycofanie jednostki</a>.</p>
+<h3 id="przeniesienie-stateu">Przeniesienie state'u</h3>
+<p><strong>Przenieś state</strong> podaje gotowe kroki: z innego storage'u, GCS, pliku na dysku, innej jednostki albo dla zasobów, które nie mają jeszcze state'u. State przenosi osoba z dostępem do obu miejsc. Na ten czas
+jednostka robi tylko plan, a apply wraca dopiero po planie bez zmian. Szczegóły: <a href="own-repositories.html#przeniesienie-stateu">przeniesienie state'u</a>.</p>
 </article>
 <footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
 </div>

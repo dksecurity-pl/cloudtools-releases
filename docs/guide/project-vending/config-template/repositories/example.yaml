@@ -9,10 +9,14 @@ name: example
 # Platforma: github albo azure-devops. Bez wpisu: z konfiguracji CloudTools.
 scm: github
 
+# Azure DevOps: projekt, w którym jest repozytorium. Wymagane przy scm: azure-devops, w GitHub puste. Projekt musi być prywatny.
+ado_project: ""
+
 # true = repozytorium już istnieje i ma kod: zmiany w nim tylko przez Pull Request.
 adopt: false
 
 # Zespoły odpowiadające za wszystko, co nie ma własnego właściciela.
+# Azure DevOps: zespół projektu, grupa z pełną nazwą albo adres e-mail; kilka grup = akceptacja z każdej.
 owners: [platform-team]
 
 # Kto akceptuje zmiany: code_owners (domyślnie) | environment | both | auto (tylko lab).
@@ -28,9 +32,24 @@ state:
   # false = storage tylko dla tego repozytorium, kontener nazywa się jak klucz jednostki.
   # true = storage wspólny, kontener ma w nazwie także repozytorium. Zmiana tej opcji zmienia nazwy kontenerów.
   shared: false
+  # Nowy storage zakłada landing zone przez Pull Request. Gdy jest ich kilka, podaj nazwę właściwej.
+  landing_zone: ""
+  # Tylko dla storage'u poza landing zone: gdzie jest albo gdzie ma go założyć administrator. Podaj oba pola albo żadne.
+  subscription_id: ""
+  resource_group: ""
+  # Region w skrypcie administratora, np. westeurope.
+  location: ""
+  # Tylko dla tego skryptu i profili prywatnych: podsieć, z której sięga runner. Skrypt założy w niej private endpoint storage'u.
+  subnet_id: ""
+  # Strefa privatelink.blob.core.windows.net połączona z siecią runnera. Bez niej wpis w DNS dodaje się osobno.
+  private_dns_zone_id: ""
 
 network:
-  # private (domyślnie) | hosted-private | hosted-static-ip | hosted-internet. Dotyczy całego repozytorium.
+  # Wybiera runner i dostęp do storage'u ze state'em. Dotyczy całego repozytorium. Runnery profili: network_profiles w modules/project-vending.json.
+  #   private (domyślnie): własny runner w sieci firmy, storage tylko z private endpointem
+  #   hosted-private: runner dostawcy w sieci firmy (GitHub larger runner z VNet albo Managed DevOps Pool), storage jak wyżej
+  #   hosted-static-ip: runner dostawcy ze stałym IP, storage przyjmuje tylko jego adresy
+  #   hosted-internet: zwykła maszyna dostawcy, storage dostępny z internetu; chroni go tylko tożsamość
   # Dwa ostatnie to wyjątki i wymagają pól reason, approved_by i review_by.
   profile: private
   reason: ""
@@ -50,6 +69,13 @@ gcp:
 # true = push rulesety w GitHub: zmianę w .github/ i w folderze jednostki wypchnie tylko jej zespół (na każdą gałąź).
 # false osłabia rozdzielenie: zespół mógłby na swojej gałęzi uruchomić plan cudzego folderu.
 push_rules: true
+
+# true = konta Entra ID działają tylko z zatwierdzonej wersji reusable workflow. Dotyczy całego repozytorium; nie łączy się z kontami GCP.
+strict_workflow: false
+
+# Azure DevOps: true = service connections jednostek działają tylko w pipeline'ie opartym na szablonie wariantu (check Required template).
+# Ogranicza plik pipeline'u, a nie kod Terraform. Po zmianie wariantu stary check trzeba usunąć ręcznie.
+required_template: false
 
 # Domyślny pipeline jednostek. Wersje zapisuj w cudzysłowie.
 pipeline:
@@ -93,6 +119,8 @@ units:
       plan_app_registration: ""
       service_account: ""
       plan_service_account: ""
+      service_connection: ""
+      plan_service_connection: ""
       workflow_file: ""
 
   gcp-network-lab:
@@ -112,3 +140,18 @@ units:
     pipeline: {variant: checks}
     # none = bez kontenera na state.
     state: none
+    # Jednostki, których state czytają konta tej jednostki (klucz albo repozytorium/klucz). Daje odczyt całego state'u, razem z sekretami.
+    reads_state_of: []
+
+  legacy-dns:
+    path: azure/dns
+    providers: [azure]
+    # existing = kontener już jest i ma state tego folderu. Bez tego CloudTools nie da kontom dostępu do istniejącego kontenera.
+    state: existing
+    names: {container: old-dns-state}
+
+  old-backup:
+    path: azure/backup
+    providers: [azure]
+    # true = jednostka wycofana (repo retire): repo apply usuwa jej pipeline, a nazwy, konta i kontener zostają zajęte, dopóki wpis tu jest.
+    retired: true

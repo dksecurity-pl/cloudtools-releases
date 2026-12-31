@@ -9,10 +9,14 @@ name: example
 # Platform: github or azure-devops. When missing: from the CloudTools configuration.
 scm: github
 
+# Azure DevOps: the project that holds the repository. Required with scm: azure-devops, empty in GitHub. The project must be private.
+ado_project: ""
+
 # true = the repository already exists and has code: changes in it only through a Pull Request.
 adopt: false
 
 # Teams responsible for everything that has no owner of its own.
+# Azure DevOps: a project team, a full group name or an e-mail address; several groups = an approval from each.
 owners: [platform-team]
 
 # Who approves changes: code_owners (default) | environment | both | auto (lab only).
@@ -28,9 +32,25 @@ state:
   # false = storage only for this repository, the container is named after the unit key.
   # true = shared storage, the container name also includes the repository. Changing this option changes container names.
   shared: false
+  # A landing zone creates new storage through a Pull Request. If there are several, give the name of the right one.
+  landing_zone: ""
+  # Only for storage outside the landing zone: where it is, or where an administrator is to create it. Give both fields or neither.
+  subscription_id: ""
+  resource_group: ""
+  # Region in the administrator script, e.g. westeurope.
+  location: ""
+  # Only for that script and private profiles: the subnet the runner can reach. The script creates a private endpoint of the storage in it.
+  subnet_id: ""
+  # Zone privatelink.blob.core.windows.net linked to the runner network. Without it add the DNS record separately.
+  private_dns_zone_id: ""
 
 network:
-  # private (default) | hosted-private | hosted-static-ip | hosted-internet. Applies to the whole repository.
+  # Chooses the runner and the access to the state storage. Applies to the whole repository. Runners of the profiles: network_profiles in
+  # modules/project-vending.json.
+  #   private (default): your own runner in the company network, storage with a private endpoint only
+  #   hosted-private: provider runner in the company network (GitHub larger runner with a VNet or a Managed DevOps Pool), storage as above
+  #   hosted-static-ip: provider runner with a static IP, the storage accepts only its addresses
+  #   hosted-internet: ordinary provider machine, storage reachable from the internet and protected by identity only
   # The last two are exceptions and require reason, approved_by and review_by.
   profile: private
   reason: ""
@@ -50,6 +70,13 @@ gcp:
 # true = GitHub push rulesets: only the owning team can push a change in .github/ and in a unit's folder (to any branch).
 # false weakens the separation: a team could run the plan of somebody else's folder from its own branch.
 push_rules: true
+
+# true = Entra ID accounts work only from the approved version of the reusable workflow. Applies to the whole repository; cannot be combined with GCP accounts.
+strict_workflow: false
+
+# Azure DevOps: true = the units' service connections work only in a pipeline based on the variant's template (Required template check).
+# It limits the pipeline file, not the Terraform code. After a change of the variant delete the old check by hand.
+required_template: false
 
 # Default pipeline of the units. Put versions in quotes.
 pipeline:
@@ -93,6 +120,8 @@ units:
       plan_app_registration: ""
       service_account: ""
       plan_service_account: ""
+      service_connection: ""
+      plan_service_connection: ""
       workflow_file: ""
 
   gcp-network-lab:
@@ -112,3 +141,18 @@ units:
     pipeline: {variant: checks}
     # none = no state container.
     state: none
+    # Units whose state the accounts of this unit read (key or repository/key). Gives read access to the whole state, secrets included.
+    reads_state_of: []
+
+  legacy-dns:
+    path: azure/dns
+    providers: [azure]
+    # existing = the container is already there and holds the state of this folder. Without it CloudTools gives the accounts no access to an existing container.
+    state: existing
+    names: {container: old-dns-state}
+
+  old-backup:
+    path: azure/backup
+    providers: [azure]
+    # true = a retired unit (repo retire): repo apply removes its pipeline, and its names, accounts and container stay taken as long as this entry is here.
+    retired: true

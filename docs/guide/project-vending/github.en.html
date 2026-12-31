@@ -360,7 +360,7 @@ github:
 <ul>
 <li>The workflow in the repository: templates <code>templates/workflows/&lt;gcp|azure&gt;/&lt;type&gt;.yml.j2</code>, result <code>.github/workflows/deploy-&lt;env&gt;.yml</code>.</li>
 <li>It calls the reusable workflow from <code>github.workflow.repository</code> (<code>gcp_path</code> / <code>azure_path</code>, version <code>ref</code>).</li>
-<li>The reusable workflow is developed in the <code>dksecurity-pl/terraform-workflows</code> repository (tags <code>v1</code>, <code>v2</code>, …). A starter copy for new deployments, with commands: <code>bootstrap/github-terraform-workflows/</code> in project-vending.</li>
+<li>That repository belongs to the customer. <code>cloudtools project-vending pipelines init</code> creates it and <code>pipelines update</code> delivers new versions (<a href="own-repositories.en.html#template-repository">template repository</a>).</li>
 </ul>
 <h2 id="runner-and-private-network">Runner and private network</h2>
 <p>The plan and apply jobs run on a GitHub machine (<code>ubuntu-latest</code>) by default. Such a machine connects from the internet, so it cannot reach the state in a storage account with public access turned off (<code>publicNetworkAccess: Disabled</code>) and a private endpoint only. <code>preflight</code> warns about this combination.</p>

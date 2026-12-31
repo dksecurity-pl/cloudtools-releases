@@ -135,6 +135,66 @@ WIF groups to Entra ID applications (T35 gives a script for the Entra ID adminis
 <h2 id="6-first-workload">6. First workload</h2>
 <p>GUI → <strong>project-vending → New workload / environment</strong>: project, environment, repository types; the preview shows what
 will be created, then the run (in pipeline mode a request in a pull request is created).</p>
+<h2 id="7-own-repositories">7. Own repositories</h2>
+<p>For code outside the workloads: cloud foundation, network, Entra ID, policies. The repository name and folders can be anything. Every folder that works separately (a <strong>unit</strong>) gets its own state, pipeline
+and accounts: one for plan, read only, and another for apply. Full description: <a href="own-repositories.en.html">own repositories</a>.</p>
+<p>You can do everything in GUI → <strong>project-vending → Own repositories</strong> or with <code>cloudtools project-vending repo …</code> commands.</p>
+<h3 id="first-repository-from-scratch">First repository from scratch</h3>
+<ol>
+<li><strong>Runner.</strong> Set it once for the company in <code>modules/project-vending.json</code>: <code>github.workflow.runs_on</code>, or <code>pipelines.pool_name</code> in Azure DevOps. The default network profile <code>private</code> needs a machine that can
+   reach the state storage.</li>
+<li><strong>Pipeline templates:</strong> <code>cloudtools project-vending pipelines init</code> creates your template repository.</li>
+<li><strong>Readiness.</strong> Run the administrator scripts and check that nothing is missing (section 5).</li>
+<li><strong>New repository.</strong> Give the name, the owner team (at least two people) and the storage account for state. The page shows the <code>repositories/&lt;name&gt;.yaml</code> file; save it, or open a Pull Request and merge it.</li>
+<li><strong>Add folder</strong> for every unit, e.g. <code>azure/network/prod</code>: cloud, environment, owners, pipeline variant.</li>
+<li><strong>Check live</strong> shows what will be created. It changes nothing.</li>
+<li><strong>Apply.</strong> CloudTools creates the repository, its protection, accounts and federation, and delivers pipelines in a Pull Request. New space for state can also come as a Pull Request to the landing zone. Merge them
+   and apply again until the page says there is nothing to create.</li>
+<li><strong>Cloud roles.</strong> Grant the accounts roles where the unit works. The result lists the account names; CloudTools does not grant these roles.</li>
+<li>Open a Pull Request with a change in the folder (the Checkov scanner stops serious mistakes, e.g. a public bucket or the Owner role): only that unit's plan runs. After the owner's approval and the merge, apply starts.</li>
+</ol>
+<h3 id="another-folder">Another folder</h3>
+<p><strong>Add folder</strong>, or when the code is already in the repository, <strong>Detect folders</strong>, which shows folders with <code>.tf</code> files and no unit. Then <strong>Check live</strong> and <strong>Apply</strong>. The unit key never changes; the folder can be
+moved later.</p>
+<h3 id="network-profile">Network profile</h3>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>private</code></td>
+<td>default: your own runner in the company network, state behind a private endpoint</td>
+</tr>
+<tr>
+<td><code>hosted-private</code></td>
+<td>provider machines in your VNet, state behind a private endpoint</td>
+</tr>
+<tr>
+<td><code>hosted-static-ip</code></td>
+<td>exception: machines with a fixed IP address, storage open only to those addresses</td>
+</tr>
+<tr>
+<td><code>hosted-internet</code></td>
+<td>exception: a regular internet machine, state protected by identity only</td>
+</tr>
+</tbody>
+</table>
+<p>An exception needs a reason, an approver and a review date, and a separate consent for production. Only a Pull Request to the configuration repository changes the profile. Require another person's approval on its
+main branch. Details: <a href="own-repositories.en.html#network">network</a>.</p>
+<h3 id="retiring-a-unit">Retiring a unit</h3>
+<ol>
+<li>Delete the resources with a Pull Request in the unit folder while its pipeline still works.</li>
+<li><strong>Retire</strong>, save the description change, then <strong>Apply</strong> and merge the Pull Request that removes the pipeline.</li>
+<li>Delete the rest of the list by hand (accounts, Environments, state) and finally <strong>Remove entry</strong>.</li>
+</ol>
+<p>CloudTools does not delete resources, accounts or state. Details: <a href="own-repositories.en.html#retiring-a-unit">retiring a unit</a>.</p>
+<h3 id="moving-state">Moving state</h3>
+<p><strong>Move state</strong> gives ready-made steps: from other storage, GCS, a file on disk, another unit, or for resources that have no state yet. A person with access to both places moves the state. Meanwhile the unit only
+plans, and apply comes back only after a plan with no changes. Details: <a href="own-repositories.en.html#moving-state">moving state</a>.</p>
 </article>
 <footer>Licencja / License: EULA CloudTools · <a href="mailto:biuro@dksecurity.pl">biuro@dksecurity.pl</a></footer>
 </div>

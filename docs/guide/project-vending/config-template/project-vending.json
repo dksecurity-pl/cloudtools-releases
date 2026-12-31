@@ -156,6 +156,7 @@
     },
     "presets": {}
   },
+  "network_profiles": {},
   "execution": {
     "mode": "local",
     "allow_local": true,

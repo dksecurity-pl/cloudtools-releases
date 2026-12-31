@@ -60,7 +60,7 @@
   // Repository pipelines: templates, branches, agents, cloud sign-in.
   "pipelines": {
     // item fields:
-    //   repository: Azure DevOps repository of the template source <key>. The variant's source field in the catalog points to the source: v4 (production: deploy-v4, state-management), cloud-tools (bootstrap test templates: deploy-cloudtools) or your own name. Both built-in sources work side by side, chosen in the "deploy" drop-down in the GUI
+    //   repository: Azure DevOps repository of the template source <key>. The variant's source field in the catalog points to the source: v4 (production: deploy-v4, state-management), cloud-tools (CloudTools templates from pipelines init: deploy-cloudtools) or your own name. Both built-in sources work side by side, chosen in the "deploy" drop-down in the GUI
     //   ref: version of the source repository; the branch or tag must exist
     //   gcp_template: logic file for GCP projects (pr-…). The cloud-tools template must have the parameters stateBackend, gcsBucket, gcsPrefix, gcsStateName (state in GCS) and WIF for GCP; v4 supports only state in Azure Storage and GCP sign-in with a key (gcpSecureFile)
     //   azure_template: logic file for Azure subscriptions (sub-…)
@@ -296,6 +296,14 @@
     //   default: several default state resources for the repository type <key> (e.g. two departments in infra). When options has at least two entries for the chosen backend, the GUI shows buttons under the repositories to switch between them (like "State Terraform"); your own storage account / bucket in the Advanced section still wins. CLI and request: --state-preset infra=dept-b, state.preset. Without presets everything works as before (example)
     "presets": {}
   },
+
+  // Runner of each network profile: private, hosted-private, hosted-static-ip, hosted-internet. The profile of a repository is chosen only in repositories/<name>.yaml. E.g. {"hosted-private": {"runs_on": "company-vnet"}}. The local workstation file cannot set this section.
+  // item fields:
+  //   runs_on: GitHub: runner of the pipelines of repositories with this profile. private without an entry uses github.workflow.runs_on, hosted-internet uses ubuntu-latest; the other profiles need an entry
+  //   pool_name: Azure DevOps: pool of the pipelines of repositories with this profile. private without an entry uses pipelines.pool_name, hosted-internet uses Azure Pipelines; the other profiles need an entry
+  //   ip_rules: hosted-static-ip only: static outbound addresses of the runner. The state storage accepts connections only from them
+  //   location: hosted-static-ip only: region of the runner. IP rules do not work for traffic from the same region as the storage, so CloudTools warns when they are equal
+  "network_profiles": {},
 
   // Who makes changes: your account (lab, mode: local) or the platform pipeline with ct-* accounts.
   "execution": {
