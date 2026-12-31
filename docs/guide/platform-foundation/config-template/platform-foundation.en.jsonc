@@ -297,7 +297,7 @@
     },
     // storage accounts where projects keep their tfstate files; with CMEK each has its own key — generated in the landing zone Key Vault by default (cmek-<name>), or an own key (cmek_key_id — versionless URI, cmek_key_vault_id) — Terraform creates them in stage 1 with the storage-account module (private, with diagnostics), so they are managed as code; usually one, several e.g. per department; containers optional (a project's container is usually created with the project) (values: list of {name, containers, cmek_key_id, cmek_key_vault_id, public_access})
     "storage_accounts": [],
-    // true = stage 5 code accepts storage with a public endpoint for repositories with network profile hosted-static-ip or hosted-internet. It opens nothing by itself: project-vending writes public_access into the storage file, by Pull Request, with the consent from the repository description. Existing storage with a private endpoint is never opened. Needs a storage-account module with the public_access variable (values: true, false)
+    // former name of state.public_access; it still works, not meant for new configurations (values: true, false)
     "public_state_storage": false,
     "agents": {
       // Managed DevOps Pool (Dev Center + project + pool) in the agent subnet; only when the deployment code repository is in Azure DevOps (values: true, false)
@@ -350,6 +350,8 @@
   "state": {
     // where the state is: a container in a storage account or a folder in a GCS bucket; --state-backend, switch in the GUI (values: azurerm, gcs)
     "backend": "azurerm",
+    // whether new state storage reachable from the internet can be created. false = new places for state are private only; what already works (public storage, repository exceptions, a landing zone without a network) stays unchanged. true = a repository with the hosted-static-ip or hosted-internet profile can get storage with a public endpoint, and a landing zone can be created on provider agents without its own network. It works only from the configuration repository (preferably modules/platform-foundation.json; GUI: Platform foundation → Landing zone) (values: true, false)
+    "public_access": false,
     "azurerm": {
       // item fields:
       //   name: storage account for the state of the repository type <key> (containers <target>-<type>), next to state.gcs.buckets.<key>; --storage-account

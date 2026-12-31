@@ -195,6 +195,7 @@
   "landing_zones": [],
   "state": {
     "backend": "azurerm",
+    "public_access": false,
     "azurerm": {
       "storage_accounts": {}
     },
