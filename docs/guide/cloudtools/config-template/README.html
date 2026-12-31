@@ -86,6 +86,16 @@ stanowisko i każdy pipeline czyta je przy starcie; zmiana = Pull Request. To je
 <td>w repozytorium modułu: <code>cloudtools-project-vending/docs/config-template/</code> (<code>project-vending.json</code>, <code>.jsonc</code>, <code>.en.jsonc</code>)</td>
 </tr>
 <tr>
+<td><code>repositories/&lt;nazwa&gt;.yaml</code></td>
+<td>project-vending: repozytoria własne o dowolnej nazwie i podziale na foldery, jeden plik na repozytorium</td>
+<td>w repozytorium modułu: <code>cloudtools-project-vending/docs/config-template/repositories/</code> (<code>example.yaml</code>, <code>example.en.yaml</code>); opis: <code>docs/own-repositories.md</code></td>
+</tr>
+<tr>
+<td><code>pipelines/catalog.yaml</code>, <code>pipelines/templates/</code></td>
+<td>project-vending: własne warianty pipeline'ów repozytoriów własnych (nieobowiązkowe)</td>
+<td><code>cloudtools project-vending pipelines copy WARIANT NOWY</code></td>
+</tr>
+<tr>
 <td><code>cloudtools.license</code></td>
 <td>licencja (plik od dksecurity.pl); w pipeline'ach — sekret <code>CLOUDTOOLS_LICENSE</code></td>
 <td>—</td>

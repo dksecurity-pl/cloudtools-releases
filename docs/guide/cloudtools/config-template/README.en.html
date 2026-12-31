@@ -86,6 +86,16 @@ workstation and pipeline reads it at start; a change = a Pull Request. This is s
 <td>in the module repository: <code>cloudtools-project-vending/docs/config-template/</code> (<code>project-vending.json</code>, <code>.en.jsonc</code>, <code>.jsonc</code>)</td>
 </tr>
 <tr>
+<td><code>repositories/&lt;name&gt;.yaml</code></td>
+<td>project-vending: own repositories with any name and any split into folders, one file per repository</td>
+<td>in the module repository: <code>cloudtools-project-vending/docs/config-template/repositories/</code> (<code>example.yaml</code>, <code>example.en.yaml</code>); description: <code>docs/own-repositories.en.md</code></td>
+</tr>
+<tr>
+<td><code>pipelines/catalog.yaml</code>, <code>pipelines/templates/</code></td>
+<td>project-vending: your own pipeline variants for own repositories (optional)</td>
+<td><code>cloudtools project-vending pipelines copy VARIANT NEW</code></td>
+</tr>
+<tr>
 <td><code>cloudtools.license</code></td>
 <td>the license (file from dksecurity.pl); in pipelines — secret <code>CLOUDTOOLS_LICENSE</code></td>
 <td>—</td>
