@@ -94,7 +94,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <h2 id="zasady-bezpieczeństwa">Zasady bezpieczeństwa</h2>
 <p><strong>Storage accounty state'u</strong></p>
 <ul>
-<li>dostęp publiczny wyłączony, tylko private endpoint (wyjątek: storage bootstrap w etapach 0–2, tylko adres IP operatora i na czas joba adres agenta, ADR-0019);</li>
+<li>dostęp publiczny wyłączony, tylko private endpoint (wyjątki: storage bootstrap w etapach 0–2, tylko adres IP operatora i na czas joba adres agenta, ADR-0019; <a href="deployment.html#etap-5--storage-accounty-na-state-projektów">storage z publicznym endpointem</a> dla repozytoriów własnych, za zgodą);</li>
 <li>tylko Entra ID: klucze współdzielone wyłączone (<code>shared_access_key_enabled = false</code>), <code>default_to_oauth_authentication</code>, backend Terraform z <code>use_azuread_auth = true</code>;</li>
 <li>TLS 1.2, szyfrowanie infrastruktury, wersjonowanie blobów, soft delete blobów i kontenerów (30 dni), change feed, replikacja GRS;</li>
 <li>blokada <code>CanNotDelete</code> na grupach zasobów state'u;</li>

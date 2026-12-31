@@ -143,6 +143,10 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td>Network Contributor</td>
 <td><code>4d97b98b-1d4f-4787-a291-c67834d212e7</code></td>
 </tr>
+<tr>
+<td>Storage Blob Data Reader (odczyt state'u: konta planu repozytoriów własnych z project-vending)</td>
+<td><code>2a2b9908-6ea1-4ae2-8e65-a410df84e7d1</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="a-rejestracja-dostawców-zasobów-raz-administrator">A. Rejestracja dostawców zasobów (raz, administrator)</h2>
@@ -159,7 +163,7 @@ az provider show --namespace Microsoft.DevOpsInfrastructure --query registration
 }
 </code></pre>
 <h2 id="b--c-wariant-1-contributor--rbac-z-warunkiem-domyślny">B / C. Wariant 1: Contributor + RBAC z warunkiem (domyślny)</h2>
-<p>Subskrypcja jest dedykowana tylko landing zone, więc <em>Contributor</em> na niej nie daje dostępu do niczego innego. Nadawanie ról jest ograniczone warunkiem do trzech ról z tabeli wyżej (dodawanie i usuwanie przypisań).</p>
+<p>Subskrypcja jest dedykowana tylko landing zone, więc <em>Contributor</em> na niej nie daje dostępu do niczego innego. Nadawanie ról jest ograniczone warunkiem do ról z tabeli wyżej (dodawanie i usuwanie przypisań).</p>
 <pre><code class="language-bash">SUB=/subscriptions/&lt;ID subskrypcji&gt;
 WHO=&lt;object ID operatora albo service principala pipeline'u&gt;
 TYPE=User            # albo ServicePrincipal dla C
@@ -176,7 +180,7 @@ az role assignment create --assignee-object-id &quot;$WHO&quot; --assignee-princ
  )
  OR
  (
-  @Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {ba92f5b4-2d11-453d-a403-e96b0029c9fe, acdd72a7-3385-48ef-bd42-f606fba81ae7, 4d97b98b-1d4f-4787-a291-c67834d212e7}
+  @Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {ba92f5b4-2d11-453d-a403-e96b0029c9fe, acdd72a7-3385-48ef-bd42-f606fba81ae7, 4d97b98b-1d4f-4787-a291-c67834d212e7, 2a2b9908-6ea1-4ae2-8e65-a410df84e7d1}
  )
 )
 AND
@@ -186,14 +190,14 @@ AND
  )
  OR
  (
-  @Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {ba92f5b4-2d11-453d-a403-e96b0029c9fe, acdd72a7-3385-48ef-bd42-f606fba81ae7, 4d97b98b-1d4f-4787-a291-c67834d212e7}
+  @Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {ba92f5b4-2d11-453d-a403-e96b0029c9fe, acdd72a7-3385-48ef-bd42-f606fba81ae7, 4d97b98b-1d4f-4787-a291-c67834d212e7, 2a2b9908-6ea1-4ae2-8e65-a410df84e7d1}
  )
 )
 EOF
 )&quot;
 </code></pre>
 <pre><code class="language-hcl">locals {
-  lz_delegable_roles = &quot;ba92f5b4-2d11-453d-a403-e96b0029c9fe, acdd72a7-3385-48ef-bd42-f606fba81ae7, 4d97b98b-1d4f-4787-a291-c67834d212e7&quot;
+  lz_delegable_roles = &quot;ba92f5b4-2d11-453d-a403-e96b0029c9fe, acdd72a7-3385-48ef-bd42-f606fba81ae7, 4d97b98b-1d4f-4787-a291-c67834d212e7, 2a2b9908-6ea1-4ae2-8e65-a410df84e7d1&quot;
   lz_rbac_condition  = &lt;&lt;-EOT
     (
      (!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'}))

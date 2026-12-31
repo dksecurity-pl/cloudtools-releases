@@ -94,7 +94,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <h2 id="security-rules">Security rules</h2>
 <p><strong>State storage accounts</strong></p>
 <ul>
-<li>public access disabled, private endpoint only (exception: the bootstrap storage in stages 0–2, operator IP address only and, during a job, the agent address, ADR-0019);</li>
+<li>public access disabled, private endpoint only (exceptions: the bootstrap storage in stages 0–2, operator IP address only and, during a job, the agent address, ADR-0019; <a href="deployment.en.html#stage-5--storage-accounts-for-project-state">storage with a public endpoint</a> for own repositories, with consent);</li>
 <li>Entra ID only: shared keys disabled (<code>shared_access_key_enabled = false</code>), <code>default_to_oauth_authentication</code>, Terraform backend with <code>use_azuread_auth = true</code>;</li>
 <li>TLS 1.2, infrastructure encryption, blob versioning, blob and container soft delete (30 days), change feed, GRS replication;</li>
 <li>a <code>CanNotDelete</code> lock on the state resource groups;</li>

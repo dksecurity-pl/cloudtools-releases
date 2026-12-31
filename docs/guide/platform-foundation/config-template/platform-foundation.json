@@ -165,6 +165,7 @@
       }
     },
     "storage_accounts": [],
+    "public_state_storage": false,
     "agents": {
       "enabled": true,
       "projects": [],

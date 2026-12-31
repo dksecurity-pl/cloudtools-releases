@@ -745,6 +745,14 @@ cloudtools platform-foundation lz bootstrap
 <td>—</td>
 </tr>
 <tr>
+<td>LZ-019</td>
+<td>Unknown identity accessed a Terraform state container</td>
+<td>StorageBlobLogs</td>
+<td>High</td>
+<td>1h</td>
+<td>—</td>
+</tr>
+<tr>
 <td>PL-001</td>
 <td>A platform technical account signed in other than through federation (off by default: needs Entra ID sign-in logs)</td>
 <td>AADServicePrincipalSignInLogs</td>
@@ -770,6 +778,7 @@ cloudtools platform-foundation lz bootstrap
 </tr>
 </tbody>
 </table>
+<p><strong>LZ-019, unknown identity:</strong> the rule covers every state storage account of this landing zone, including those added by project-vending. Known accounts are: an account that successfully used the same container in the last 14 days, the landing zone pipeline account and the <code>ct-*</code> accounts. The first run of a new unit, and of an account unused for 14 days, also raises an alert: check that it is the unit's account. Add a permanent but rarely used account to <code>landing_zone.security.sentinel.rules.LZ-019.parameters.known_app_ids</code> (application IDs in quotes, comma separated, e.g. <code>"\"1111…\", \"2222…\""</code>). Storage outside the landing zone is covered only when its logs go to the same Log Analytics and its name is in <code>landing_zone.storage_accounts</code>.</p>
 <p><strong>Email alerts</strong> (<code>landing_zone.security.alerts</code>, on by default with Sentinel): an incident from a rule with "Alert" checked starts — through a Sentinel automation rule — the Logic App <code>logic-&lt;env&gt;-&lt;workload&gt;-alerts-001</code> with a managed identity (module <code>sentinel-alerts</code>, monitoring group). The message: incident severity, title and description (HTML-encoded), link to the incident. platform-foundation does not manage the company domain or mail.</p>
 <table>
 <thead>
@@ -809,6 +818,13 @@ cloudtools platform-foundation lz bootstrap
 <p>GUI: the storage account list (name + optional containers), "Create stage 5 Pull Request"; terminal: <code>cloudtools platform-foundation lz pr --stage 5</code> (<code>cloudtools platform-foundation lz publish</code> = the same).</p>
 <p>Terraform creates the storage accounts with the <code>storage-account</code> module — private (private endpoint in the stage 2 network), with diagnostics to Log Analytics. They are in the Terraform state right away — <strong>no import</strong>. After this stage the landing zone runs in its target model; every further change: configuration → PR (from platform-foundation or by hand in the repository) → pipeline.</p>
 <p><strong>Another storage account later:</strong> add a new row (don't rename an existing one) and create the stage 5 PR. Deployed storage accounts carry a "deployed" mark and can't be removed from the form; platform-foundation keeps them in the code anyway. "Show storage accounts in the resource group" reads from Azure all storage accounts in the state group with their containers and shows whether they are in the form and in the code (add missing ones with "Add to list").</p>
+<p><strong>Storage with a public endpoint (exception):</strong> needed only by own repositories with the network profile <code>hosted-static-ip</code> or <code>hosted-internet</code> (project-vending). By default the stage 5 code does not accept it. To allow it:</p>
+<ol>
+<li>Publish the new version of the <code>storage-account</code> module and set it in <code>terraform_modules.modules.storage-account.version</code>. With an older version the stage Pull Request stops.</li>
+<li>Set <code>landing_zone.public_state_storage: true</code> in <code>modules/platform-foundation.json</code>.</li>
+<li>Create the stage 5 Pull Request and approve the apply. The plan shows only the private endpoint moving to a new address in the state (<code>moved</code>), with no changes in Azure.</li>
+</ol>
+<p>project-vending then writes the <code>public_access</code> field into <code>storage-accounts/&lt;name&gt;/storage-account.json</code>. Later stage Pull Requests keep it, so do not enter it in <code>landing_zone.storage_accounts</code>. platform-foundation does not open deployed storage with a private endpoint.</p>
 <p><strong>Form ≠ deployment:</strong> the stage code is generated from the configuration, so if settings (e.g. the agent VM size) were changed only in the form and not saved as defaults, the next PR would return to the configuration values. platform-foundation therefore compares the form with the code on main (settings files in folders) — a warning above the form shows the differences with "Use the deployed values", and the PR result lists every change to a deployed setting. After aligning, save as defaults — then a PR in a year changes only what you add (<code>cloudtools platform-foundation lz deployed</code>).</p>
 <p><strong>The agent pool follows the deployment (from 0.59.1):</strong> VM size, agent count, images and standby agents without an explicit value in <code>modules/platform-foundation.json</code> come from the code on main, not from the defaults — a stage PR (e.g. only a new storage account) doesn't change the pool. Order: the value in <code>modules/platform-foundation.json</code> (<code>landing_zone.agents.*</code>) &gt; deployed &gt; default. In the GUI a green box in "Advanced: network split and agents" shows what was taken from the deployment; the CLI prints it on <code>cloudtools platform-foundation lz pr</code> etc.</p>
 <p><strong>The operator IP (<code>operator_ip</code>)</strong> is needed only in stage 0 (platform-foundation opens the bootstrap storage firewall for it through the API). Stages 1–5 are a PR and a pipeline that opens access for the job itself — a missing address doesn't block them.</p>

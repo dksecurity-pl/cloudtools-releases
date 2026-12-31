@@ -66,7 +66,7 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 </tr>
 <tr>
 <td><code>storage-account</code></td>
-<td>storage account with a private endpoint only (calls <code>private-endpoint</code>), no shared keys, <code>allowed_copy_scope = PrivateLink</code>, versioning, soft delete, optional point-in-time restore, optional customer-managed key (<code>customer_managed_key</code>: versionless key and a user-assigned identity), diagnostics to Log Analytics, <strong><code>prevent_destroy</code> on the storage and containers</strong></td>
+<td>storage account with a private endpoint only by default (calls <code>private-endpoint</code>; exception: <code>public_access</code>), no shared keys, <code>allowed_copy_scope = PrivateLink</code>, versioning, soft delete, optional point-in-time restore, optional customer-managed key (<code>customer_managed_key</code>: versionless key and a user-assigned identity), diagnostics to Log Analytics, <strong><code>prevent_destroy</code> on the storage and containers</strong></td>
 <td>always</td>
 </tr>
 <tr>

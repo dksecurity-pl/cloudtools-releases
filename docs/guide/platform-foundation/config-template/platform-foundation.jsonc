@@ -61,7 +61,7 @@
       "reviewers_role": "approvers"
     },
     "features": {
-      // wymagani akceptujący w Environment (repo prywatne: plan Team / Enterprise) (wartości: true, false)
+      // wymagani akceptujący w Environment (repo prywatne: tylko plan Enterprise) (wartości: true, false)
       "environment_reviewers": true,
       // ruleset gałęzi domyślnej: tylko PR, bez force push (repo prywatne: Team / Enterprise) (wartości: true, false)
       "main_ruleset": true,
@@ -295,8 +295,10 @@
         "sentinel_principal_id": ""
       }
     },
-    // storage accounty, w których projekty trzymają pliki tfstate; przy CMEK każdy z osobnym kluczem — domyślnie generowanym w Key Vault landing zone (cmek-<nazwa>), albo własnym (cmek_key_id — URI bez wersji, cmek_key_vault_id) — tworzy je Terraform w etapie 1 modułem storage-account (prywatne, z diagnostyką), więc są zarządzane kodem; zwykle jeden, kilka np. dla działów; containers opcjonalne (kontener projektu zwykle powstaje przy tworzeniu projektu) (wartości: lista {name, containers, cmek_key_id, cmek_key_vault_id})
+    // storage accounty, w których projekty trzymają pliki tfstate; przy CMEK każdy z osobnym kluczem — domyślnie generowanym w Key Vault landing zone (cmek-<nazwa>), albo własnym (cmek_key_id — URI bez wersji, cmek_key_vault_id) — tworzy je Terraform w etapie 1 modułem storage-account (prywatne, z diagnostyką), więc są zarządzane kodem; zwykle jeden, kilka np. dla działów; containers opcjonalne (kontener projektu zwykle powstaje przy tworzeniu projektu) (wartości: lista {name, containers, cmek_key_id, cmek_key_vault_id, public_access})
     "storage_accounts": [],
+    // true = kod etapu 5 przyjmuje storage'e z publicznym endpointem dla repozytoriów z profilem sieci hosted-static-ip albo hosted-internet. Sam niczego nie otwiera: public_access w pliku storage'u zapisuje project-vending, Pull Requestem, za zgodą z opisu repozytorium. Istniejący storage z private endpointem nigdy nie jest otwierany. Wymaga modułu storage-account ze zmienną public_access (wartości: true, false)
+    "public_state_storage": false,
     "agents": {
       // Managed DevOps Pool (Dev Center + projekt + pula) w subnecie agentów; tylko gdy repozytorium kodu wdrożenia jest w Azure DevOps (wartości: true, false)
       "enabled": true,

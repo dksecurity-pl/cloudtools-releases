@@ -745,6 +745,14 @@ cloudtools platform-foundation lz bootstrap
 <td>—</td>
 </tr>
 <tr>
+<td>LZ-019</td>
+<td>Nieznana tożsamość w kontenerze ze state'em Terraform</td>
+<td>StorageBlobLogs</td>
+<td>High</td>
+<td>1h</td>
+<td>—</td>
+</tr>
+<tr>
 <td>PL-001</td>
 <td>Konto techniczne platformy zalogowało się inaczej niż federacją (domyślnie wyłączona: wymaga logów logowań Entra ID)</td>
 <td>AADServicePrincipalSignInLogs</td>
@@ -770,6 +778,7 @@ cloudtools platform-foundation lz bootstrap
 </tr>
 </tbody>
 </table>
+<p><strong>LZ-019, nieznana tożsamość:</strong> reguła obejmuje wszystkie storage'e state'u z tej landing zone, także dopisane przez project-vending. Znane jest konto, które w ostatnich 14 dniach pomyślnie korzystało z tego samego kontenera, konto pipeline'u landing zone i konta <code>ct-*</code>. Pierwsze uruchomienie nowej jednostki i konta nieużywanego od 14 dni też da alert: sprawdź, czy to konto jednostki. Konto stałe, a rzadko używane, dopisz w <code>landing_zone.security.sentinel.rules.LZ-019.parameters.known_app_ids</code> (identyfikatory aplikacji w cudzysłowach, po przecinku, np. <code>"\"1111…\", \"2222…\""</code>). Storage spoza landing zone jest objęty tylko wtedy, gdy jego logi trafiają do tego samego Log Analytics, a nazwa jest w <code>landing_zone.storage_accounts</code>.</p>
 <p><strong>Alerty e-mail</strong> (<code>landing_zone.security.alerts</code>, domyślnie włączone przy Sentinel): incydent z reguły z zaznaczonym „Alert” uruchamia — przez regułę automatyzacji Sentinel — Logic App <code>logic-&lt;env&gt;-&lt;workload&gt;-alerts-001</code> z tożsamością zarządzaną (moduł <code>sentinel-alerts</code>, grupa monitoringu). Wiadomość: ważność, tytuł i opis incydentu (kodowane w HTML), link do incydentu. platform-foundation nie zarządza domeną ani pocztą firmową.</p>
 <table>
 <thead>
@@ -809,6 +818,13 @@ cloudtools platform-foundation lz bootstrap
 <p>GUI: lista storage accountów (nazwa + opcjonalne kontenery), „Utwórz Pull Request etapu 5”; terminal: <code>cloudtools platform-foundation lz pr --stage 5</code> (<code>cloudtools platform-foundation lz publish</code> = to samo).</p>
 <p>Terraform tworzy storage accounty modułem <code>storage-account</code> — prywatne (private endpoint w sieci z etapu 2), z diagnostyką do Log Analytics. Są od razu w state'cie Terraform — <strong>bez importu</strong>. Po tym etapie landing zone działa w modelu docelowym; każda następna zmiana: konfiguracja → PR (z platform-foundation albo ręcznie w repozytorium) → pipeline.</p>
 <p><strong>Kolejny storage account później:</strong> dodaj nowy wiersz (nie zmieniaj nazwy istniejącego) i utwórz PR etapu 5. Wdrożone storage accounty mają znacznik „wdrożony” i nie da się ich usunąć z formularza; platform-foundation i tak zachowuje je w kodzie. „Pokaż storage accounty w grupie zasobów” odczytuje z Azure wszystkie storage accounty w grupie na state z kontenerami i pokazuje, czy są w formularzu i w kodzie (brakujące dodasz przyciskiem „Dodaj do listy”).</p>
+<p><strong>Storage z publicznym endpointem (wyjątek):</strong> potrzebny tylko repozytoriom własnym z profilem sieci <code>hosted-static-ip</code> albo <code>hosted-internet</code> (project-vending). Domyślnie kod etapu 5 go nie przyjmuje. Żeby go dopuścić:</p>
+<ol>
+<li>Opublikuj nową wersję modułu <code>storage-account</code> i ustaw ją w <code>terraform_modules.modules.storage-account.version</code>. Ze starszą wersją Pull Request etapu się zatrzyma.</li>
+<li>Ustaw <code>landing_zone.public_state_storage: true</code> w <code>modules/platform-foundation.json</code>.</li>
+<li>Utwórz Pull Request etapu 5 i zatwierdź apply. Plan pokaże tylko przeniesienie private endpointu na nowy adres w state'cie (<code>moved</code>), bez zmian w Azure.</li>
+</ol>
+<p>Pole <code>public_access</code> w <code>storage-accounts/&lt;nazwa&gt;/storage-account.json</code> dopisuje potem project-vending. Kolejne Pull Requesty etapu je zachowują, więc nie wpisuj go w <code>landing_zone.storage_accounts</code>. Wdrożonego storage'u z private endpointem platform-foundation nie otworzy.</p>
 <p><strong>Formularz ≠ wdrożenie:</strong> kod etapu powstaje z konfiguracji, więc jeśli ustawienia (np. rozmiar VM agentów) zmieniono tylko w formularzu i nie zapisano ich jako domyślne, kolejny PR wróciłby do wartości z konfiguracji. Dlatego platform-foundation porównuje formularz z kodem na main (pliki ustawień w folderach) — ostrzeżenie nad formularzem pokazuje różnice z przyciskiem „Użyj wartości z wdrożenia”, a wynik PR wymienia każdą zmianę wdrożonego ustawienia. Po wyrównaniu zapisz jako domyślne — wtedy PR za rok zmieni tylko to, co dodajesz (<code>cloudtools platform-foundation lz deployed</code>).</p>
 <p><strong>Pula agentów idzie za wdrożeniem (od cloud-tools 0.59.1 — dawna nazwa narzędzia):</strong> rozmiar VM, liczba agentów, obrazy i agenci w gotowości bez jawnej wartości w <code>modules/platform-foundation.json</code> są brani z kodu na main, nie z wartości domyślnych — PR etapu (np. tylko nowy storage account) nie zmienia puli. Kolejność: wartość w <code>modules/platform-foundation.json</code> (<code>landing_zone.agents.*</code>) &gt; wdrożona &gt; domyślna. W GUI zielona ramka w „Zaawansowane: podział sieci i agenci” pokazuje, co przejęto z wdrożenia; w CLI wypisuje to <code>cloudtools platform-foundation lz pr</code> itp.</p>
 <p><strong>Adres IP operatora (<code>operator_ip</code>)</strong> jest potrzebny tylko w etapie 0 (platform-foundation przez API otwiera na niego zaporę storage'u bootstrap). Etapy 1–5 to PR i pipeline, który sam otwiera dostęp na czas joba — brak adresu ich nie blokuje.</p>
