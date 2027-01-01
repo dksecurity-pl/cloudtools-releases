@@ -129,6 +129,71 @@
   },
 
   // Firmowe moduły Terraform: repozytoria, wersje, konwencje nazw.
+  // NAJPIERW USTAW TO: bez adresu repozytoriów moduł platform-foundation nie wdroży landing zone.
+  // Wystarczy „repository”: CloudTools sam zakłada w tym miejscu repozytoria modułów i dopisuje ich nazwy.
+  // „network.egress”: nat_gateway (bez centralnego firewalla) albo firewall razem z „firewall_ip”.
+  // „modules” wypełnij tylko wtedy, gdy repozytorium ma inną nazwę albo moduł inną wersję.
+  // Repozytorium landing zone musi być na tej samej platformie co moduły.
+  //
+  // Przykład Azure DevOps, wystarczy:
+  //   "terraform_modules": {
+  //     "repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules",
+  //     "network": {"egress": "nat_gateway"}
+  //   }
+  //
+  // Przykład Azure DevOps, pełna lista modułów:
+  //   "terraform_modules": {
+  //     "repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules",
+  //     "modules": {
+  //       "key-vault": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-key-vault", "version": "1.0.0"},
+  //       "log-analytics": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-law", "version": "1.0.0"},
+  //       "managed-devops-pool": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-managed-devops-pool", "version": "1.0.0"},
+  //       "naming": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-naming", "version": "1.0.0"},
+  //       "nat-gateway": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-nat-gateway", "version": "1.0.0"},
+  //       "network-subnet": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-network-subnet", "version": "1.0.0"},
+  //       "network-subnet-natgateway": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-network-subnet-natgateway", "version": "1.0.0"},
+  //       "network-vnet": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-network-vnet", "version": "1.0.0"},
+  //       "network-watcher": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-network-network-watcher", "version": "1.0.0"},
+  //       "peer-to-hub": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-peer-to-hub", "version": "1.0.0"},
+  //       "private-dns-zones": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-private-dns-zones", "version": "1.0.0"},
+  //       "private-endpoint": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-private-endpoint", "version": "1.0.0"},
+  //       "resource-group": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-resource-group", "version": "1.0.0"},
+  //       "sentinel-alerts": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-sentinel-alerts", "version": "1.0.0"},
+  //       "sentinel-rules": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-sentinel-rules", "version": "1.0.0"},
+  //       "storage-account": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-storage-account", "version": "1.0.0"}
+  //     },
+  //     "network": {"egress": "nat_gateway"}
+  //   }
+  //
+  // Przykład GitHub, wystarczy:
+  //   "terraform_modules": {
+  //     "repository": "https://github.com/ORGANIZACJA",
+  //     "network": {"egress": "nat_gateway"}
+  //   }
+  //
+  // Przykład GitHub, pełna lista modułów:
+  //   "terraform_modules": {
+  //     "repository": "https://github.com/ORGANIZACJA",
+  //     "modules": {
+  //       "key-vault": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-key-vault", "version": "1.0.0"},
+  //       "log-analytics": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-law", "version": "1.0.0"},
+  //       "managed-devops-pool": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-managed-devops-pool", "version": "1.0.0"},
+  //       "naming": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-naming", "version": "1.0.0"},
+  //       "nat-gateway": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-nat-gateway", "version": "1.0.0"},
+  //       "network-subnet": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-network-subnet", "version": "1.0.0"},
+  //       "network-subnet-natgateway": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-network-subnet-natgateway", "version": "1.0.0"},
+  //       "network-vnet": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-network-vnet", "version": "1.0.0"},
+  //       "network-watcher": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-network-network-watcher", "version": "1.0.0"},
+  //       "peer-to-hub": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-peer-to-hub", "version": "1.0.0"},
+  //       "private-dns-zones": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-private-dns-zones", "version": "1.0.0"},
+  //       "private-endpoint": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-private-endpoint", "version": "1.0.0"},
+  //       "resource-group": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-resource-group", "version": "1.0.0"},
+  //       "sentinel-alerts": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-sentinel-alerts", "version": "1.0.0"},
+  //       "sentinel-rules": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-sentinel-rules", "version": "1.0.0"},
+  //       "storage-account": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-storage-account", "version": "1.0.0"}
+  //     },
+  //     "network": {"egress": "nat_gateway"}
+  //   }
   "terraform_modules": {
     // domyślna wersja modułów: tag w repozytorium i tag module-version na zasobach; dla pojedynczego modułu: modules.<klucz>.version (wartości: X.Y.Z albo vX.Y.Z (to samo))
     "version": "1.0.0",

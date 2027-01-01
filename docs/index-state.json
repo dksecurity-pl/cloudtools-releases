@@ -2629,6 +2629,38 @@
       "part": "platform-foundation",
       "version": "0.2.0b18",
       "yanked": false
+    },
+    {
+      "file": "cloudtools_platform_foundation-0.2.0b19-cp312-cp312-manylinux_2_35_x86_64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/platform-foundation-v0.2.0b19/cloudtools_platform_foundation-0.2.0b19-cp312-cp312-manylinux_2_35_x86_64.whl",
+      "sha256": "b5e037629e551f437c3d840b88047042c43441c3a76a72dd48c50e100243e65b",
+      "part": "platform-foundation",
+      "version": "0.2.0b19",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools_platform_foundation-0.2.0b19-cp312-cp312-macosx_11_0_arm64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/platform-foundation-v0.2.0b19/cloudtools_platform_foundation-0.2.0b19-cp312-cp312-macosx_11_0_arm64.whl",
+      "sha256": "309533352a496a54789b49a183019969d1e11aa8e3700ec9bdb0a00a3215929e",
+      "part": "platform-foundation",
+      "version": "0.2.0b19",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools_platform_foundation-0.2.0b19-cp312-cp312-win_arm64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/platform-foundation-v0.2.0b19/cloudtools_platform_foundation-0.2.0b19-cp312-cp312-win_arm64.whl",
+      "sha256": "854ddf52ae13e29ea0e0a374a450ceec699e9877d26285fac2c03ab965303caa",
+      "part": "platform-foundation",
+      "version": "0.2.0b19",
+      "yanked": false
+    },
+    {
+      "file": "cloudtools_platform_foundation-0.2.0b19-cp312-cp312-win_amd64.whl",
+      "url": "https://github.com/dksecurity-pl/cloudtools-releases/releases/download/platform-foundation-v0.2.0b19/cloudtools_platform_foundation-0.2.0b19-cp312-cp312-win_amd64.whl",
+      "sha256": "ccdb18a7806eec329c68513e89d8e26815d5688c5b8e9d3a1c1899eaa4bed9a2",
+      "part": "platform-foundation",
+      "version": "0.2.0b19",
+      "yanked": false
     }
   ],
   "cloudtools-project-vending": [
