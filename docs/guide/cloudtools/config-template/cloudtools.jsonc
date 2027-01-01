@@ -33,11 +33,8 @@
   // Kanał wydań: stable (zalecany) | beta (wersje testowe). Użytkownik może zmienić u siebie, chyba że locked.
   "channel": "stable",
 
-  // Przypięte wersje (część → zakres): stanowiska i pipeline'y instalują tylko pasujące wersje. Puste = najnowsze z kanału. Np. "1.6.*", "0.2.0b8", ">=0.2,<0.3".
-  "versions": {
-    "cloudtools": "1.6.*",
-    "permission-analyzer": "0.2.*"
-  },
+  // Przypięte wersje (część → zakres): stanowiska i pipeline'y instalują tylko pasujące wersje. Puste = najnowsze z kanału. Np. {"cloudtools": "1.14.*", "permission-analyzer": ">=0.2,<0.3"}.
+  "versions": {},
 
   // Lustro katalogu wydań (firmy bez dostępu do internetu). null = katalog dksecurity.pl.
   "catalog_url": null,

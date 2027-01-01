@@ -16,10 +16,7 @@
     "url": "https://dev.azure.com/ORGANIZACJA/"
   },
   "channel": "stable",
-  "versions": {
-    "cloudtools": "1.6.*",
-    "permission-analyzer": "0.2.*"
-  },
+  "versions": {},
   "catalog_url": null,
   "index_url": null,
   "locked": [],

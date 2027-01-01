@@ -33,11 +33,8 @@
   // Release channel: stable (recommended) | beta (test versions). A user can change it locally unless locked.
   "channel": "stable",
 
-  // Pinned versions (part → range): workstations and pipelines install only matching versions. Empty = latest in the channel. E.g. "1.6.*", "0.2.0b8", ">=0.2,<0.3".
-  "versions": {
-    "cloudtools": "1.6.*",
-    "permission-analyzer": "0.2.*"
-  },
+  // Pinned versions (part → range): workstations and pipelines install only matching versions. Empty = latest in the channel. E.g. {"cloudtools": "1.14.*", "permission-analyzer": ">=0.2,<0.3"}.
+  "versions": {},
 
   // Release catalog mirror (companies without internet access). null = the dksecurity.pl catalog.
   "catalog_url": null,
