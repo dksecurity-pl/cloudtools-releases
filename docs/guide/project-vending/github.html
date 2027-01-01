@@ -363,7 +363,7 @@ github:
 <li>To repozytorium należy do klienta. Zakłada je <code>cloudtools project-vending pipelines init</code>, a nowe wersje dostarcza <code>pipelines update</code> (<a href="own-repositories.html#repozytorium-szablonów">repozytorium szablonów</a>).</li>
 </ul>
 <h2 id="runner-i-sieć-prywatna">Runner i sieć prywatna</h2>
-<p>Joby plan i apply działają domyślnie na maszynie GitHub (<code>ubuntu-latest</code>). Taka maszyna łączy się z internetu, więc nie dosięgnie state'u w storage accouncie, który ma wyłączony dostęp publiczny (<code>publicNetworkAccess: Disabled</code>) i tylko private endpoint. <code>preflight</code> ostrzega o takim połączeniu ustawień.</p>
+<p>Joby plan i apply działają domyślnie na maszynie GitHub (<code>ubuntu-latest</code>). Taka maszyna łączy się z internetu, więc nie dosięgnie state'u w storage accouncie, który ma wyłączony dostęp publiczny (<code>publicNetworkAccess: Disabled</code>) i tylko private endpoint. <code>preflight</code> ostrzega o takim połączeniu ustawień. Nowego projektu z takim połączeniem project-vending nie założy: zatrzyma się w T02 i poda rozwiązania. Istniejący workflow daje tylko ostrzeżenie.</p>
 <p>Inny runner ustawia <code>github.workflow.runs_on</code> w <code>modules/project-vending.json</code>:</p>
 <table>
 <thead>
