@@ -129,11 +129,6 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td>VNet ↔ hub peering, <strong>optional, emergency only</strong> with the customer's consent (needs permissions on the hub)</td>
 <td>always generated, but no other module uses it; called deliberately</td>
 </tr>
-<tr>
-<td><code>naming</code></td>
-<td>naming convention data (CAF) with regexes that work in Terraform</td>
-<td>always</td>
-</tr>
 </tbody>
 </table>
 <h2 id="internet-egress-the-networkegress-generator-option">Internet egress: the <code>network.egress</code> generator option</h2>
@@ -295,7 +290,7 @@ cloudtools platform-foundation terraform-modules publish --module storage-accoun
     network-subnet-natgateway:   # NAT subnet (egress both)
       repository: https://github.com/&lt;org&gt;/terraform-azurerm-network-subnet-natgateway
 </code></pre>
-<p>The keys in <code>modules</code> are the template folder names (the repository name works too, e.g. <code>law</code> or <code>terraform-azurerm-law</code> for <code>log-analytics</code>): <code>resource-group</code>, <code>storage-account</code>, <code>private-endpoint</code>, <code>log-analytics</code>, <code>network-vnet</code>, <code>network-subnet</code>, <code>network-subnet-natgateway</code>, <code>network-watcher</code>, <code>nat-gateway</code>, <code>private-dns-zones</code>, <code>managed-devops-pool</code>, <code>peer-to-hub</code>, <code>naming</code>. Instead of editing the file by hand: GUI → "Save as defaults in cloud-tools.yaml" or <code>cloudtools platform-foundation terraform-modules save-defaults --settings &lt;file&gt;</code> (saves only values different from the defaults; the rest of the file is unchanged).</p>
+<p>The keys in <code>modules</code> are the template folder names (the repository name works too, e.g. <code>law</code> or <code>terraform-azurerm-law</code> for <code>log-analytics</code>): <code>resource-group</code>, <code>storage-account</code>, <code>private-endpoint</code>, <code>log-analytics</code>, <code>network-vnet</code>, <code>network-subnet</code>, <code>network-subnet-natgateway</code>, <code>network-watcher</code>, <code>nat-gateway</code>, <code>private-dns-zones</code>, <code>managed-devops-pool</code>, <code>peer-to-hub</code>. Instead of editing the file by hand: GUI → "Save as defaults in cloud-tools.yaml" or <code>cloudtools platform-foundation terraform-modules save-defaults --settings &lt;file&gt;</code> (saves only values different from the defaults; the rest of the file is unchanged).</p>
 <p><strong>Modules called by others</strong> (<code>storage-account</code> → <code>private-endpoint</code>) don't have to be selected or sent when you only change the calling module:</p>
 <ul>
 <li>URL: from <code>modules.&lt;module&gt;.repository</code>, from the shared URL, and when both are empty — the repository next to the calling module (same project / organization, name <code>terraform-azurerm-private-endpoint</code>);</li>
@@ -328,9 +323,8 @@ cloudtools platform-foundation terraform-modules publish --module storage-accoun
 </tr>
 </tbody>
 </table>
-<h2 id="naming-convention-and-the-naming-module">Naming convention and the <code>naming</code> module</h2>
-<p><strong>All modules enforce</strong> the naming convention, without the <code>naming</code> module: when generating, the pattern from <code>terraform_modules.naming</code> (or the default) goes into the validation of each module's <code>name</code> variable, so a wrong name stops <code>terraform plan</code>. The modules don't call <code>naming</code> at run time — fewer dependencies and versions to track.</p>
-<p>The <code>naming</code> module is convention data (CAF abbreviations, lengths, allowed characters, Terraform-compatible regexes) for the teams' own code, e.g. to build names of resources that have no module. It is optional: you can leave it unselected.</p>
+<h2 id="naming-convention">Naming convention</h2>
+<p><strong>All modules enforce</strong> the naming convention: when generating, the pattern from <code>terraform_modules.naming</code> (or the default) goes into the validation of each module's <code>name</code> variable, so a wrong name stops <code>terraform plan</code>.</p>
 <h2 id="organization-settings-built-into-the-modules">Organization settings built into the modules</h2>
 <table>
 <thead>

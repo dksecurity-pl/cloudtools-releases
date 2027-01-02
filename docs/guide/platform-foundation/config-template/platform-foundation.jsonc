@@ -148,7 +148,6 @@
   //       "key-vault": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-key-vault", "version": "1.0.0"},
   //       "log-analytics": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-law", "version": "1.0.0"},
   //       "managed-devops-pool": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-managed-devops-pool", "version": "1.0.0"},
-  //       "naming": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-naming", "version": "1.0.0"},
   //       "nat-gateway": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-nat-gateway", "version": "1.0.0"},
   //       "network-subnet": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-network-subnet", "version": "1.0.0"},
   //       "network-subnet-natgateway": {"repository": "https://dev.azure.com/ORGANIZACJA/TerraformModules/_git/terraform-azurerm-network-subnet-natgateway", "version": "1.0.0"},
@@ -178,7 +177,6 @@
   //       "key-vault": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-key-vault", "version": "1.0.0"},
   //       "log-analytics": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-law", "version": "1.0.0"},
   //       "managed-devops-pool": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-managed-devops-pool", "version": "1.0.0"},
-  //       "naming": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-naming", "version": "1.0.0"},
   //       "nat-gateway": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-nat-gateway", "version": "1.0.0"},
   //       "network-subnet": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-network-subnet", "version": "1.0.0"},
   //       "network-subnet-natgateway": {"repository": "https://github.com/ORGANIZACJA/terraform-azurerm-network-subnet-natgateway", "version": "1.0.0"},
@@ -233,7 +231,7 @@
     "resource_group_extra_names": [],
     "network": {
       // wyjście do internetu w module subnet, wybierane przy generowaniu (nie przez użytkownika modułu): firewall = trasa 0.0.0.0/0 na centralny firewall wpisana na stałe; nat_gateway = NAT Gateway (lab bez hubu, dochodzi moduł nat-gateway); both = dwa moduły: network-subnet (firewall) i network-subnet-natgateway; dostęp do drugiego kontroluj uprawnieniami do repozytorium (wartości: firewall, nat_gateway, both)
-      "egress": "firewall",
+      "egress": "nat_gateway",
       // centralny firewall: trasa 0.0.0.0/0 w module subnet, wpisana na stałe, bez możliwości zmiany (wartości: adres IP)
       "firewall_ip": "",
       // domyślne serwery DNS w module network-vnet (wartości: lista adresów IP)

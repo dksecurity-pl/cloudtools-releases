@@ -129,11 +129,6 @@ footer { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 <td>peering VNet ↔ hub, <strong>opcjonalny, tylko awaryjnie</strong> za zgodą klienta (wymaga uprawnień na hubie)</td>
 <td>zawsze generowany, ale żaden inny moduł go nie używa; wywołuje się go świadomie</td>
 </tr>
-<tr>
-<td><code>naming</code></td>
-<td>dane konwencji nazw (CAF) z regexami działającymi w Terraform</td>
-<td>zawsze</td>
-</tr>
 </tbody>
 </table>
 <h2 id="wyjście-do-internetu-opcja-generatora-networkegress">Wyjście do internetu: opcja generatora <code>network.egress</code></h2>
@@ -295,7 +290,7 @@ cloudtools platform-foundation terraform-modules publish --module storage-accoun
     network-subnet-natgateway:   # subnet z NAT (egress both)
       repository: https://github.com/&lt;org&gt;/terraform-azurerm-network-subnet-natgateway
 </code></pre>
-<p>Klucze w <code>modules</code> to nazwy folderów szablonów (można też użyć nazwy repozytorium, np. <code>law</code> albo <code>terraform-azurerm-law</code> dla <code>log-analytics</code>): <code>resource-group</code>, <code>storage-account</code>, <code>private-endpoint</code>, <code>log-analytics</code>, <code>network-vnet</code>, <code>network-subnet</code>, <code>network-subnet-natgateway</code>, <code>network-watcher</code>, <code>nat-gateway</code>, <code>private-dns-zones</code>, <code>managed-devops-pool</code>, <code>peer-to-hub</code>, <code>naming</code>. Zamiast edytować plik ręcznie: GUI → „Zapisz jako domyślne w cloud-tools.yaml” albo <code>cloudtools platform-foundation terraform-modules save-defaults --settings &lt;plik&gt;</code> (zapisuje tylko wartości różne od domyślnych; reszta pliku się nie zmienia).</p>
+<p>Klucze w <code>modules</code> to nazwy folderów szablonów (można też użyć nazwy repozytorium, np. <code>law</code> albo <code>terraform-azurerm-law</code> dla <code>log-analytics</code>): <code>resource-group</code>, <code>storage-account</code>, <code>private-endpoint</code>, <code>log-analytics</code>, <code>network-vnet</code>, <code>network-subnet</code>, <code>network-subnet-natgateway</code>, <code>network-watcher</code>, <code>nat-gateway</code>, <code>private-dns-zones</code>, <code>managed-devops-pool</code>, <code>peer-to-hub</code>. Zamiast edytować plik ręcznie: GUI → „Zapisz jako domyślne w cloud-tools.yaml” albo <code>cloudtools platform-foundation terraform-modules save-defaults --settings &lt;plik&gt;</code> (zapisuje tylko wartości różne od domyślnych; reszta pliku się nie zmienia).</p>
 <p><strong>Moduły wywoływane przez inne</strong> (<code>storage-account</code> → <code>private-endpoint</code>) nie muszą być zaznaczone ani wysyłane, gdy zmieniasz tylko moduł wywołujący:</p>
 <ul>
 <li>adres: z <code>modules.&lt;moduł&gt;.repository</code>, z adresu wspólnego, a gdy oba są puste — repozytorium obok modułu wywołującego (ten sam projekt / organizacja, nazwa <code>terraform-azurerm-private-endpoint</code>);</li>
@@ -328,9 +323,8 @@ cloudtools platform-foundation terraform-modules publish --module storage-accoun
 </tr>
 </tbody>
 </table>
-<h2 id="konwencja-nazw-i-moduł-naming">Konwencja nazw i moduł <code>naming</code></h2>
-<p>Konwencję nazw <strong>wymuszają wszystkie moduły</strong>, bez modułu <code>naming</code>: przy generowaniu wzorzec z <code>terraform_modules.naming</code> (albo domyślny) trafia do walidacji zmiennej <code>name</code> każdego modułu, więc zła nazwa zatrzymuje <code>terraform plan</code>. Moduły nie wywołują <code>naming</code> w czasie działania — mniej zależności i wersji do pilnowania.</p>
-<p>Moduł <code>naming</code> to dane konwencji (skróty CAF, długości, dozwolone znaki, regexy zgodne z Terraform) dla własnego kodu zespołów, np. do budowania nazw zasobów, dla których nie ma modułu. Jest opcjonalny: można go nie zaznaczać.</p>
+<h2 id="konwencja-nazw">Konwencja nazw</h2>
+<p>Konwencję nazw <strong>wymuszają wszystkie moduły</strong>: przy generowaniu wzorzec z <code>terraform_modules.naming</code> (albo domyślny) trafia do walidacji zmiennej <code>name</code> każdego modułu, więc zła nazwa zatrzymuje <code>terraform plan</code>.</p>
 <h2 id="ustawienia-firmy-wpisywane-w-moduły">Ustawienia firmy wpisywane w moduły</h2>
 <table>
 <thead>

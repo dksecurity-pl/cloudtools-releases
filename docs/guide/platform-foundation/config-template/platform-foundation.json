@@ -96,7 +96,7 @@
     "naming": {},
     "resource_group_extra_names": [],
     "network": {
-      "egress": "firewall",
+      "egress": "nat_gateway",
       "firewall_ip": "",
       "dns_servers": [],
       "flow_logs_storage_prefix": "saprodnw"
